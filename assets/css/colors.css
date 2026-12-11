@@ -1,0 +1,21 @@
+:root {
+    /* BRAND COLORS */
+    --color-primary: #D72228;
+    --color-secondary: #6F7378;
+    --color-tertiary: #000000;
+
+    /* BACKGROUND */
+    --color-white: #FFFFFF;
+    --color-background: #F5F5F5;
+
+    /* TEXT */
+    --text-primary: var(--color-tertiary);
+    --text-secondary: var(--color-secondary);
+    --text-white: var(--color-white);
+
+    /* BORDER */
+    --border-color: #E0E0E0;
+
+    /* HOVER */
+    --color-primary-hover: #B91B21;
+}

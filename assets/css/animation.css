@@ -1,0 +1,26 @@
+/* Trạng thái ẩn trước khi cuộn tới */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+/* Khi cuộn tới thì chạy hiệu ứng */
+.reveal.is-visible {
+    animation: reveal-up 0.7s ease both;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes reveal-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Tôn trọng người dùng bật "giảm chuyển động" */
+@media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+}

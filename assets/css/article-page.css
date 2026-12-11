@@ -1,0 +1,432 @@
+/* =========================================================
+   TRANG CHI TIẾT BÀI VIẾT
+   Class đều bắt đầu bằng "ar-" nên không đụng CSS các trang khác
+========================================================= */
+
+.ar {
+    padding: 20px 0 50px;
+}
+
+/* ----- Breadcrumb ----- */
+
+.ar-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.ar-breadcrumb a:hover {
+    color: var(--color-primary, #d72228);
+}
+
+/* ----- Bố cục: bài viết | sidebar ----- */
+
+.ar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+    align-items: start;
+}
+
+/* ----- Bài viết ----- */
+
+.ar-main {
+    padding: 32px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ar-cat {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #ffe3e4;
+    color: var(--color-primary, #d72228);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ar-head h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.ar-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0 0 22px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+/* Ảnh đại diện */
+
+.ar-hero {
+    margin: 0 0 26px;
+    overflow: hidden;
+    border-radius: 12px;
+    aspect-ratio: 16 / 9;
+    background: #d5d9de;
+}
+
+.ar-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ----- Nội dung ----- */
+
+.ar-body {
+    max-width: 760px;
+    color: #2a2a2e;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.ar-body p {
+    margin: 0 0 16px;
+}
+
+.ar-lead {
+    font-size: 18px;
+    line-height: 1.7;
+    color: #1b1b1f;
+}
+
+.ar-body h2 {
+    margin: 34px 0 12px;
+    font-size: 22px;
+    line-height: 1.35;
+}
+
+.ar-body a {
+    color: var(--color-primary, #d72228);
+    font-weight: 600;
+}
+
+.ar-body a:hover {
+    text-decoration: underline;
+}
+
+.ar-body ul {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.ar-body li {
+    position: relative;
+    margin-bottom: 8px;
+    padding-left: 20px;
+}
+
+.ar-body li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-primary, #d72228);
+}
+
+/* Ảnh trong bài */
+
+.ar-fig {
+    margin: 22px 0;
+}
+
+.ar-fig img {
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.ar-fig figcaption {
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Khung lưu ý */
+
+.ar-note {
+    margin: 20px 0;
+    padding: 16px 18px;
+    border-left: 4px solid var(--color-primary, #d72228);
+    border-radius: 0 10px 10px 0;
+    background: #fff4f4;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* ----- Chân bài: thẻ + chia sẻ ----- */
+
+.ar-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.ar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ar-tags a {
+    padding: 6px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    color: #555;
+    font-size: 13px;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.ar-tags a:hover {
+    border-color: var(--color-primary, #d72228);
+    color: var(--color-primary, #d72228);
+}
+
+.ar-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.ar-share span {
+    color: #6b7280;
+}
+
+.ar-share a,
+.ar-share button {
+    padding: 7px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1b1b1f;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.ar-share a:hover,
+.ar-share button:hover {
+    border-color: var(--color-primary, #d72228);
+    color: var(--color-primary, #d72228);
+}
+
+/* ----- Bài trước / bài sau ----- */
+
+.ar-pn {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.ar-pn a {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    transition: border-color 0.2s;
+}
+
+.ar-pn a:hover {
+    border-color: var(--color-primary, #d72228);
+}
+
+.ar-pn small {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.ar-pn strong {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.ar-next {
+    text-align: right;
+}
+
+/* ----- Sidebar ----- */
+
+.ar-side {
+    position: sticky;
+    top: 150px;                       /* chừa chỗ cho menu dính */
+    display: grid;
+    gap: 18px;
+}
+
+.ar-box {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ar-box h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+.ar-related {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+.ar-related:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.ar-related img {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.ar-related time {
+    display: block;
+    color: #777;
+    font-size: 11px;
+}
+
+.ar-related h3 {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.ar-related:hover h3 {
+    color: var(--color-primary, #d72228);
+}
+
+/* Khối kêu gọi liên hệ */
+
+.ar-cta {
+    display: grid;
+    gap: 10px;
+    padding: 22px 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7a0a10, #c4161d);
+    color: #fff;
+}
+
+.ar-cta strong {
+    font-size: 18px;
+}
+
+.ar-cta p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.92;
+}
+
+.ar-cta-call,
+.ar-cta-form {
+    padding: 11px;
+    border-radius: 24px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ar-cta-call {
+    background: #fff;
+    color: var(--color-primary, #d72228);
+}
+
+.ar-cta-form {
+    border: 1px solid #fff;
+    color: #fff;
+}
+
+.ar-cta-call:hover {
+    background: #ffe3e4;
+}
+
+.ar-cta-form:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ----- Responsive ----- */
+
+@media (max-width: 992px) {
+    .ar-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ar-side {
+        position: static;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+@media (max-width: 600px) {
+    .ar {
+        padding: 14px 0 30px;
+    }
+
+    .ar-main {
+        padding: 18px 16px;
+    }
+
+    .ar-head h1 {
+        font-size: 24px;
+    }
+
+    .ar-body {
+        font-size: 15px;
+    }
+
+    .ar-lead {
+        font-size: 16px;
+    }
+
+    .ar-body h2 {
+        font-size: 19px;
+        margin-top: 28px;
+    }
+
+    .ar-pn,
+    .ar-side {
+        grid-template-columns: 1fr;
+    }
+
+    .ar-next {
+        text-align: left;
+    }
+}

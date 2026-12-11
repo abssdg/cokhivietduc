@@ -1,0 +1,473 @@
+/* =========================================================
+   TRANG HƯỚNG DẪN & CHÍNH SÁCH
+   Class đều bắt đầu bằng "ip-" nên không đụng CSS các trang khác
+========================================================= */
+
+/* Đánh dấu mục đang xem ở góc trên (Hướng dẫn | Chính sách) */
+.top-links a.is-current {
+    color: var(--color-primary, #d72228);
+    font-weight: 700;
+}
+
+.ip {
+    padding: 20px 0 50px;
+}
+
+/* ----- Breadcrumb ----- */
+
+.ip-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.ip-breadcrumb a:hover {
+    color: var(--color-primary, #d72228);
+}
+
+/* ----- Tiêu đề trang ----- */
+
+.ip-title {
+    margin: 0 0 10px;
+    font-size: 34px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.ip-intro {
+    max-width: 680px;
+    margin: 0 0 28px;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ----- Bố cục 2 cột ----- */
+
+.ip-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+/* ----- Mục lục bên trái ----- */
+
+.ip-toc {
+    position: sticky;
+    top: 150px;                      /* chừa chỗ cho menu dính */
+    display: flex;
+    flex-direction: column;
+    padding: 18px 0 18px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ip-toc-title {
+    margin: 0 0 10px;
+    padding-right: 18px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ip-toc a {
+    padding: 9px 18px 9px 14px;
+    border-left: 2px solid #e5e7eb;
+    color: #6f7378;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ip-toc a:hover {
+    color: #1b1b1f;
+}
+
+.ip-toc a.is-active {
+    border-left-color: var(--color-primary, #d72228);
+    color: var(--color-primary, #d72228);
+    font-weight: 700;
+}
+
+/* ----- Khối nội dung ----- */
+
+.ip-content {
+    min-width: 0;
+}
+
+.ip-card {
+    margin-bottom: 18px;
+    padding: 28px;
+    scroll-margin-top: 150px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ip-card h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.ip-card h3 {
+    margin: 20px 0 8px;
+    font-size: 16px;
+}
+
+.ip-card p {
+    margin: 0 0 12px;
+    color: #444;
+    font-size: 14.5px;
+    line-height: 1.7;
+}
+
+.ip-card p:last-child {
+    margin-bottom: 0;
+}
+
+.ip-card a {
+    color: var(--color-primary, #d72228);
+    font-weight: 600;
+}
+
+.ip-card a:hover {
+    text-decoration: underline;
+}
+
+/* ----- Danh sách gạch đầu dòng ----- */
+
+.ip-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ip-list li {
+    position: relative;
+    margin-bottom: 10px;
+    padding-left: 20px;
+    color: #444;
+    font-size: 14.5px;
+    line-height: 1.7;
+}
+
+.ip-list li:last-child {
+    margin-bottom: 0;
+}
+
+.ip-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.65em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-primary, #d72228);
+}
+
+/* ----- Các bước (có thứ tự thật) ----- */
+
+.ip-steps {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: ip-step;
+}
+
+.ip-steps li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 22px 52px;
+    counter-increment: ip-step;
+}
+
+.ip-steps li:last-child {
+    padding-bottom: 0;
+}
+
+/* Số thứ tự trong vòng tròn */
+.ip-steps li::before {
+    content: counter(ip-step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-primary, #d72228);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Đường nối giữa các bước */
+.ip-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 42px;
+    bottom: 6px;
+    width: 2px;
+    background: #f1c4c6;
+}
+
+.ip-steps strong {
+    padding-top: 6px;
+    font-size: 15px;
+}
+
+.ip-steps span {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* ----- Bảng so sánh ----- */
+
+.ip-table-wrap {
+    margin: 14px 0;
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.ip-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.ip-table th,
+.ip-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef0f2;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.55;
+}
+
+.ip-table thead th {
+    background: #ffe3e4;
+    font-weight: 700;
+}
+
+.ip-table tbody th {
+    width: 160px;
+    background: #fafafa;
+    font-weight: 700;
+}
+
+.ip-table tr:last-child th,
+.ip-table tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ----- Hỏi đáp ----- */
+
+.ip-faq {
+    border-bottom: 1px solid #eef0f2;
+}
+
+.ip-faq:last-child {
+    border-bottom: 0;
+}
+
+.ip-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 2px;
+    font-size: 15px;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.ip-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.ip-faq summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+}
+
+.ip-faq[open] summary {
+    color: var(--color-primary, #d72228);
+}
+
+.ip-faq[open] summary::after {
+    transform: rotate(-135deg);
+}
+
+.ip-faq p {
+    padding: 0 2px 14px;
+}
+
+/* ----- Ô nhấn mạnh (thời hạn bảo hành) ----- */
+
+.ip-highlight {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.ip-highlight div {
+    display: grid;
+    gap: 2px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #ffe3e4;
+}
+
+.ip-highlight b {
+    color: var(--color-primary, #d72228);
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+.ip-highlight span {
+    color: #444;
+    font-size: 14px;
+}
+
+/* ----- Khối kêu gọi liên hệ cuối trang ----- */
+
+.ip-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 28px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7a0a10, #c4161d);
+    color: #fff;
+}
+
+.ip-cta div {
+    display: grid;
+    gap: 4px;
+}
+
+.ip-cta strong {
+    font-size: 18px;
+}
+
+.ip-cta span {
+    font-size: 14px;
+    opacity: 0.92;
+}
+
+.ip-cta a:not(.btn) {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.ip-cta .btn {
+    flex-shrink: 0;
+    background: #fff;
+    color: var(--color-primary, #d72228);
+}
+
+.ip-cta .btn:hover {
+    background: #ffe3e4;
+}
+
+/* ----- Responsive ----- */
+
+@media (max-width: 900px) {
+    .ip-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    /* Mục lục thành dãy nút vuốt ngang */
+    .ip-toc {
+        position: static;
+        flex-direction: row;
+        gap: 8px;
+        padding: 0;
+        overflow-x: auto;
+        border: 0;
+        background: none;
+        scrollbar-width: none;
+    }
+
+    .ip-toc::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ip-toc-title {
+        display: none;
+    }
+
+    .ip-toc a {
+        flex-shrink: 0;
+        padding: 8px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 999px;
+        background: #fff;
+        white-space: nowrap;
+    }
+
+    .ip-toc a.is-active {
+        border-color: var(--color-primary, #d72228);
+        background: #ffe3e4;
+    }
+
+    .ip-card {
+        scroll-margin-top: 130px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ip {
+        padding: 14px 0 30px;
+    }
+
+    .ip-title {
+        font-size: 26px;
+    }
+
+    .ip-intro {
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .ip-card {
+        padding: 20px 16px;
+    }
+
+    .ip-card h2 {
+        font-size: 19px;
+    }
+
+    .ip-highlight {
+        grid-template-columns: 1fr;
+    }
+
+    .ip-cta {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px 18px;
+    }
+}

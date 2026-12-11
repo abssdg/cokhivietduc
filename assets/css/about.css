@@ -1,0 +1,794 @@
+
+/* =========================
+   1. RESET & GLOBAL
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    color: #222;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.container {
+    max-width: 1200px;
+    width: 100%;
+    margin: auto;
+    padding: 0 20px;
+}
+
+section {
+    width: 100%;
+}
+
+.section-white {
+    background: #fff;
+}
+
+.section-gray {
+    background: #f0f1f3;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-label {
+    display: block;
+    color: #d71920;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.section-heading h2,
+.core-content h2,
+.vision-content h2,
+.mission-content h2 {
+    font-size: 25px;
+    line-height: 1.3;
+    color: #171717;
+    margin-bottom: 12px;
+}
+
+
+/* =========================
+   2. ABOUT INTRO
+========================= */
+
+.about-intro {
+    background: #f0f1f3;
+    padding: 15px 0 20px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+.breadcrumb a:hover {
+    color: #d71920;
+}
+
+.intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+}
+
+.intro-image {
+    width: 100%;
+    height: 350px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.intro-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.intro-content {
+    padding: 5px 0;
+}
+
+.intro-content h1 {
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+.intro-content p {
+    color: #555;
+    font-size: 13px;
+    text-align: justify;
+    margin-bottom: 10px;
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    margin-top: 8px;
+    color: #d71920;
+    border: 1px solid #d71920;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-outline img {
+    width: 14px;
+    height: auto;
+    flex-shrink: 0;
+}
+
+.btn-outline:hover {
+    background: #d71920;
+    color: #fff;
+}
+
+.intro-description {
+    margin-top: 15px;
+    color: #777;
+    text-align: justify;
+    font-size: 12px;
+}
+
+.intro-description {
+    position: relative;
+    max-height: 100px; /* chỉnh để hiện khoảng 3-4 dòng */
+    overflow: hidden;
+}
+
+/* Lớp mờ dần ở chân */
+.intro-description::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 70px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 90%);
+    pointer-events: none;
+}
+
+.intro-description {
+    position: relative;
+    max-height: 100px; /* chỉnh để hiện khoảng 3-4 dòng */
+    overflow: hidden;
+}
+
+.intro-description {
+    position: relative;
+    margin-top: 15px;
+    max-height: 78px;          /* ~3 dòng, chỉnh số này để hiện nhiều/ít dòng */
+    overflow: hidden;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: justify;
+}
+
+/* Lớp mờ dần ở chân: màu cuối phải trùng màu nền section */
+.intro-description {
+    position: relative;
+    margin-top: 15px;
+    max-height: 78px;              /* chiều cao khi thu gọn (~3 dòng) */
+    overflow: hidden;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: justify;
+    transition: max-height 0.5s ease;
+}
+
+.intro-description p {
+    margin-bottom: 10px;
+}
+
+/* Lớp mờ ở chân, màu cuối trùng màu nền section */
+.intro-description::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(240, 241, 243, 0), #f0f1f3 95%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+/* Trạng thái xổ xuống */
+.intro-description.is-open {
+    max-height: 1000px;            /* đủ lớn để chứa toàn bộ nội dung */
+}
+
+.intro-description.is-open::after {
+    opacity: 0;                    /* ẩn lớp mờ khi đã mở */
+}
+
+.intro-more {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin-top: -22px;             /* kéo nút đè lên vùng mờ */
+}
+
+.intro-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 28px;
+    border: none;
+    border-radius: 6px;
+    background: #d71920;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: 16px;
+}
+
+.intro-toggle:hover {
+    background: #a90f16;
+}
+
+.intro-toggle .arrow {
+    width: 14px;
+    height: auto;
+    flex-shrink: 0;
+    transition: transform 0.3s;
+}
+
+/* Xoay mũi tên lên khi đã mở */
+.intro-toggle[aria-expanded="true"] .arrow {
+    transform: rotate(180deg);
+}
+
+/* =========================
+   3. CORE VALUES
+========================= */
+
+.core-values {
+    padding: 45px 0;
+}
+
+.core-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: center;
+}
+
+.core-content p {
+    color: #555;
+    font-size: 13px;
+    text-align: justify;
+    max-width: 480px;
+}
+
+.core-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.core-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 15px;
+    min-height: 110px;
+    border: 1px solid #ddd;
+    border-radius: 15px;
+    background: #fff;
+    transition: 0.3s;
+}
+
+.core-card:hover {
+    border-color: #d71920;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.core-icon {
+    flex-shrink: 0;
+    width: 35px;
+    height: 35px;
+    color: #d71920;
+    font-size: 18px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.core-card h3 {
+    font-size: 14px;
+    line-height: 1.3;
+    margin-bottom: 5px;
+}
+
+.core-card p {
+    font-size: 11px;
+    color: #666;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   4. VISION
+========================= */
+
+.vision-section {
+    padding: 30px 0;
+}
+
+.vision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.vision-image {
+    height: 330px;
+    overflow: hidden;
+    border-radius: 36px;
+}
+
+.vision-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vision-content {
+    padding: 15px 0;
+}
+
+.vision-content p {
+    color: #555;
+    font-size: 13px;
+    text-align: justify;
+}
+
+
+/* =========================
+   5. MISSION
+========================= */
+
+.mission-section {
+    padding: 30px 0;
+}
+
+.mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.mission-content {
+    padding: 15px 0;
+}
+
+.mission-item {
+    margin-top: 20px;
+}
+
+.mission-item p {
+    color: #555;
+    font-size: 13px;
+    text-align: justify;
+}
+
+.mission-item strong {
+    color: #333;
+}
+
+.mission-image {
+    height: 330px;
+    overflow: hidden;
+    border-radius: 36px;
+
+}
+
+.mission-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* =========================
+   6. CERTIFICATIONS
+========================= */
+
+.certifications-section {
+    padding: 35px 0 45px;
+}
+
+.certification-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px 35px;
+}
+
+.certification-card {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 15px;
+    align-items: center;
+}
+
+.certification-image {
+    height: 150px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.certification-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.3s;
+}
+
+.certification-card:hover img {
+    transform: scale(1.05);
+}
+
+.certification-content {
+    min-width: 0;
+}
+
+.red-tag {
+    display: inline-block;
+    background: #d71920;
+    color: #fff;
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 15px;
+    margin-bottom: 12px;
+}
+
+.certification-content h3 {
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+
+/* =========================
+   7. PARTNERS
+========================= */
+
+.partners-section {
+    padding: 35px 0;
+}
+
+.partners-list {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 35px;
+    flex-wrap: wrap;
+}
+
+.partners-list img {
+    width: 100px;
+    height: 45px;
+    object-fit: contain;
+    filter: grayscale(100%);
+    opacity: 0.8;
+    transition: 0.3s;
+}
+
+.partners-list img:hover {
+    filter: grayscale(0);
+    opacity: 1;
+}
+
+
+/* =========================
+   8. MARKET
+========================= */
+
+.market-section {
+    padding: 35px 0 45px;
+}
+
+.market-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 35px;
+    align-items: center;
+}
+
+.market-map {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+}
+
+.market-map img {
+    width: 100%;
+    height: 500px;
+    object-fit: contain;
+}
+
+.region-tag {
+    position: absolute;
+    display: inline-block;
+    background: #d71920;
+    color: #fff;
+    padding: 8px 17px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.region-tag.north {
+    top: 8%;
+    right: 10%;
+}
+
+.region-tag.central {
+    top: 42%;
+    left: 0;
+}
+
+.region-tag.south {
+    bottom: 8%;
+    right: 10%;
+}
+
+
+/* =========================
+   9. MARKET CARDS
+========================= */
+
+.market-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.market-card {
+    display: grid;
+    grid-template-columns: 125px 1fr;
+    gap: 15px;
+    align-items: center;
+}
+
+.market-card img {
+    width: 125px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.market-card h3 {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 7px;
+}
+
+.market-card p {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #666;
+    text-align: justify;
+}
+
+
+/* =========================
+   10. TABLET
+========================= */
+
+@media (max-width: 992px) {
+
+    .container {
+        padding: 0 25px;
+    }
+
+    .intro-image,
+    .vision-image,
+    .mission-image {
+        height: 280px;
+    }
+
+    .core-grid {
+        gap: 25px;
+    }
+
+    .certification-card {
+        grid-template-columns: 38% 1fr;
+    }
+
+    .certification-image {
+        height: 125px;
+    }
+
+    .market-grid {
+        gap: 20px;
+    }
+
+    .market-card {
+        grid-template-columns: 100px 1fr;
+    }
+
+    .market-card img {
+        width: 100px;
+        height: 90px;
+    }
+}
+
+
+/* =========================
+   11. MOBILE
+========================= */
+
+@media (max-width: 768px) {
+
+    .container {
+        padding: 0 15px;
+    }
+
+    .section-heading h2,
+    .core-content h2,
+    .vision-content h2,
+    .mission-content h2 {
+        font-size: 22px;
+    }
+
+    .intro-grid,
+    .core-grid,
+    .vision-grid,
+    .mission-grid,
+    .market-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .intro-image,
+    .vision-image,
+    .mission-image {
+        height: 280px;
+    }
+
+    .intro-content h1 {
+        font-size: 24px;
+    }
+
+    .core-list {
+        gap: 10px;
+    }
+
+    .certification-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .certification-image {
+        height: 130px;
+    }
+
+    .partners-list {
+        justify-content: center;
+        gap: 25px;
+    }
+
+    .market-map img {
+        height: 400px;
+    }
+
+    .market-card {
+        grid-template-columns: 110px 1fr;
+    }
+
+    .market-card img {
+        width: 110px;
+        height: 95px;
+    }
+
+}
+
+
+/* =========================
+   12. SMALL MOBILE
+========================= */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 0 12px;
+    }
+
+    .intro-image,
+    .vision-image,
+    .mission-image {
+        height: 220px;
+    }
+
+    .core-list {
+        grid-template-columns: 1fr;
+    }
+
+    .core-card {
+        min-height: 95px;
+    }
+
+    .certification-card {
+        grid-template-columns: 115px 1fr;
+        gap: 10px;
+    }
+
+    .certification-image {
+        height: 115px;
+    }
+
+    .certification-content h3 {
+        font-size: 11px;
+    }
+
+    .red-tag {
+        font-size: 9px;
+        padding: 4px 8px;
+    }
+
+    .market-map img {
+        height: 350px;
+    }
+
+    .market-card {
+        grid-template-columns: 95px 1fr;
+        gap: 10px;
+    }
+
+    .market-card img {
+        width: 95px;
+        height: 85px;
+    }
+
+    .market-card h3 {
+        font-size: 12px;
+    }
+
+    .market-card p {
+        font-size: 10px;
+    }
+
+}

@@ -1,0 +1,179 @@
+/* =========================
+   THANH LIÊN HỆ NỔI
+========================= */
+
+.contact-float {
+    position: fixed;
+    right: 20px;
+    bottom: 50px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 40px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+    transform: scale(0.75);
+}
+
+.cf-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.cf-btn:hover {
+    transform: scale(1.1);
+}
+
+.cf-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Gọi điện */
+.cf-phone {
+    background: var(--color-primary, #d72228);
+}
+
+.cf-phone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-primary, #d72228);
+    opacity: 0.4;
+    z-index: -1;
+    animation: cf-pulse 1.6s ease-out infinite;
+}
+
+@keyframes cf-pulse {
+    0%   { transform: scale(1);   opacity: 0.5; }
+    100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Zalo */
+.cf-zalo { background: #0068ff; }
+
+/* Email */
+.cf-mail { background: #3a3b3f; }
+
+@media (max-width: 600px) {
+    .contact-float {
+        right: 12px;
+        bottom: 12px;
+        gap: 10px;
+        padding: 8px;
+    }
+
+    .cf-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 12px;
+    }
+
+    .cf-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-phone::before {
+        animation: none;
+    }
+}
+
+/* =========================
+   KHUNG GHI CHÚ KHI RÊ CHUỘT
+========================= */
+
+.cf-item {
+    position: relative;
+    display: flex;
+}
+
+.cf-item--phone { --cf-color: var(--color-primary, #d72228); }
+.cf-item--zalo  { --cf-color: #0068ff; }
+.cf-item--mail  { --cf-color: #3a3b3f; }
+
+.cf-tip {
+    position: absolute;
+    right: calc(100% + 14px);
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 20px 10px 18px;
+    border-radius: 14px;
+    background: #1f2023;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(8px, -50%);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+/* Vạch màu bên trái, theo màu của từng nút */
+.cf-tip::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--cf-color);
+}
+
+.cf-tip small {
+    padding-left: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a8a9ad;
+}
+
+.cf-tip strong {
+    padding-left: 14px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Hiện khung khi rê chuột hoặc dùng bàn phím (Tab) */
+.cf-item:hover .cf-tip,
+.cf-item:focus-within .cf-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+}
+
+/* Làm mờ các nút còn lại */
+.cf-btn {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.contact-float:hover .cf-item:not(:hover) .cf-btn {
+    opacity: 0.5;
+}
+
+/* Màn hình cảm ứng không có "rê chuột" nên ẩn khung */
+@media (hover: none) {
+    .cf-tip {
+        display: none;
+    }
+}
