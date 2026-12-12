@@ -135,5 +135,12 @@
   sheet.querySelectorAll(".mb-sheet-list").forEach(function (l) {
     l.addEventListener("click", e => { if (e.target.closest("a")) toggle(false); });
   });  
-  document.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  function onKeydown(e) { if (e.key === "Escape") toggle(false); }
+  document.addEventListener("keydown", onKeydown);
+
+  // Dọn listener khi router chuyển trang
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    document.removeEventListener("keydown", onKeydown);
+    document.body.style.overflow = "";
+  });
 })();

@@ -38,6 +38,12 @@
 
   window.addEventListener("scroll", capNhat, { passive: true });
   window.addEventListener("resize", capNhat);
+
+  // Dọn listener khi router chuyển trang
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    window.removeEventListener("scroll", capNhat);
+    window.removeEventListener("resize", capNhat);
+  });
   capNhat();
 
   btn.addEventListener("click", function () {

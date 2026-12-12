@@ -51,4 +51,9 @@
   }, { threshold: 0.15 });
 
   items.forEach((el) => observer.observe(el));
+
+  // Dọn observer khi router chuyển trang
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    observer.disconnect();
+  });
 })();

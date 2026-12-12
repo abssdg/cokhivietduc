@@ -55,7 +55,17 @@
     });
   }
 
-  // Chạy sau khi mọi script defer khác (như mobile-bar.js) đã dựng xong menu
-  document.addEventListener("DOMContentLoaded", danhDau);
+  // Chạy sau khi mọi script defer khác (như mobile-bar.js) đã dựng xong menu.
+  // Khi router chạy lại script này thì DOM đã sẵn sàng -> đánh dấu ngay.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", danhDau);
+  } else {
+    danhDau();
+  }
   window.addEventListener("hashchange", danhDau);
+
+  // Dọn listener khi router chuyển trang
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    window.removeEventListener("hashchange", danhDau);
+  });
 })();

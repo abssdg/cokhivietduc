@@ -23,6 +23,11 @@
 
   map.forEach((a, sec) => observer.observe(sec));
 
+  // Dọn observer khi router chuyển trang
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    observer.disconnect();
+  });
+
   // Bấm vào mục thì sáng ngay, không đợi cuộn xong
   links.forEach(a => a.addEventListener("click", () => setActive(a)));
 

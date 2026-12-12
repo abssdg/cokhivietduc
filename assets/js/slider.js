@@ -75,8 +75,15 @@
     root.addEventListener("focusout", chay);
 
     // Dừng khi chuyển sang tab khác
-    document.addEventListener("visibilitychange", function () {
+    function onVisibility() {
       document.hidden ? dung() : chay();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Dọn timer + listener khi router chuyển trang
+    (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+      dung();
+      document.removeEventListener("visibilitychange", onVisibility);
     });
 
     // Vuốt trên điện thoại
