@@ -11,8 +11,12 @@
 
 @media (max-width: 768px) {
 
-    /* Chừa chỗ cuối trang để thanh không che footer */
+    /* Chừa chỗ cuối trang cho thanh điều hướng, nằm trong nền footer */
     body {
+        padding-bottom: 0;
+    }
+
+    .footer {
         padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     }
 
@@ -26,7 +30,7 @@
         --btt-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* ----- Thanh dưới ----- */
+    /* ===== Thanh điều hướng mobile ===== */
 
     .mobile-bar {
         position: fixed;
@@ -34,10 +38,13 @@
         right: 10px;
         bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 1002;
+
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        height: 64px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+
+        height: 68px;
         padding: 0 6px;
+
         border-radius: 32px;
         background: #fff;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
@@ -48,24 +55,37 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
+
+        gap: 5px;
+        min-width: 0;
         height: 100%;
-        padding: 0;
+        padding: 0 2px;
+
         border: 0;
-        background: none;
+        background: transparent;
         color: #6f7378;
-        font: inherit;
-        font-size: 11px;
+
+        font-family: inherit;
+        font-size: 10px;
         font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: 0;
+        text-align: center;
         text-transform: uppercase;
         text-decoration: none;
+        white-space: nowrap;
+
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
 
     .mb-item svg {
-        width: 24px;
-        height: 24px;
+        display: block;
+        flex-shrink: 0;
+
+        width: 23px;
+        height: 23px;
+
         fill: none;
         stroke: currentColor;
         stroke-width: 1.8;

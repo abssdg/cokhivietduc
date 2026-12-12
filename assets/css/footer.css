@@ -114,3 +114,88 @@ a:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border
         align-items: flex-start;
     }
 }
+
+/* =========================
+   FOOTER - GỌN LẠI TRÊN TABLET VÀ ĐIỆN THOẠI
+========================= */
+
+/* Bỏ <hr>: đã có đường viền ở .footer__bottom */
+.footer hr {
+    display: none;
+}
+
+/* ----- Tablet: logo ở trên, 3 cột link nằm ngang ----- */
+
+@media (max-width: 900px) {
+    .footer__main {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 28px;
+        padding: 28px 0 22px;
+    }
+
+    .brand {
+        grid-column: 1 / -1;
+    }
+
+    .brand__logo {
+        margin-bottom: 12px;
+    }
+
+    .brand__info {
+        gap: 8px;
+    }
+
+    .brand__map {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+
+    .brand__map-icon img {
+        width: 26px;
+        height: 26px;
+    }
+
+    .col__title {
+        margin-bottom: 10px;
+    }
+
+    .col__list {
+        gap: 8px;
+    }
+}
+
+/* ----- Điện thoại: 2 cột, nhóm cuối chiếm cả hàng ----- */
+
+@media (max-width: 560px) {
+    .footer__main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 16px;
+        padding: 22px 0 16px;
+    }
+
+    /* "Về Inox Việt Đức" chiếm cả hàng, các link chia 2 cột cho đỡ dài */
+    .col:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .col:last-child .col__list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 16px;
+    }
+
+    .col__list a,
+    .brand__info {
+        font-size: 13px;
+    }
+
+    .footer__bottom-inner {
+        padding: 12px 20px;
+        gap: 10px;
+    }
+
+    .social img {
+        width: 28px;
+        height: 28px;
+    }
+}

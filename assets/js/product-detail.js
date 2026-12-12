@@ -39,3 +39,29 @@
     text.textContent = mo ? NHAN_DONG : NHAN_MO;
   });
 })();
+
+(function () {
+  const head = document.getElementById("detailToggle");
+  const body = document.getElementById("detailBody");
+  if (!head || !body) return;
+
+  function toggle() {
+    const dong = body.classList.toggle("is-collapsed");
+    head.setAttribute("aria-expanded", !dong);
+
+    // Thu gọn mà thanh tiêu đề đã cuộn khuất phía trên thì kéo về
+    if (dong && head.getBoundingClientRect().top < 0) {
+      head.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  head.addEventListener("click", toggle);
+
+  // Dùng bàn phím: Enter hoặc Space
+  head.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+  });
+})();

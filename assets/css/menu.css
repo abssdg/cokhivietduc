@@ -265,10 +265,6 @@ body > header {
 ========================= */
 
 @media (max-width: 900px) {
-    .top-links {
-        display: none;
-    }
-
     .nav-container {
         flex-wrap: wrap;
         padding: 12px 15px;
@@ -280,6 +276,12 @@ body > header {
         order: 3;
         width: 100%;
         padding: 10px 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .top-links {
+        display: none;
     }
 }
 

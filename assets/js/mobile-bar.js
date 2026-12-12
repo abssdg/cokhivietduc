@@ -20,10 +20,13 @@
     document.head.appendChild(link);
   }
 
-  // Danh sách link trong bảng Menu lấy từ menu có sẵn của trang
-  const dsMenu = Array.from(document.querySelectorAll(".nav-menu a"))
-    .map(a => `<a href="${a.getAttribute("href")}">${a.textContent.trim()}</a>`)
-    .join("");
+    // Link trong bảng Menu lấy từ header có sẵn của trang
+    const taoLinks = sel => Array.from(document.querySelectorAll(sel))
+      .map(a => `<a href="${a.getAttribute("href")}">${a.textContent.trim()}</a>`)
+      .join("");
+
+    const dsMenu = taoLinks(".nav-menu a");    // Trang chủ, Về chúng tôi...
+    const dsPhu  = taoLinks(".top-links a");   // Hướng dẫn, Chính sách
 
   document.body.insertAdjacentHTML("beforeend", `
     <nav class="mobile-bar" aria-label="Thanh điều hướng nhanh">
@@ -79,6 +82,7 @@
       </details>
 
       <nav class="mb-sheet-list">${dsMenu}</nav>
+      <nav class="mb-sheet-list mb-sheet-extra">${dsPhu}</nav>
     </div>`);
 
   // Dấu ☰ trên header (chỉ hiện ở điện thoại nhờ CSS)
@@ -128,6 +132,8 @@
   openBtns.forEach(b => b.addEventListener("click", () => toggle(!sheet.classList.contains("is-open"))));
   overlay.addEventListener("click", () => toggle(false));
   sheet.querySelector(".mb-close").addEventListener("click", () => toggle(false));
-  sheet.querySelector(".mb-sheet-list").addEventListener("click", e => { if (e.target.closest("a")) toggle(false); });
+  sheet.querySelectorAll(".mb-sheet-list").forEach(function (l) {
+    l.addEventListener("click", e => { if (e.target.closest("a")) toggle(false); });
+  });  
   document.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
 })();

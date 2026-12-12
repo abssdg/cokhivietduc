@@ -128,7 +128,55 @@ h2 {
     box-shadow: 0 0 0 1px #d8141c, 0 10px 24px rgba(216, 20, 28, 0.25);
 }
 
+/* ----- Tablet: banner lớn trên, 3 banner nhỏ một hàng ngang ----- */
 
+@media (max-width: 860px) {
+    .container.banner {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding-top: 20px;
+    }
+
+    .banner .side {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: none;
+        gap: 10px;
+    }
+}
+
+/* ----- Điện thoại: 3 banner nhỏ vuốt ngang ----- */
+
+@media (max-width: 600px) {
+    .container.banner {
+        gap: 8px;
+        padding-top: 14px;
+    }
+
+    .banner .lon {
+        border-radius: 10px;
+    }
+
+    .banner .side {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;                       /* để dải vuốt không làm giãn cột lưới */
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .banner .side::-webkit-scrollbar {
+        display: none;
+    }
+
+    .banner .nho {
+        flex: 0 0 82%;                      /* chừa 18% để lộ banner kế tiếp */
+        border-radius: 10px;
+        scroll-snap-align: start;
+    }
+}
 /* =========================================================
    3. DANH MỤC SẢN PHẨM
 ========================================================= */
@@ -150,6 +198,7 @@ h2 {
     border-radius: 10px;
     text-align: center;
     font-size: 12px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 /* Icon danh mục */
 
@@ -434,9 +483,14 @@ h2 {
 
 /* Kích thước từng ô */
 
-.nb .a {
-    grid-column: span 4;
-    min-height: 260px;
+.nb a {
+    position: relative;
+    display: block;
+    min-height: 180px;
+    overflow: hidden;
+    border-radius: 14px;
+    color: #fff;
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 .nb .b {
@@ -452,6 +506,7 @@ h2 {
     border-color: #d8141c;
     box-shadow: 0 0 0 1px #d8141c, 0 6px 18px rgba(216, 20, 28, 0.25);
     transform: translateY(-4px);
+    transition-delay: 0.05s;
 }
 
 
@@ -472,6 +527,7 @@ h2 {
     border: 1px solid #e5e7eb;
     border-radius: 12px;
     background: #fff;
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 /* Ảnh bài viết */
@@ -663,12 +719,20 @@ h2 {
 
     /* Dòng sản phẩm */
 
-    .nb a,
-    .nb .a,
-    .nb .b,
+    /* Kích thước từng ô */
+
+    .nb .a {
+        grid-column: span 4;
+        min-height: 260px;
+    }
+
+    .nb .b {
+        grid-column: span 2;
+        min-height: 260px;
+    }
+
     .nb .c {
-        grid-column: span 6;
-        min-height: 200px;
+        grid-column: span 2;
     }
 }
 
@@ -706,6 +770,50 @@ h2 {
     }
 }
 
+/* =========================================================
+   DÒNG SẢN PHẨM NỔI BẬT - ĐIỆN THOẠI
+   1 sản phẩm lớn ở trên, 4 sản phẩm xếp 2 x 2 bên dưới
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .nb {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    /* Sản phẩm đầu tiên: chiếm cả hàng */
+    .nb .a {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+    }
+
+    /* 4 sản phẩm còn lại: mỗi ô 1 cột, ô vuông */
+    .nb .b,
+    .nb .c {
+        grid-column: auto;
+        aspect-ratio: 1 / 1;
+        min-height: 0;
+    }
+
+    .nb a .chu {
+        padding: 12px;
+    }
+
+    .nb h3 {
+        font-size: 15px;
+    }
+
+    .nb .a h3 {
+        font-size: 18px;
+    }
+
+    .nb small {
+        font-size: 11px;
+    }
+}
+
 
 .page-title {
     font-size: 36px;
@@ -721,4 +829,50 @@ h2 {
 @keyframes sp-hien {
     from { opacity: 0; transform: translateY(15px); }
     to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   TIN TỨC & KIẾN THỨC - TABLET VÀ ĐIỆN THOẠI (2 cột)
+========================================================= */
+
+@media (max-width: 992px) {
+    .tin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+/* Điện thoại: thu nhỏ chữ và khoảng cách cho vừa ô nhỏ */
+@media (max-width: 600px) {
+    .tin {
+        gap: 10px;
+    }
+
+    .tin .nd {
+        padding: 10px 10px 12px;
+    }
+
+    .tin time {
+        font-size: 10px;
+    }
+
+    /* Tiêu đề và mô tả tối đa 2 dòng, các ô luôn cao đều nhau */
+    .tin h3,
+    .tin p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .tin h3 {
+        margin: 3px 0 4px;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+
+    .tin p {
+        font-size: 11px;
+        line-height: 1.45;
+    }
 }

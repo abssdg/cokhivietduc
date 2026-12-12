@@ -17,6 +17,7 @@
     <script src="../assets/js/category-menu.js" defer></script>
     <script src="../assets/js/active-menu.js" defer></script>
     <script src="../assets/js/product-detail.js" defer></script>
+    <script src="../assets/js/mobile-bar.js" defer></script>
 <body>
     <header>
         <!-- TOP HEADER -->
@@ -79,7 +80,7 @@
         <div class="product-gallery">
 
             <div class="thumbnail-list">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-02.png" class="active" alt="">
+                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-02.png" alt="">
                 <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-03.png" alt="">
                 <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-04.png" alt="">
                 <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-05.png" alt="">
@@ -147,11 +148,13 @@
                 độ bền cao trước các điều kiện thời tiết khắc nghiệt.
             </p>
 
-            <div class="detail-heading">
+            <div class="detail-heading" id="detailToggle" role="button" tabindex="0"
+                aria-expanded="true" aria-controls="detailBody">
                 <span>Nội dung chính</span>
-                <img src="../assets/icons/arrow-up-icon.png" alt="Icon">
+                <img src="../assets/icons/arrow-up-icon.png" alt="">
             </div>
-
+        <div class="detail-collapse" id="detailBody">
+          <div class="detail-collapse__inner">
             <div class="detail-content">
 
                 <h3>Thông số</h3>
@@ -187,7 +190,7 @@
             </div>
 
             <div class="product-extra-image">
-                <img src="../assets/images/thong-so.png" alt="Hình ảnh cột cờ inox">
+                <img src="../assets/images/anh3.png" alt="Hình ảnh cột cờ inox">
 
                 <!-- NỘI DUNG XỔ XUỐNG: thay bằng bài viết thật -->
                 <div class="product-more">
@@ -218,6 +221,8 @@
                     <span class="more-text">Xem thêm bài viết</span>
                     <span class="more-icon"></span>
                 </a>
+            </div>
+              </div>
             </div>
         </div>
 

@@ -265,6 +265,66 @@ a {
     margin-bottom: 0;
 }
 
+/* Thanh "Nội dung chính" bấm được */
+.detail-heading {
+    cursor: pointer;
+    user-select: none;
+    scroll-margin-top: 150px;            /* chừa chỗ cho menu dính khi cuộn về */
+    transition: margin-bottom 0.4s ease, background 0.2s;
+}
+
+.detail-heading:hover {
+    background: #ffb8bc;
+}
+
+.detail-heading:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: 2px;
+}
+
+.detail-heading img {
+    transition: transform 0.4s ease;
+}
+
+/* Thu gọn: mũi tên xoay xuống, bỏ khoảng cách thừa bên dưới thanh */
+.detail-heading[aria-expanded="false"] {
+    margin-bottom: 0;
+}
+
+.detail-heading[aria-expanded="false"] img {
+    transform: rotate(180deg);
+}
+
+/* Khối thu gọn / mở ra mượt, không cần JS đo chiều cao */
+.detail-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.4s ease;
+}
+
+.detail-collapse__inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.detail-collapse.is-collapsed {
+    grid-template-rows: 0fr;
+}
+
+/* Khi đóng, ẩn nội dung khỏi phím Tab và trình đọc màn hình */
+.detail-collapse.is-collapsed .detail-collapse__inner {
+    visibility: hidden;
+    transition: visibility 0s linear 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-heading,
+    .detail-heading img,
+    .detail-collapse {
+        transition: none;
+    }
+}
+
 
 /* =========================
    8. PRODUCT EXTRA IMAGE
