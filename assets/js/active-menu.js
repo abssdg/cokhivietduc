@@ -1,10 +1,10 @@
 (function () {
   // Trang con không có mục menu riêng thì sáng mục "cha" của nó
   const PARENT = {
-    "chitietsp.html":      "sanpham.html",   // chi tiết sản phẩm -> Sản phẩm mới
-    "chitietbaiviet.html": "tintuc.html"     // chi tiết bài viết -> Tin tức
+    "chitietsp.php":      "sanpham.php",   // chi tiết sản phẩm -> Sản phẩm mới
+    "chitietbaiviet.php": "tintuc.php"     // chi tiết bài viết -> Tin tức
   };
-  const TRANG_CHU = "trangchu.html";
+  const TRANG_CHU = "trangchu.php";
 
   // Các nhóm link cần đánh dấu (menu chính, Hướng dẫn | Chính sách, menu điện thoại)
   const NHOM = [".nav-menu a", ".top-links a", ".mb-sheet-list a"];
@@ -15,7 +15,7 @@
 
   function tenFile(url) {
     let f = url.pathname.split("/").pop().toLowerCase();
-    if (!f || f === "index.html") f = TRANG_CHU;
+    if (!f || f === "index.php") f = TRANG_CHU;
     return f;
   }
 
@@ -39,7 +39,7 @@
         return u.origin === location.origin && tenFile(u) === trang;
       });
 
-      // Link có #neo (ví dụ trangchu.html#lienhe) chỉ sáng khi đúng #neo đang mở
+      // Link có #neo (ví dụ lienhe.php) chỉ sáng khi đúng #neo đang mở
       const theoNeo = cung.find(function (a) {
         return location.hash && new URL(a.getAttribute("href"), location.href).hash === location.hash;
       });

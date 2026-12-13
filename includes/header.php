@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>INOX VIỆT ĐỨC</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/menu.css">
-</head>
-
-<body>
-
-    <header>
+<?php /* Header dung chung - sua tai day de ap dung cho toan site */ ?>
+<header>
         <!-- TOP HEADER -->
         <div class="header-top">
             <div class="top-container">
 
-                <a href="index.html" class="logo">
+                <a href="trangchu.php" class="logo">
                     <img src="../assets/images/logo.png" alt="INOX VIỆT ĐỨC">
                 </a>
 
@@ -26,9 +15,9 @@
                 </div>
 
                 <div class="top-links">
-                    <a href="#">Hướng dẫn</a>
+                    <a href="huongdan.php">Hướng dẫn</a>
                     <span class="divider">|</span>
-                    <a href="#">Chính sách</a>
+                    <a href="chinhsach.php">Chính sách</a>
                 </div>
 
             </div>
@@ -45,12 +34,12 @@
                 </a>
 
                 <nav class="nav-menu">
-                    <a href="trangchu.html">Trang chủ</a>
-                    <a href="vechungtoi.html">Về chúng tôi</a>
-                    <a href="sanpham.html">Sản phẩm</a>
-                    <a href="dichvu.html">Dịch vụ</a>
-                    <a href="tintuc.html">Tin tức</a>
-                    <a href="trangchu.html#lienhe">Liên hệ</a>
+                    <a href="trangchu.php">Trang chủ</a>
+                    <a href="gioithieu.php">Về chúng tôi</a>
+                    <a href="sanpham.php">Sản phẩm</a>
+                    <a href="dichvu.php">Dịch vụ</a>
+                    <a href="tintuc.php">Tin tức</a>
+                    <a href="lienhe.php">Liên hệ</a>
                 </nav>
 
                 <a href="tel:0938524622" class="hotline">
@@ -61,6 +50,3 @@
             </div>
         </div>
     </header>
-
-</body>
-</html>

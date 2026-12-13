@@ -2,72 +2,57 @@
    TRANG QUẢN TRỊ — page/admin.html
    ---------------------------------------------------------
    - Đăng nhập 1 tài khoản (mặc định admin/admin123), đổi được
-     mật khẩu trong Cài đặt. Mật khẩu lưu dạng băm SHA-256
-     kèm muối ngẫu nhiên trong localStorage.
-   - Quản lí sản phẩm & bài viết, lưu qua InoxData (site-data.js).
+     mật khẩu trong Cài đặt. Đăng nhập lưu phiên phía máy chủ
+     (PHP session), mật khẩu băm bằng password_hash() trong
+     MySQL (bảng admin_users) — xem api/db.php.
+   - Quản lí sản phẩm & bài viết, lưu thật vào MySQL qua API
+     (/api/products.php, /api/articles.php) bằng InoxData.
    - Ảnh tải lên được thu nhỏ còn tối đa 1280px trước khi lưu.
-   LƯU Ý: đây là khóa giao diện phía trình duyệt, không thay
-   thế được đăng nhập phía máy chủ.
    ========================================================= */
 (function () {
   if (!window.InoxData) return;
   var D = window.InoxData;
   var esc = D.esc;
 
-  var AUTH_KEY = "inox_admin_auth_v1";
-  var SES_KEY = "inox_admin_session";
-  var MAC_KHAU_MAC_DINH = "admin123";
-
   function $(id) { return document.getElementById(id); }
 
-  /* ---------- Băm mật khẩu ---------- */
+  /* ---------- Gọi API đăng nhập (phiên máy chủ) ---------- */
 
-  function ngauNhienHex(n) {
-    var b = new Uint8Array(n);
-    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach(function (_, i) { b[i] = i * 37 % 256; });
-    return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
-  }
-
-  function bamMatKhau(text) {
-    if (window.crypto && crypto.subtle) {
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
-        .then(function (buf) {
-          return Array.prototype.map.call(new Uint8Array(buf), function (x) {
-            return ("0" + x.toString(16)).slice(-2);
-          }).join("");
-        });
-    }
-    // Dự phòng khi không có crypto.subtle (mở bằng file://, http cũ...)
-    var h = 5381;
-    for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
-    return Promise.resolve("fb" + h.toString(16));
-  }
-
-  function layAuth() {
-    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); }
-    catch (e) { return null; }
-  }
-
-  function luuAuth(auth) {
-    try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {}
-  }
-
-  var authSanSang = (function () {
-    var auth = layAuth();
-    if (auth && auth.passHash) return Promise.resolve(auth);
-    var salt = ngauNhienHex(16);
-    return bamMatKhau(salt + ":" + MAC_KHAU_MAC_DINH).then(function (hash) {
-      var moi = { user: "admin", salt: salt, passHash: hash, macDinh: true };
-      luuAuth(moi);
-      return moi;
-    });
-  })();
-
-  function kiemTraDangNhap(user, pass) {
-    return authSanSang.then(function (auth) {
-      return bamMatKhau(auth.salt + ":" + pass).then(function (hash) {
-        return user.trim() === auth.user && hash === auth.passHash ? auth : null;
+  function apiAuth(url, data) {
+    return fetch(url, {
+      method: data ? "POST" : "GET",
+      credentials: "same-origin",
+      headers: data ? { "Content-Type": "application/json" } : undefined,
+      body: data ? JSON.stringify(data) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (!res.ok) throw new Error(d.error || ("Lỗi máy chủ (HTTP " + res.status + ")"));
+        return d;
       });
+    }).catch(function (err) {
+      if (err instanceof TypeError) {
+        throw new Error("Không kết nối được máy chủ. Hãy kiểm tra MySQL XAMPP đã bật chưa (127.0.0.1:3306).");
+      }
+      throw err;
+    });
+  }
+
+  function dangNhap(user, pass) {
+    return apiAuth("/api/login.php", { username: user.trim(), password: pass });
+  }
+
+  function layPhien() {
+    return apiAuth("/api/me.php");
+  }
+
+  function dangXuat() {
+    return apiAuth("/api/logout.php", {}).catch(function () {});
+  }
+
+  function doiMatKhauAPI(matKhauCu, matKhauMoi) {
+    return apiAuth("/api/change-password.php", {
+      currentPassword: matKhauCu,
+      newPassword: matKhauMoi
     });
   }
 
@@ -226,7 +211,7 @@
           '<span class="gia">' + esc(sp.gia || "Chưa có giá") + "</span>" +
         "</div>" +
         '<div class="row-actions">' +
-          '<a class="btn btn-small" target="_blank" rel="noopener" href="chitietsp.html?id=' + encodeURIComponent(sp.id) + '">Xem</a>' +
+          '<a class="btn btn-small" target="_blank" rel="noopener" href="chitietsp.php?id=' + encodeURIComponent(sp.id) + '">Xem</a>' +
           '<button type="button" class="btn btn-small" data-sp-edit="' + esc(sp.id) + '">Sửa</button>' +
           '<button type="button" class="btn btn-small btn-danger" data-sp-del="' + esc(sp.id) + '">Xóa</button>' +
         "</div></div>";
@@ -285,19 +270,18 @@
       noiDung: $("spNoiDung").value.trim()
     };
 
-    if (cu) {
-      list = list.map(function (x) { return x.id === cu.id ? sp : x; });
-    } else {
-      list.unshift(sp);
-    }
+    var nutGui = e.target.querySelector('button[type="submit"]');
+    if (nutGui) nutGui.disabled = true;
 
-    if (!D.luuSP(list)) {
-      baoLoi("spFormError", "Không lưu được: hết dung lượng trình duyệt (thường do ảnh quá lớn). Hãy xuất JSON dự phòng rồi dùng ảnh theo link thay thế.");
-      return;
-    }
-    $("spForm").hidden = true;
-    renderSP(); capNhatThongKe();
-    toast("Đã lưu sản phẩm “" + ten + "”.");
+    D.luuSPTrenServer(sp, !cu).then(function () {
+      $("spForm").hidden = true;
+      renderSP(); capNhatThongKe();
+      toast("Đã lưu sản phẩm “" + ten + "” vào MySQL.");
+    }).catch(function (err) {
+      baoLoi("spFormError", err.message || "Không lưu được vào database.");
+    }).then(function () {
+      if (nutGui) nutGui.disabled = false;
+    });
   });
 
   $("spCancel").addEventListener("click", function () { $("spForm").hidden = true; });
@@ -316,9 +300,12 @@
       if (!sp2) return;
       hoiXacNhan("Xóa sản phẩm “" + sp2.ten + "”?", "Xóa").then(function (ok) {
         if (!ok) return;
-        D.luuSP(D.laySP().filter(function (x) { return x.id !== id; }));
-        renderSP(); capNhatThongKe();
-        toast("Đã xóa sản phẩm.");
+        return D.xoaSPTrenServer(id).then(function () {
+          renderSP(); capNhatThongKe();
+          toast("Đã xóa sản phẩm khỏi MySQL.");
+        }).catch(function (err) {
+          toast(err.message || "Không xóa được sản phẩm.");
+        });
       });
     }
   });
@@ -340,7 +327,7 @@
           '<span>' + esc(bv.chuyenMuc) + " · " + esc(D.dinhDangNgay(bv.ngay)) + "</span>" +
         "</div>" +
         '<div class="row-actions">' +
-          '<a class="btn btn-small" target="_blank" rel="noopener" href="chitietbaiviet.html?id=' + encodeURIComponent(bv.id) + '">Xem</a>' +
+          '<a class="btn btn-small" target="_blank" rel="noopener" href="chitietbaiviet.php?id=' + encodeURIComponent(bv.id) + '">Xem</a>' +
           '<button type="button" class="btn btn-small" data-bv-edit="' + esc(bv.id) + '">Sửa</button>' +
           '<button type="button" class="btn btn-small btn-danger" data-bv-del="' + esc(bv.id) + '">Xóa</button>' +
         "</div></div>";
@@ -390,19 +377,18 @@
       noiDung: $("bvNoiDung").value.trim()
     };
 
-    if (cu) {
-      list = list.map(function (x) { return x.id === cu.id ? bv : x; });
-    } else {
-      list.unshift(bv);
-    }
+    var nutGuiB = e.target.querySelector('button[type="submit"]');
+    if (nutGuiB) nutGuiB.disabled = true;
 
-    if (!D.luuBV(list)) {
-      baoLoi("bvFormError", "Không lưu được: hết dung lượng trình duyệt (thường do ảnh quá lớn).");
-      return;
-    }
-    $("bvForm").hidden = true;
-    renderBV(); capNhatThongKe();
-    toast("Đã lưu bài viết “" + tieuDe + "”.");
+    D.luuBVTrenServer(bv, !cu).then(function () {
+      $("bvForm").hidden = true;
+      renderBV(); capNhatThongKe();
+      toast("Đã lưu bài viết “" + tieuDe + "” vào MySQL.");
+    }).catch(function (err) {
+      baoLoi("bvFormError", err.message || "Không lưu được vào database.");
+    }).then(function () {
+      if (nutGuiB) nutGuiB.disabled = false;
+    });
   });
 
   $("bvCancel").addEventListener("click", function () { $("bvForm").hidden = true; });
@@ -420,9 +406,12 @@
       if (!bv2) return;
       hoiXacNhan("Xóa bài viết “" + bv2.tieuDe + "”?", "Xóa").then(function (ok) {
         if (!ok) return;
-        D.luuBV(D.layBV().filter(function (x) { return x.id !== id; }));
-        renderBV(); capNhatThongKe();
-        toast("Đã xóa bài viết.");
+        return D.xoaBVTrenServer(id).then(function () {
+          renderBV(); capNhatThongKe();
+          toast("Đã xóa bài viết khỏi MySQL.");
+        }).catch(function (err) {
+          toast(err.message || "Không xóa được bài viết.");
+        });
       });
     }
   });
@@ -470,16 +459,13 @@
     if (moi.length < 6) { baoLoi("passError", "Mật khẩu mới cần ít nhất 6 ký tự."); return; }
     if (moi !== nhapLai) { baoLoi("passError", "Mật khẩu mới nhập lại không khớp."); return; }
 
-    kiemTraDangNhap(layAuth().user, $("passCur").value).then(function (auth) {
-      if (!auth) { baoLoi("passError", "Mật khẩu hiện tại không đúng."); return null; }
-      var salt = ngauNhienHex(16);
-      return bamMatKhau(salt + ":" + moi).then(function (hash) {
-        luuAuth({ user: auth.user, salt: salt, passHash: hash, macDinh: false });
-        $("passForm").reset();
-        $("passOk").hidden = false;
-        $("defaultHint").hidden = true;
-        toast("Đã đổi mật khẩu.");
-      });
+    doiMatKhauAPI($("passCur").value, moi).then(function () {
+      $("passForm").reset();
+      $("passOk").hidden = false;
+      $("defaultHint").hidden = true;
+      toast("Đã đổi mật khẩu.");
+    }).catch(function (err) {
+      baoLoi("passError", err.message || "Không đổi được mật khẩu.");
     });
   });
 
@@ -502,26 +488,29 @@
     if (!f) return;
     var reader = new FileReader();
     reader.onload = function () {
-      try {
-        D.nhapJSON(String(reader.result));
+      D.nhapJSONLenServer(String(reader.result)).then(function () {
         renderSP(); renderBV(); capNhatThongKe();
-        toast("Đã nhập dữ liệu từ file.");
-      } catch (err) {
+        toast("Đã nhập dữ liệu vào MySQL từ file.");
+      }).catch(function (err) {
         toast("Không nhập được file: " + err.message);
-      }
-      $("fileImport").value = "";
+      }).then(function () {
+        $("fileImport").value = "";
+      });
     };
     reader.readAsText(f);
   });
 
   $("btnReset").addEventListener("click", function () {
-    hoiXacNhan("Khôi phục toàn bộ sản phẩm & bài viết về dữ liệu mẫu? Dữ liệu đang sửa trên trình duyệt này sẽ bị thay thế.", "Khôi phục").then(function (ok) {
+    hoiXacNhan("Khôi phục toàn bộ sản phẩm & bài viết trong MySQL về dữ liệu mẫu? Dữ liệu đang sửa sẽ bị thay thế.", "Khôi phục").then(function (ok) {
       if (!ok) return;
-      D.khoiPhucMau();
-      $("spForm").hidden = true;
-      $("bvForm").hidden = true;
-      renderSP(); renderBV(); capNhatThongKe();
-      toast("Đã khôi phục dữ liệu mẫu.");
+      return D.khoiPhucMauTrenServer().then(function () {
+        $("spForm").hidden = true;
+        $("bvForm").hidden = true;
+        renderSP(); renderBV(); capNhatThongKe();
+        toast("Đã khôi phục dữ liệu mẫu trong MySQL.");
+      }).catch(function (err) {
+        toast(err.message || "Không khôi phục được dữ liệu mẫu.");
+      });
     });
   });
 
@@ -536,8 +525,7 @@
   function hienThiDangNhap() {
     $("adminApp").hidden = true;
     $("loginView").hidden = false;
-    var auth = layAuth();
-    $("defaultHint").hidden = !(auth && auth.macDinh);
+    $("defaultHint").hidden = true; // layPhien() sẽ hiện lại nếu vẫn dùng mật khẩu mặc định
     $("loginPass").value = "";
     $("loginUser").focus();
   }
@@ -545,30 +533,46 @@
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     baoLoi("loginError", "");
-    kiemTraDangNhap($("loginUser").value, $("loginPass").value).then(function (auth) {
-      if (!auth) {
-        baoLoi("loginError", "Tên đăng nhập hoặc mật khẩu không đúng.");
-        $("loginPass").value = "";
-        $("loginPass").focus();
-        return;
-      }
-      try { sessionStorage.setItem(SES_KEY, "1"); } catch (err) {}
+
+    var nutDangNhap = e.target.querySelector('button[type="submit"]');
+    if (nutDangNhap) nutDangNhap.disabled = true;
+
+    dangNhap($("loginUser").value, $("loginPass").value).then(function () {
+      // Tải bản đầy đủ (kèm nội dung dài) để sửa sản phẩm/bài viết không mất chữ
+      return D.taiTuServer(true);
+    }).then(function () {
       hienThiUngDung();
       toast("Đăng nhập thành công.");
+    }).catch(function (err) {
+      // Sai mật khẩu: giữ nguyên câu thông báo quen thuộc phía giao diện
+      var msg = (err.message && err.message.indexOf("không đúng") !== -1)
+        ? "Tên đăng nhập hoặc mật khẩu không đúng."
+        : (err.message || "Tên đăng nhập hoặc mật khẩu không đúng.");
+      baoLoi("loginError", msg);
+      $("loginPass").value = "";
+      $("loginPass").focus();
+    }).then(function () {
+      if (nutDangNhap) nutDangNhap.disabled = false;
     });
   });
 
   $("btnLogout").addEventListener("click", function () {
-    try { sessionStorage.removeItem(SES_KEY); } catch (e) {}
-    location.reload();
+    dangXuat().then(function () { location.reload(); });
   });
 
-  /* ---------- Khởi tạo ---------- */
+  /* ---------- Khởi tạo: kiểm tra phiên đăng nhập phía máy chủ ---------- */
 
-  var daDangNhap = false;
-  try { daDangNhap = sessionStorage.getItem(SES_KEY) === "1"; } catch (e) {}
-  if (daDangNhap) hienThiUngDung(); else hienThiDangNhap();
-  authSanSang.then(function () {
-    if ($("loginView").hidden === false) hienThiDangNhap();
+  var duLieuXong = window.InoxDataReady || Promise.resolve();
+  Promise.all([layPhien(), duLieuXong]).then(function (res) {
+    var me = res[0];
+    if (me && me.loggedIn) {
+      // Đã đăng nhập từ phiên trước: tải bản đầy đủ rồi mới hiện danh sách
+      D.taiTuServer(true).then(function () { hienThiUngDung(); }, function () { hienThiUngDung(); });
+    } else {
+      hienThiDangNhap();
+      if (me) $("defaultHint").hidden = !me.isDefault;
+    }
+  }).catch(function () {
+    hienThiDangNhap();
   });
 })();

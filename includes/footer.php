@@ -1,21 +1,11 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Footer - Inox Việt Đức</title>
-<link rel="stylesheet" href="../assets/css/footer.css">
-</head>
-<body>
-
+<?php /* Footer dung chung - sua tai day de ap dung cho toan site */ ?>
 <footer class="footer">
   <div class="footer__inner">
     <div class="footer__main">
 
       <!-- Thương hiệu -->
       <div class="brand">
-        <a class="brand__logo" href="/" aria-label="Inox Việt Đức - Trang chủ">
-          <!-- TODO: thay logo -->
+        <a class="brand__logo" href="trangchu.php" aria-label="Inox Việt Đức - Trang chủ">
           <img src="../assets/images/logo.png" alt="Inox Việt Đức - Bền bỉ theo thời gian">
         </a>
 
@@ -27,7 +17,6 @@
 
         <a class="brand__map" href="https://maps.google.com/?q=51/5+Phạm+Văn+Sáng+Bà+Điểm" target="_blank" rel="noopener">
           <span class="brand__map-icon">
-            <!-- TODO: thay icon vị trí -->
             <img src="../assets/icons/location.png" alt="">
           </span>
           Vị trí cửa hàng
@@ -38,11 +27,11 @@
       <nav class="col" aria-label="Sản phẩm">
         <h3 class="col__title">Sản phẩm</h3>
         <ul class="col__list">
-          <li><a href="#">Cột cờ inox</a></li>
-          <li><a href="#">Bể tách mỡ</a></li>
-          <li><a href="#">Thoát sàn inox</a></li>
-          <li><a href="#">Inox dân dụng</a></li>
-          <li><a href="#">Inox công nghiệp</a></li>
+          <li><a href="sanpham.php">Cột cờ inox</a></li>
+          <li><a href="sanpham.php">Bể tách mỡ</a></li>
+          <li><a href="sanpham.php">Thoát sàn inox</a></li>
+          <li><a href="sanpham.php">Inox dân dụng</a></li>
+          <li><a href="sanpham.php">Inox công nghiệp</a></li>
         </ul>
       </nav>
 
@@ -60,11 +49,11 @@
       <nav class="col" aria-label="Về Inox Việt Đức">
         <h3 class="col__title">Về Inox Việt Đức</h3>
         <ul class="col__list">
-          <li><a href="#">Giới thiệu</a></li>
-          <li><a href="#">Tin tức</a></li>
-          <li><a href="#">Liên hệ</a></li>
-          <li><a href="#">Chính sách</a></li>
-          <li><a href="#">Hỗ trợ</a></li>
+          <li><a href="gioithieu.php">Giới thiệu</a></li>
+          <li><a href="tintuc.php">Tin tức</a></li>
+          <li><a href="lienhe.php">Liên hệ</a></li>
+          <li><a href="chinhsach.php">Chính sách</a></li>
+          <li><a href="huongdan.php">Hướng dẫn</a></li>
         </ul>
       </nav>
 
@@ -76,9 +65,8 @@
   <div class="footer__bottom">
     <div class="footer__bottom-inner">
       <p class="copyright">
-        ©2026 <b>Inox Việt Đức</b>. All Right Reserved. Thiết kế web <b>MIMA</b>
+        ©2026 <b>Inox Việt Đức</b>. All Right Reserved. Thiết kế web <b>MIMA</b> · <a href="admin.php">Quản trị</a>
       </p>
-      <!-- TODO: thay icon mạng xã hội và link thật -->
       <div class="social">
         <a href="#" aria-label="Facebook"><img src="../assets/icons/facebook.png" alt=""></a>
         <a href="#" aria-label="Messenger"><img src="../assets/icons/messenger.png" alt=""></a>
@@ -89,6 +77,4 @@
       </div>
     </div>
   </div>
-</footer>
-</body>
-</html>
+    </footer>

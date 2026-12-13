@@ -1,21 +1,17 @@
 /* =========================================================
    DỮ LIỆU SITE — dùng chung cho trang công khai + trang admin
    ---------------------------------------------------------
-   - Sản phẩm & bài viết được lưu ở localStorage của trình duyệt
-     (khóa inox_products_v1 / inox_articles_v1).
-   - Chưa có dữ liệu người dùng thì dùng dữ liệu mẫu bên dưới
-     (chính là nội dung đang hiển thị cứng trên HTML hiện tại).
-   - Trang admin (page/admin.html) sửa dữ liệu ở đây; các trang
-     công khai (trang chủ, sản phẩm, tin tức, chi tiết) đọc từ đây
-     qua site-render.js.
-   LƯU Ý: localStorage chỉ nằm trên máy/trình duyệt đã sửa,
-   không đồng bộ cho khách truy cập từ máy khác.
+   - Nguồn chính: MySQL qua API PHP (/api/products.php,
+     /api/articles.php — xem api/db.php). Dữ liệu được nạp
+     bất đồng bộ lúc mở trang và giữ trong bộ nhớ (_sp/_bv).
+   - SP_MAU/BV_MAU chỉ còn là dữ liệu mẫu dự phòng khi không
+     nối được MySQL (mở file trực tiếp, XAMPP chưa bật...).
+   - Trang admin (page/admin.html) thêm/sửa/xoá qua API
+     (luuSPTrenServer...); các biến luuSP/nhapJSON cũ chỉ
+     cập nhật cache trong bộ nhớ, không còn lưu LocalStorage.
    ========================================================= */
 (function () {
   if (window.InoxData) return;
-
-  var KEY_SP = "inox_products_v1";
-  var KEY_BV = "inox_articles_v1";
 
   var DANH_MUC = [
     "Cột cờ inox", "Bể tách mỡ", "Thùng rác inox", "Bàn inox", "Bồn rửa inox",
@@ -134,26 +130,81 @@
     }
   ];
 
-  /* ---------- Đọc / ghi localStorage ---------- */
+  /* ---------- Cache trong bộ nhớ + tải từ MySQL qua API ---------- */
 
-  function docJSON(key, macDinh) {
-    try {
-      var s = localStorage.getItem(key);
-      if (!s) return JSON.parse(JSON.stringify(macDinh));
-      var v = JSON.parse(s);
-      return Array.isArray(v) ? v : JSON.parse(JSON.stringify(macDinh));
-    } catch (e) {
-      return JSON.parse(JSON.stringify(macDinh));
-    }
+  var _sp = [];
+  var _bv = [];
+
+  function clone(list) { return JSON.parse(JSON.stringify(list)); }
+
+  function datSP(list) { _sp = (list || []).map(chuanHoaSP).filter(Boolean); }
+  function datBV(list) { _bv = (list || []).map(chuanHoaBV).filter(Boolean); }
+
+  function apiJson(url, opts) {
+    return fetch(url, Object.assign({ credentials: "same-origin" }, opts || {}))
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok) throw new Error((data && data.error) || ("Lỗi máy chủ (HTTP " + res.status + ")"));
+          return data;
+        }, function () {
+          throw new Error("Máy chủ trả dữ liệu không hợp lệ (HTTP " + res.status + ").");
+        });
+      })
+      .catch(function (err) {
+        if (err instanceof TypeError) {
+          throw new Error("Không kết nối được máy chủ. Hãy kiểm tra MySQL XAMPP đã bật chưa (127.0.0.1:3306).");
+        }
+        throw err;
+      });
   }
 
-  function ghiJSON(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch (e) {
-      return false; // đầy quota (thường do ảnh upload quá lớn)
-    }
+  function guiJson(method, url, data) {
+    return apiJson(url, {
+      method: method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data || {})
+    });
+  }
+
+  // Tải danh sách từ MySQL. Mặc định bản rút gọn (?lite=1, bỏ nội dung dài)
+  // cho nhẹ trang tổng hợp; full=true tải đầy đủ (admin cần để sửa nội dung).
+  function taiTuServer(full) {
+    const q = full ? "" : "?lite=1";
+    return Promise.all([
+      apiJson("/api/products.php" + q),
+      apiJson("/api/articles.php" + q)
+    ]).then(function (res) {
+      if (Array.isArray(res[0])) datSP(res[0]);
+      if (Array.isArray(res[1])) datBV(res[1]);
+    }).catch(function () {
+      /* Không nối được MySQL: giữ nguyên dữ liệu mẫu dự phòng bên dưới */
+    });
+  }
+
+  // Lấy một sản phẩm đầy đủ (kèm nội dung dài) cho trang chi tiết.
+  // Đã có sẵn nội dung trong cache thì dùng luôn, lỗi mạng thì trả bản cache.
+  function laySPChiTiet(id) {
+    const coSan = _sp.find(function (x) { return x.id === id; }) || null;
+    if (coSan && coSan.noiDung) return Promise.resolve(clone(coSan));
+    return apiJson("/api/products.php?id=" + encodeURIComponent(id))
+      .then(function (item) {
+        const sp = chuanHoaSP(item);
+        if (sp) upsertCache(_sp, sp);
+        return sp ? clone(sp) : coSan;
+      })
+      .catch(function () { return coSan ? clone(coSan) : null; });
+  }
+
+  function layBVChiTiet(id) {
+    const coSan = _bv.find(function (x) { return x.id === id; }) || null;
+    if (coSan && coSan.noiDung) return Promise.resolve(clone(coSan));
+    return apiJson("/api/articles.php?id=" + encodeURIComponent(id))
+      .then(function (item) {
+        const bv = chuanHoaBV(item);
+        if (bv) upsertCache(_bv, bv);
+        return bv ? clone(bv) : coSan;
+      })
+      .catch(function () { return coSan ? clone(coSan) : null; });
   }
 
   function chuanHoaSP(sp) {
@@ -193,12 +244,19 @@
   }
 
   function laySP() {
-    return docJSON(KEY_SP, SP_MAU).map(chuanHoaSP).filter(Boolean);
+    return clone(_sp);
   }
 
   function layBV() {
-    return docJSON(KEY_BV, BV_MAU).map(chuanHoaBV).filter(Boolean);
+    return clone(_bv);
   }
+
+  // Khởi tạo cache từ dữ liệu mẫu (dự phòng), rồi tải dữ liệu thật từ MySQL
+  datSP(SP_MAU);
+  datBV(BV_MAU);
+  window.InoxDataReady = taiTuServer().then(function () {
+    window.__inoxDataLoaded = true;
+  });
 
   /* ---------- Tiện ích dùng trong render/admin ---------- */
 
@@ -235,22 +293,30 @@
       .join("\n");
   }
 
+  // Dung lượng ước tính của dữ liệu đang giữ trong bộ nhớ (JSON)
   function dungLuong() {
-    try {
-      var a = localStorage.getItem(KEY_SP) || "";
-      var b = localStorage.getItem(KEY_BV) || "";
-      return a.length + b.length;
-    } catch (e) { return 0; }
+    return JSON.stringify(_sp).length + JSON.stringify(_bv).length;
+  }
+
+  function upsertCache(list, item) {
+    const i = list.findIndex(function (x) { return x.id === item.id; });
+    if (i >= 0) list[i] = item;
+    else list.unshift(item);
+    return list;
   }
 
   window.InoxData = {
     DANH_MUC: DANH_MUC,
-    KEY_SP: KEY_SP,
-    KEY_BV: KEY_BV,
     SP_MAU: SP_MAU,
     BV_MAU: BV_MAU,
+    ready: window.InoxDataReady,
     laySP: laySP,
     layBV: layBV,
+    datSP: datSP,
+    datBV: datBV,
+    taiTuServer: taiTuServer,
+    laySPChiTiet: laySPChiTiet,
+    layBVChiTiet: layBVChiTiet,
     timSP: function (id) {
       var list = laySP();
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -261,15 +327,66 @@
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
       return null;
     },
-    luuSP: function (list) { return ghiJSON(KEY_SP, list.map(chuanHoaSP).filter(Boolean)); },
-    luuBV: function (list) { return ghiJSON(KEY_BV, list.map(chuanHoaBV).filter(Boolean)); },
-    khoiPhucMau: function () {
-      try {
-        localStorage.removeItem(KEY_SP);
-        localStorage.removeItem(KEY_BV);
-        return true;
-      } catch (e) { return false; }
+    /* Chỉ cập nhật cache trong bộ nhớ (giữ tương thích code cũ);
+       lưu thật xuống MySQL dùng các hàm *TrenServer bên dưới. */
+    luuSP: function (list) { datSP(list || []); return true; },
+    luuBV: function (list) { datBV(list || []); return true; },
+    khoiPhucMau: function () { datSP(SP_MAU); datBV(BV_MAU); return true; },
+
+    /* ---- Lưu thật vào MySQL qua API (admin dùng) ---- */
+    luuSPTrenServer: function (sp, laThemMoi) {
+      return guiJson(laThemMoi ? "POST" : "PUT", "/api/products.php", sp).then(function (data) {
+        if (data.item) upsertCache(_sp, chuanHoaSP(data.item));
+        return data;
+      });
     },
+    xoaSPTrenServer: function (id) {
+      return apiJson("/api/products.php?id=" + encodeURIComponent(id), { method: "DELETE" })
+        .then(function (data) {
+          _sp = _sp.filter(function (x) { return x.id !== id; });
+          return data;
+        });
+    },
+    luuBVTrenServer: function (bv, laThemMoi) {
+      return guiJson(laThemMoi ? "POST" : "PUT", "/api/articles.php", bv).then(function (data) {
+        if (data.item) upsertCache(_bv, chuanHoaBV(data.item));
+        return data;
+      });
+    },
+    xoaBVTrenServer: function (id) {
+      return apiJson("/api/articles.php?id=" + encodeURIComponent(id), { method: "DELETE" })
+        .then(function (data) {
+          _bv = _bv.filter(function (x) { return x.id !== id; });
+          return data;
+        });
+    },
+    nhapJSONLenServer: function (text) {
+      var v;
+      try {
+        v = JSON.parse(text);
+      } catch (e) {
+        return Promise.reject(new Error("File JSON không hợp lệ."));
+      }
+      if (!v || !Array.isArray(v.sanPham) || !Array.isArray(v.baiViet)) {
+        return Promise.reject(new Error("File không đúng định dạng (cần sanPham + baiViet)"));
+      }
+      return guiJson("POST", "/api/import.php", {
+        sanPham: v.sanPham.map(chuanHoaSP).filter(Boolean),
+        baiViet: v.baiViet.map(chuanHoaBV).filter(Boolean)
+      }).then(function (data) {
+        datSP(data.sanPham || []);
+        datBV(data.baiViet || []);
+        return data;
+      });
+    },
+    khoiPhucMauTrenServer: function () {
+      return guiJson("POST", "/api/reset.php", {}).then(function (data) {
+        datSP(data.sanPham || []);
+        datBV(data.baiViet || []);
+        return data;
+      });
+    },
+
     xuatJSON: function () {
       return JSON.stringify({ sanPham: laySP(), baiViet: layBV() }, null, 2);
     },
@@ -278,9 +395,8 @@
       if (!v || !Array.isArray(v.sanPham) || !Array.isArray(v.baiViet)) {
         throw new Error("File không đúng định dạng (cần sanPham + baiViet)");
       }
-      var ok1 = ghiJSON(KEY_SP, v.sanPham.map(chuanHoaSP).filter(Boolean));
-      var ok2 = ghiJSON(KEY_BV, v.baiViet.map(chuanHoaBV).filter(Boolean));
-      if (!ok1 || !ok2) throw new Error("Không đủ dung lượng lưu trữ");
+      datSP(v.sanPham);
+      datBV(v.baiViet);
       return true;
     },
     dungLuong: dungLuong,

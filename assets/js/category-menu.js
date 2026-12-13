@@ -2,48 +2,48 @@
   /* ====== CHỈ SỬA PHẦN NÀY KHI ĐỔI DANH MỤC ====== */
   const CATEGORIES = [
     {
-      ten: "Cột cờ inox", link: "sanpham.html",
+      ten: "Cột cờ inox", link: "sanpham.php",
       con: [
-        { ten: "Cột cờ inox 6m",      link: "sanpham.html" },
-        { ten: "Cột cờ inox 9m",      link: "sanpham.html" },
-        { ten: "Cột cờ inox trụ liền", link: "sanpham.html" },
-        { ten: "Cột cờ inox ngoài trời", link: "sanpham.html" }
+        { ten: "Cột cờ inox 6m",      link: "sanpham.php" },
+        { ten: "Cột cờ inox 9m",      link: "sanpham.php" },
+        { ten: "Cột cờ inox trụ liền", link: "sanpham.php" },
+        { ten: "Cột cờ inox ngoài trời", link: "sanpham.php" }
       ]
     },
     {
-      ten: "Bể tách mỡ", link: "sanpham.html",
+      ten: "Bể tách mỡ", link: "sanpham.php",
       con: [
-        { ten: "Bể tách mỡ gia đình",    link: "sanpham.html" },
-        { ten: "Bể tách mỡ nhà hàng",    link: "sanpham.html" },
-        { ten: "Bể tách mỡ công nghiệp", link: "sanpham.html" },
-        { ten: "Bể tách mỡ chung cư",    link: "sanpham.html" }
+        { ten: "Bể tách mỡ gia đình",    link: "sanpham.php" },
+        { ten: "Bể tách mỡ nhà hàng",    link: "sanpham.php" },
+        { ten: "Bể tách mỡ công nghiệp", link: "sanpham.php" },
+        { ten: "Bể tách mỡ chung cư",    link: "sanpham.php" }
       ]
     },
     {
-      ten: "Thoát sàn inox", link: "sanpham.html",
+      ten: "Thoát sàn inox", link: "sanpham.php",
       con: [
-        { ten: "Phễu thu sàn", link: "sanpham.html" },
-        { ten: "Thoát sàn nhà vệ sinh",  link: "sanpham.html" },
-        { ten: "Hố ga inox",             link: "sanpham.html" },
-        { ten: "Nắp hố ga inox",         link: "sanpham.html" }
+        { ten: "Phễu thu sàn", link: "sanpham.php" },
+        { ten: "Thoát sàn nhà vệ sinh",  link: "sanpham.php" },
+        { ten: "Hố ga inox",             link: "sanpham.php" },
+        { ten: "Nắp hố ga inox",         link: "sanpham.php" }
       ]
     },
     {
-      ten: "Inox dân dụng", link: "sanpham.html",
+      ten: "Inox dân dụng", link: "sanpham.php",
       con: [
-        { ten: "Bàn inox",       link: "sanpham.html" },
-        { ten: "Kệ inox",        link: "sanpham.html" },
-        { ten: "Bồn rửa inox",   link: "sanpham.html" },
-        { ten: "Thùng rác inox", link: "sanpham.html" }
+        { ten: "Bàn inox",       link: "sanpham.php" },
+        { ten: "Kệ inox",        link: "sanpham.php" },
+        { ten: "Bồn rửa inox",   link: "sanpham.php" },
+        { ten: "Thùng rác inox", link: "sanpham.php" }
       ]
     },
     {
-      ten: "Inox công nghiệp", link: "sanpham.html",
+      ten: "Inox công nghiệp", link: "sanpham.php",
       con: [
-        { ten: "Chụp hút khói", link: "sanpham.html" },
-        { ten: "Bếp công nghiệp",    link: "sanpham.html" },
-        { ten: "Tủ inox",            link: "sanpham.html" },
-        { ten: "Xe đẩy inox",        link: "sanpham.html" }
+        { ten: "Chụp hút khói", link: "sanpham.php" },
+        { ten: "Bếp công nghiệp",    link: "sanpham.php" },
+        { ten: "Tủ inox",            link: "sanpham.php" },
+        { ten: "Xe đẩy inox",        link: "sanpham.php" }
       ]
     }
   ];
@@ -145,7 +145,7 @@
      Cấp 1: nhóm lớn (CATEGORIES) · Cấp 2: mục con · Cấp 3: sản phẩm
      thuộc mục con (ưu tiên theo danhMuc trong dữ liệu admin,
      chưa có thì lấy sản phẩm theo nhóm cấp 1) */
-  const navLink = bar.querySelector('.nav-menu a[href="sanpham.html"]');
+  const navLink = bar.querySelector('.nav-menu a[href="sanpham.php"]');
   let navPanel = null, navOpenTimer = null, navCloseTimer = null;
   let navI = 0, navJ = 0;
 
@@ -154,7 +154,7 @@
     const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
     let loc = ds.filter(sp => sp.danhMuc === l2.ten);
     if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
-    return loc.map(sp => ({ ten: sp.ten, link: "sanpham.html?q=" + encodeURIComponent(sp.ten) }));
+    return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
   }
 
   function veNavCap2() {

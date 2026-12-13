@@ -3,8 +3,8 @@
   const CONFIG = {
     phone:   "0938524622",
     zalo:    "0938524622",
-    sanpham: "sanpham.html",
-    tuvan:   "trangchu.html#lienhe"
+    sanpham: "sanpham.php",
+    tuvan:   "lienhe.php"
   };
   /* ================================================ */
 
@@ -30,8 +30,8 @@
     // danh mục dựng ở lần mở sheet đầu tiên, xem dungDanhMucSanPham).
     const taoMenuSheet = () => Array.from(document.querySelectorAll(".nav-menu a")).map(a => {
       const href = a.getAttribute("href") || "";
-      if (href.indexOf("sanpham.html") !== -1) {
-        const dangXem = location.pathname.indexOf("sanpham.html") !== -1;
+      if (href.indexOf("sanpham.php") !== -1) {
+        const dangXem = location.pathname.indexOf("sanpham.php") !== -1;
         return `<details class="mb-sheet-cat${dangXem ? " is-active" : ""}">
           <summary>Sản phẩm</summary>
           <div class="mb-sheet-sub mb-sheet-cats"></div>
@@ -125,7 +125,7 @@
       const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
       let loc = ds.filter(sp => sp.danhMuc === l2.ten);
       if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
-      return loc.map(sp => ({ ten: sp.ten, link: "sanpham.html?q=" + encodeURIComponent(sp.ten) }));
+      return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
     };
 
     const ds = window.INOX_CATEGORIES || [];

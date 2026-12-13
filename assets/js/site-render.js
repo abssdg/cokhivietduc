@@ -4,8 +4,8 @@
    - #spBanChay (trang chủ): sản phẩm "nổi bật"
    - #spList (trang sản phẩm): tất cả, lọc theo ?cat=, nút Xem thêm
    - #tinTrangChu / #tinList: bài viết mới nhất
-   - chitietsp.html?id=...    : chi tiết sản phẩm theo dữ liệu
-   - chitietbaiviet.html?id=...: chi tiết bài viết theo dữ liệu
+   - chitietsp.php?id=...    : chi tiết sản phẩm theo dữ liệu
+   - chitietbaiviet.php?id=...: chi tiết bài viết theo dữ liệu
    Không có ?id= thì dùng sản phẩm/bài viết mặc định trong dữ liệu mẫu.
    ========================================================= */
 (function () {
@@ -17,17 +17,17 @@
 
   function theSP(sp) {
     var nhan = sp.nhan ? '<span class="nhan">' + esc(sp.nhan) + "</span>" : "";
-    return '<a href="chitietsp.html?id=' + encodeURIComponent(sp.id) + '" class="the">' +
+    return '<a href="chitietsp.php?id=' + encodeURIComponent(sp.id) + '" class="the">' +
       '<div class="anh">' + nhan +
-      '<img src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +
+      '<img loading="lazy" decoding="async" src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +
       "</div>" +
       '<div class="nd"><h3>' + esc(sp.ten) + '</h3><div class="gia">' + esc(sp.gia || "Liên hệ") + "</div></div>" +
       "</a>";
   }
 
   function theBV(bv) {
-    return '<article><a href="chitietbaiviet.html?id=' + encodeURIComponent(bv.id) + '">' +
-      '<div class="anh"><img src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
+    return '<article><a href="chitietbaiviet.php?id=' + encodeURIComponent(bv.id) + '">' +
+      '<div class="anh"><img loading="lazy" decoding="async" src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
       '<div class="nd"><time>' + esc(D.dinhDangNgay(bv.ngay)) + "</time>" +
       "<h3>" + esc(bv.tieuDe) + "</h3><p>" + esc(bv.tomTat) + "</p></div>" +
       "</a></article>";
@@ -122,11 +122,13 @@
 
     var id = param("id") || param("sp") || "";
     var list = D.laySP();
-    var sp = (id && D.timSP(id)) ||
+    var coSan = (id && D.timSP(id)) ||
       list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
-    if (!sp) return;
+    if (!coSan) return;
 
+    // Nội dung dài chỉ nằm ở bản đầy đủ: tải theo id khi mở trang chi tiết
+    var dienTrang = function (sp) {
     document.title = sp.ten + " - Inox Việt Đức";
     info.querySelector("h1").textContent = sp.ten;
 
@@ -143,7 +145,7 @@
     if (thumbs) {
       var anhPhu = (sp.anhPhu && sp.anhPhu.length) ? sp.anhPhu : [sp.anh];
       thumbs.innerHTML = anhPhu.map(function (src) {
-        return '<img src="' + esc(src) + '" alt="' + esc(sp.ten) + '">';
+        return '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(sp.ten) + '">';
       }).join("");
     }
 
@@ -166,11 +168,20 @@
     if (side) {
       var bv = D.layBV().slice(0, 2);
       side.innerHTML = "<h2>Tin tức nổi bật</h2>" + bv.map(function (b) {
-        return '<article class="news-card"><a href="chitietbaiviet.html?id=' + encodeURIComponent(b.id) + '">' +
-          '<img src="' + esc(b.anh) + '" alt="' + esc(b.tieuDe) + '">' +
+        return '<article class="news-card"><a href="chitietbaiviet.php?id=' + encodeURIComponent(b.id) + '">' +
+          '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="' + esc(b.tieuDe) + '">' +
           '<span class="news-date">' + esc(D.dinhDangNgay(b.ngay)) + "</span>" +
           "<h3>" + esc(b.tieuDe) + "</h3></a></article>";
       }).join("");
+    }
+    };
+
+    if (D.laySPChiTiet) {
+      D.laySPChiTiet(coSan.id).then(function (spDayDu) {
+        dienTrang(spDayDu || coSan);
+      }, function () { dienTrang(coSan); });
+    } else {
+      dienTrang(coSan);
     }
   }
 
@@ -181,11 +192,13 @@
 
     var id = param("id") || param("bai") || "";
     var list = D.layBV();
-    var bv = (id && D.timBV(id)) ||
+    var coSan = (id && D.timBV(id)) ||
       list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
-    if (!bv) return;
+    if (!coSan) return;
 
+    // Nội dung dài chỉ nằm ở bản đầy đủ: tải theo id khi mở trang chi tiết
+    var dienTrang = function (bv) {
     var idx = list.findIndex(function (x) { return x.id === bv.id; });
 
     document.title = bv.tieuDe + " - Inox Việt Đức";
@@ -221,7 +234,7 @@
     var tags = main.querySelector(".ar-tags");
     if (tags && bv.tags && bv.tags.length) {
       tags.innerHTML = bv.tags.map(function (t) {
-        return '<a href="tintuc.html">' + esc(t) + "</a>";
+        return '<a href="tintuc.php">' + esc(t) + "</a>";
       }).join("");
     }
 
@@ -233,7 +246,7 @@
       if (!el) return;
       if (!bai) { el.style.display = "none"; return; }
       el.style.display = "";
-      el.href = "chitietbaiviet.html?id=" + encodeURIComponent(bai.id);
+      el.href = "chitietbaiviet.php?id=" + encodeURIComponent(bai.id);
       var nhanEl = el.querySelector("strong");
       if (nhanEl) nhanEl.textContent = bai.tieuDe;
       el.setAttribute("aria-label", nhan + ": " + bai.tieuDe);
@@ -246,11 +259,20 @@
     if (box) {
       var khac = list.filter(function (x) { return x.id !== bv.id; }).slice(0, 2);
       box.innerHTML = "<h2>Tin tức nổi bật</h2>" + khac.map(function (b) {
-        return '<a href="chitietbaiviet.html?id=' + encodeURIComponent(b.id) + '" class="ar-related">' +
-          '<img src="' + esc(b.anh) + '" alt="">' +
+        return '<a href="chitietbaiviet.php?id=' + encodeURIComponent(b.id) + '" class="ar-related">' +
+          '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="">' +
           "<div><time" + (b.ngay ? ' datetime="' + esc(b.ngay) + '"' : "") + ">" +
           esc(D.dinhDangNgay(b.ngay)) + "</time><h3>" + esc(b.tieuDe) + "</h3></div></a>";
       }).join("");
+    }
+    };
+
+    if (D.layBVChiTiet) {
+      D.layBVChiTiet(coSan.id).then(function (bvDayDu) {
+        dienTrang(bvDayDu || coSan);
+      }, function () { dienTrang(coSan); });
+    } else {
+      dienTrang(coSan);
     }
   }
 
@@ -263,12 +285,29 @@
     renderChiTietBV();
   }
 
+  function chayKhiDuLieuXong() {
+    // Lần tải đầu: chờ InoxDataReady. Các lần chuyển trang bằng router
+    // sau đó: tải lại từ MySQL để thấy dữ liệu mới nhất (kể cả sản phẩm
+    // vừa thêm ở tab/trình duyệt khác), thay vì dùng cache cũ trong bộ nhớ.
+    var doi;
+    if (window.__inoxDataLoaded && window.InoxData && window.InoxData.taiTuServer) {
+      doi = window.InoxData.taiTuServer();
+    } else {
+      doi = window.InoxDataReady;
+    }
+    if (doi) {
+      doi.then(function () { chay(); }, function () { chay(); });
+    } else {
+      chay();
+    }
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", chay);
+    document.addEventListener("DOMContentLoaded", chayKhiDuLieuXong);
     (window.__routerCleanups = window.__routerCleanups || []).push(function () {
-      document.removeEventListener("DOMContentLoaded", chay);
+      document.removeEventListener("DOMContentLoaded", chayKhiDuLieuXong);
     });
   } else {
-    chay();
+    chayKhiDuLieuXong();
   }
 })();

@@ -34,10 +34,10 @@
     if (!u) return u;
     var p = u.pathname;
     if (p === "/" || /\/$/.test(p)) {
-      return new URL("trangchu.html", location.href);
+      return new URL("trangchu.php", location.href);
     }
     if (/\/index\.html?$/i.test(p)) {
-      return new URL(p.replace(/index\.html?$/i, "trangchu.html"), u.origin);
+      return new URL(p.replace(/index\.html?$/i, "trangchu.php"), u.origin);
     }
     return u;
   }
@@ -158,7 +158,7 @@
   function prefetch(href) {
     var u = normalize(resolveUrl(href));
     if (!u || u.origin !== location.origin) return Promise.resolve(null);
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.html?$/i.test(u.pathname))) {
+    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) {
       return Promise.resolve(null);
     }
 
@@ -263,7 +263,7 @@
     var u = resolveUrl(href);
     if (!u || u.origin !== location.origin) return;
     if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.html?$/i.test(u.pathname))) return;
+    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) return;
     if (cache[u.href]) return;
     prefetch(u.href);
   }
@@ -290,7 +290,7 @@
 
     // Chỉ điều hướng các trang .html hoặc thư mục
     if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.html?$/i.test(u.pathname))) return;
+    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) return;
 
     e.preventDefault();
     navigate(u.href);

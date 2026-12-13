@@ -439,16 +439,7 @@ h2 {
     gap: 12px;
 }
 
-/* Thẻ sản phẩm */
-
-.nb a {
-    position: relative;
-    display: block;
-    min-height: 180px;
-    overflow: hidden;
-    border-radius: 14px;
-    color: #fff;
-}
+/* Thẻ sản phẩm: định nghĩa ở khối .nb a kèm transition phía dưới */
 
 /* Ảnh nền */
 
