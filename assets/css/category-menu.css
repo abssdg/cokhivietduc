@@ -157,6 +157,173 @@
     }
 }
 
+/* Ẩn nút DANH MỤC SẢN PHẨM ở mọi kích thước màn hình —
+   danh mục xem qua menu "Sản phẩm" ở trên (panel 3 cấp) */
+.category-btn,
+.cat-menu {
+    display: none !important;
+}
+
+/* ====== MENU "Sản phẩm": panel 3 cấp khi rê chuột ====== */
+
+.nav-cat-arrow {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+    vertical-align: middle;
+}
+
+.nav-menu a.is-open .nav-cat-arrow {
+    transform: rotate(225deg);
+}
+
+.nav-cat-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    display: grid;
+    grid-template-columns: 230px 240px 300px;
+    width: max-content;
+    max-width: calc(100vw - 30px);
+    background: #fff;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+}
+
+.nav-cat-panel[hidden] {
+    display: none;
+}
+
+.ncp-col {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+}
+
+.ncp-l1 {
+    background: #f5f5f5;
+}
+
+.ncp-l3 {
+    background: #fafafa;
+    border-left: 1px solid var(--border-color, #e0e0e0);
+}
+
+.ncp-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #1b1b1f;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.ncp-l1 .ncp-item.is-active {
+    background: #fff;
+    color: var(--color-primary, #d72228);
+}
+
+.ncp-l2 .ncp-item.is-active {
+    background: #f5f5f5;
+    color: var(--color-primary, #d72228);
+}
+
+.ncp-l3 .ncp-item {
+    justify-content: flex-start;
+    font-weight: 500;
+    color: var(--color-secondary, #6f7378);
+}
+
+.ncp-item:hover {
+    color: var(--color-primary, #d72228);
+}
+
+.ncp-go {
+    color: var(--color-secondary, #6f7378);
+    font-weight: 700;
+}
+
+.ncp-head {
+    margin: 6px 12px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--color-secondary, #6f7378);
+}
+
+@media (max-width: 900px) {
+    /* Điện thoại/tablet: không hiện thanh menu ngang trên cùng —
+       điều hướng qua nút ☰ + bảng menu trượt bên phải */
+    .header-bottom {
+        display: none !important;
+    }
+
+    .nav-cat-panel {
+        left: 15px;
+        right: 15px;
+        transform: none;
+        width: auto;
+        grid-template-columns: 1.05fr 1.1fr 1.35fr;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+    }
+
+    .nav-cat-panel .ncp-item {
+        font-size: 13px;
+        padding: 10px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Điện thoại: panel xếp dọc trong khung cuộn được */
+    .nav-cat-panel {
+        grid-template-columns: 1fr;
+        max-height: 62vh;
+    }
+
+    .ncp-l1 {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .ncp-l1 .ncp-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        background: #fff;
+        border: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .ncp-l2 {
+        border-top: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .ncp-l3 {
+        border-left: none;
+        border-top: 1px solid var(--border-color, #e0e0e0);
+    }
+}
+
+/* (≤768px dùng chung khối ≤900px ở trên + sheet bên phải của mobile-bar.css) */
+
 @media (prefers-reduced-motion: reduce) {
     .cat-menu,
     .category-btn img:last-child {

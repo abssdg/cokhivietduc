@@ -262,6 +262,7 @@
     if (/^(tel:|mailto:|javascript:)/i.test(href)) return;
     var u = resolveUrl(href);
     if (!u || u.origin !== location.origin) return;
+    if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
     if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.html?$/i.test(u.pathname))) return;
     if (cache[u.href]) return;
     prefetch(u.href);
@@ -288,6 +289,7 @@
     if (!u || u.origin !== location.origin) return;
 
     // Chỉ điều hướng các trang .html hoặc thư mục
+    if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
     if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.html?$/i.test(u.pathname))) return;
 
     e.preventDefault();

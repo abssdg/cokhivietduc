@@ -12,7 +12,7 @@
   if (document.querySelector(".mobile-bar")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/mobile-bar.css", document.currentScript.src).href;
+  const cssUrl = new URL("../css/mobile-bar.css?v=4", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -25,8 +25,23 @@
       .map(a => `<a href="${a.getAttribute("href")}">${a.textContent.trim()}</a>`)
       .join("");
 
-    const dsMenu = taoLinks(".nav-menu a");    // Trang chủ, Về chúng tôi...
-    const dsPhu  = taoLinks(".top-links a");   // Hướng dẫn, Chính sách
+    // Link trong bảng Menu lấy từ header có sẵn của trang.
+    // Riêng mục "Sản phẩm" làm mục xổ được danh mục con (nội dung
+    // danh mục dựng ở lần mở sheet đầu tiên, xem dungDanhMucSanPham).
+    const taoMenuSheet = () => Array.from(document.querySelectorAll(".nav-menu a")).map(a => {
+      const href = a.getAttribute("href") || "";
+      if (href.indexOf("sanpham.html") !== -1) {
+        const dangXem = location.pathname.indexOf("sanpham.html") !== -1;
+        return `<details class="mb-sheet-cat${dangXem ? " is-active" : ""}">
+          <summary>Sản phẩm</summary>
+          <div class="mb-sheet-sub mb-sheet-cats"></div>
+        </details>`;
+      }
+      return `<a href="${href}">${a.textContent.trim()}</a>`;
+    }).join("");
+
+    const dsMenu = taoMenuSheet();                // Trang chủ, Về chúng tôi...
+    const dsPhu  = taoLinks(".top-links a");      // Hướng dẫn, Chính sách
 
   document.body.insertAdjacentHTML("beforeend", `
     <nav class="mobile-bar" aria-label="Thanh điều hướng nhanh">
@@ -76,11 +91,6 @@
         <button type="button" class="mb-close" aria-label="Đóng">×</button>
       </div>
 
-      <details class="mb-root">
-        <summary>Danh mục sản phẩm</summary>
-        <div class="mb-cats"></div>
-      </details>
-
       <nav class="mb-sheet-list">${dsMenu}</nav>
       <nav class="mb-sheet-list mb-sheet-extra">${dsPhu}</nav>
     </div>`);
@@ -97,32 +107,50 @@
   const openBtns = document.querySelectorAll("[data-mb-open]");
   const overlay  = document.querySelector(".mb-overlay");
   const sheet    = document.querySelector(".mb-sheet");
-  const catsBox  = sheet.querySelector(".mb-cats");
-  let daDung = false;
 
-  // Dựng danh mục ở lần mở đầu tiên (lấy từ category-menu.js)
-  function dungDanhMuc() {
-    if (daDung) return;
-    daDung = true;
+  // Dựng danh mục con (3 cấp) cho mục "Sản phẩm" ở lần mở sheet đầu tiên.
+  // Cấp 3 là sản phẩm thuộc mục con, lấy từ dữ liệu admin (InoxData)
+  // giống logic panel trên PC của category-menu.js.
+  let daDungDanhMuc = false;
+  function dungDanhMucSanPham() {
+    if (daDungDanhMuc) return;
+    daDungDanhMuc = true;
 
-    const ds = window.INOX_CATEGORIES;
-    if (!ds || !ds.length) {
-      catsBox.innerHTML = `<a class="mb-cat-all" href="${CONFIG.sanpham}">Xem tất cả sản phẩm</a>`;
-      return;
-    }
+    const box = sheet.querySelector(".mb-sheet-cats");
+    if (!box) return;
 
-    catsBox.innerHTML = ds.map(c => `
-      <details class="mb-cat">
-        <summary>${c.ten}</summary>
-        <div class="mb-cat-sub">
-          ${c.con.map(s => `<a href="${s.link}">${s.ten}</a>`).join("")}
-          <a class="mb-cat-all" href="${c.link}">Xem tất cả ${c.ten}</a>
+    const esc = window.InoxData ? window.InoxData.esc : function (s) { return String(s); };
+    const layCapBa = function (l1, l2) {
+      if (l2.con && l2.con.length) return l2.con;
+      const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
+      let loc = ds.filter(sp => sp.danhMuc === l2.ten);
+      if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
+      return loc.map(sp => ({ ten: sp.ten, link: "sanpham.html?q=" + encodeURIComponent(sp.ten) }));
+    };
+
+    const ds = window.INOX_CATEGORIES || [];
+    box.innerHTML = `<a href="${CONFIG.sanpham}">Xem tất cả sản phẩm</a>` + ds.map(c =>
+      `<details class="mb-sheet-cat1">
+        <summary>${esc(c.ten)}</summary>
+        <div class="mb-sheet-sub2">
+          ${c.con.map(s => {
+            const cap3 = layCapBa(c, s);
+            if (!cap3.length) return `<a href="${s.link}">${esc(s.ten)}</a>`;
+            return `<details class="mb-sheet-cat2">
+              <summary>${esc(s.ten)}</summary>
+              <div class="mb-sheet-sub3">
+                <a href="${s.link}">Xem tất cả ${esc(s.ten.toLowerCase())}</a>
+                ${cap3.map(x => `<a href="${esc(x.link)}">${esc(x.ten)}</a>`).join("")}
+              </div>
+            </details>`;
+          }).join("")}
         </div>
-      </details>`).join("");
+      </details>`
+    ).join("");
   }
 
   function toggle(mo) {
-    if (mo) dungDanhMuc();
+    if (mo) dungDanhMucSanPham();
     overlay.classList.toggle("is-open", mo);
     sheet.classList.toggle("is-open", mo);
     openBtns.forEach(b => b.setAttribute("aria-expanded", mo));

@@ -1,0 +1,274 @@
+/* =========================================================
+   RENDER TRANG CÔNG KHAI TỪ DỮ LIỆU (xem site-data.js)
+   ---------------------------------------------------------
+   - #spBanChay (trang chủ): sản phẩm "nổi bật"
+   - #spList (trang sản phẩm): tất cả, lọc theo ?cat=, nút Xem thêm
+   - #tinTrangChu / #tinList: bài viết mới nhất
+   - chitietsp.html?id=...    : chi tiết sản phẩm theo dữ liệu
+   - chitietbaiviet.html?id=...: chi tiết bài viết theo dữ liệu
+   Không có ?id= thì dùng sản phẩm/bài viết mặc định trong dữ liệu mẫu.
+   ========================================================= */
+(function () {
+  if (!window.InoxData) return;
+
+  var D = window.InoxData;
+  var esc = D.esc;
+  var SO_MOI_TRANG = 8;
+
+  function theSP(sp) {
+    var nhan = sp.nhan ? '<span class="nhan">' + esc(sp.nhan) + "</span>" : "";
+    return '<a href="chitietsp.html?id=' + encodeURIComponent(sp.id) + '" class="the">' +
+      '<div class="anh">' + nhan +
+      '<img src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +
+      "</div>" +
+      '<div class="nd"><h3>' + esc(sp.ten) + '</h3><div class="gia">' + esc(sp.gia || "Liên hệ") + "</div></div>" +
+      "</a>";
+  }
+
+  function theBV(bv) {
+    return '<article><a href="chitietbaiviet.html?id=' + encodeURIComponent(bv.id) + '">' +
+      '<div class="anh"><img src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
+      '<div class="nd"><time>' + esc(D.dinhDangNgay(bv.ngay)) + "</time>" +
+      "<h3>" + esc(bv.tieuDe) + "</h3><p>" + esc(bv.tomTat) + "</p></div>" +
+      "</a></article>";
+  }
+
+  function param(name) {
+    try { return new URLSearchParams(location.search).get(name); }
+    catch (e) { return null; }
+  }
+
+  /* ---------- Trang chủ: sản phẩm nổi bật ---------- */
+  function renderBanChay() {
+    var box = document.getElementById("spBanChay");
+    if (!box) return;
+    var list = D.laySP();
+    var nb = list.filter(function (sp) { return sp.noiBat; });
+    if (!nb.length) nb = list;
+    box.innerHTML = nb.length
+      ? nb.map(theSP).join("")
+      : "<p>Chưa có sản phẩm nào.</p>";
+  }
+
+  /* ---------- Trang chủ + trang tin tức ---------- */
+  function renderTin(boxId, soLuong) {
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    var list = D.layBV();
+    if (soLuong) list = list.slice(0, soLuong);
+    box.innerHTML = list.length
+      ? list.map(theBV).join("")
+      : "<p>Chưa có bài viết nào.</p>";
+  }
+
+  /* ---------- Trang sản phẩm: danh sách + lọc + xem thêm ---------- */
+  function renderSanPham() {
+    var listEl = document.getElementById("spList");
+    if (!listEl) return;
+
+    var cat = param("cat") || param("danhMuc") || "";
+    var q = (param("q") || param("tim") || "").trim();
+    var list = D.laySP();
+    if (cat) {
+      list = list.filter(function (sp) { return sp.danhMuc === cat; });
+    }
+    if (q) {
+      var qThuong = q.toLowerCase();
+      list = list.filter(function (sp) {
+        return sp.ten.toLowerCase().indexOf(qThuong) !== -1;
+      });
+    }
+    if (cat || q) {
+      var title = document.querySelector(".page-title");
+      if (title) title.textContent = q ? ('Kết quả: “' + q + '”') : cat;
+    }
+
+    var nut = document.getElementById("btnXemThem");
+    var daHien = 0;
+
+    function ve() {
+      var them = list.slice(daHien, daHien + SO_MOI_TRANG);
+      listEl.insertAdjacentHTML("beforeend", them.map(theSP).join(""));
+      daHien += them.length;
+      if (nut) {
+        var con = list.length - daHien;
+        if (con <= 0) {
+          nut.style.display = "none";
+        } else {
+          nut.style.display = "";
+          nut.firstChild.textContent = "Xem thêm " + con + " sản phẩm ";
+        }
+      }
+    }
+
+    listEl.innerHTML = list.length ? "" :
+      "<p>" + (q
+        ? "Không có sản phẩm nào khớp với từ khóa “" + esc(q) + "”."
+        : "Chưa có sản phẩm nào trong danh mục này.") + "</p>";
+    ve();
+
+    if (nut) {
+      nut.addEventListener("click", function (e) {
+        e.preventDefault();
+        ve();
+      });
+    }
+  }
+
+  /* ---------- Chi tiết sản phẩm ---------- */
+  function renderChiTietSP() {
+    var info = document.querySelector(".product-info");
+    if (!info || !info.querySelector("h1")) return;
+
+    var id = param("id") || param("sp") || "";
+    var list = D.laySP();
+    var sp = (id && D.timSP(id)) ||
+      list.filter(function (x) { return x.macDinh; })[0] ||
+      list[0];
+    if (!sp) return;
+
+    document.title = sp.ten + " - Inox Việt Đức";
+    info.querySelector("h1").textContent = sp.ten;
+
+    var moTa = info.querySelector(".product-description");
+    if (moTa) moTa.textContent = sp.moTa || sp.ten;
+
+    var gia = info.querySelector(".product-price");
+    if (gia) gia.textContent = sp.gia || "Liên hệ đặt hàng";
+
+    var mainImg = document.querySelector(".main-image img");
+    if (mainImg) { mainImg.src = sp.anh; mainImg.alt = sp.ten; }
+
+    var thumbs = document.querySelector(".thumbnail-list");
+    if (thumbs) {
+      var anhPhu = (sp.anhPhu && sp.anhPhu.length) ? sp.anhPhu : [sp.anh];
+      thumbs.innerHTML = anhPhu.map(function (src) {
+        return '<img src="' + esc(src) + '" alt="' + esc(sp.ten) + '">';
+      }).join("");
+    }
+
+    var intro = document.querySelector(".intro-text");
+    if (intro) intro.textContent = sp.moTa || sp.ten;
+
+    var ul = document.querySelector(".detail-content ul");
+    if (ul) {
+      var ts = (sp.thongSo && sp.thongSo.length)
+        ? sp.thongSo
+        : ["Liên hệ để biết thông số chi tiết của sản phẩm này."];
+      ul.innerHTML = ts.map(function (dong) { return "<li>" + esc(dong) + "</li>"; }).join("");
+    }
+
+    var more = document.querySelector(".product-more");
+    if (more) more.innerHTML = D.textSangHTML(sp.noiDung || sp.moTa || "");
+
+    // Sidebar: tin tức mới nhất
+    var side = document.querySelector(".related-news");
+    if (side) {
+      var bv = D.layBV().slice(0, 2);
+      side.innerHTML = "<h2>Tin tức nổi bật</h2>" + bv.map(function (b) {
+        return '<article class="news-card"><a href="chitietbaiviet.html?id=' + encodeURIComponent(b.id) + '">' +
+          '<img src="' + esc(b.anh) + '" alt="' + esc(b.tieuDe) + '">' +
+          '<span class="news-date">' + esc(D.dinhDangNgay(b.ngay)) + "</span>" +
+          "<h3>" + esc(b.tieuDe) + "</h3></a></article>";
+      }).join("");
+    }
+  }
+
+  /* ---------- Chi tiết bài viết ---------- */
+  function renderChiTietBV() {
+    var main = document.querySelector(".ar-main");
+    if (!main) return;
+
+    var id = param("id") || param("bai") || "";
+    var list = D.layBV();
+    var bv = (id && D.timBV(id)) ||
+      list.filter(function (x) { return x.macDinh; })[0] ||
+      list[0];
+    if (!bv) return;
+
+    var idx = list.findIndex(function (x) { return x.id === bv.id; });
+
+    document.title = bv.tieuDe + " - Inox Việt Đức";
+
+    var crumb = document.querySelector(".ar-breadcrumb span:last-child");
+    if (crumb) crumb.textContent = bv.tieuDe;
+
+    var cat = main.querySelector(".ar-cat");
+    if (cat) cat.textContent = bv.chuyenMuc;
+
+    var h1 = main.querySelector("h1");
+    if (h1) h1.textContent = bv.tieuDe;
+
+    var time = main.querySelector(".ar-meta time");
+    if (time) {
+      time.textContent = D.dinhDangNgay(bv.ngay);
+      if (bv.ngay) time.setAttribute("datetime", bv.ngay);
+    }
+    var metaSpans = main.querySelectorAll(".ar-meta span");
+    if (metaSpans.length >= 2 && bv.noiDung) {
+      var soTu = bv.noiDung.trim().split(/\s+/).length;
+      metaSpans[metaSpans.length - 1].textContent =
+        Math.max(1, Math.round(soTu / 200)) + " phút đọc";
+    }
+
+    var hero = main.querySelector(".ar-hero img");
+    if (hero) { hero.src = bv.anh; hero.alt = bv.tieuDe; }
+
+    var body = main.querySelector(".ar-body");
+    if (body) body.innerHTML = D.textSangHTML(bv.noiDung) ||
+      ("<p>" + esc(bv.tomTat) + "</p>");
+
+    var tags = main.querySelector(".ar-tags");
+    if (tags && bv.tags && bv.tags.length) {
+      tags.innerHTML = bv.tags.map(function (t) {
+        return '<a href="tintuc.html">' + esc(t) + "</a>";
+      }).join("");
+    }
+
+    // Bài trước (cũ hơn) / bài sau (mới hơn) theo thứ tự danh sách
+    var cuHon = list[idx + 1], moiHon = list[idx - 1];
+    var prev = main.querySelector(".ar-prev");
+    var next = main.querySelector(".ar-next");
+    function ganThe(el, bai, nhan) {
+      if (!el) return;
+      if (!bai) { el.style.display = "none"; return; }
+      el.style.display = "";
+      el.href = "chitietbaiviet.html?id=" + encodeURIComponent(bai.id);
+      var nhanEl = el.querySelector("strong");
+      if (nhanEl) nhanEl.textContent = bai.tieuDe;
+      el.setAttribute("aria-label", nhan + ": " + bai.tieuDe);
+    }
+    ganThe(prev, cuHon, "Bài trước");
+    ganThe(next, moiHon, "Bài sau");
+
+    // Sidebar: bài khác nổi bật
+    var box = document.querySelector(".ar-box");
+    if (box) {
+      var khac = list.filter(function (x) { return x.id !== bv.id; }).slice(0, 2);
+      box.innerHTML = "<h2>Tin tức nổi bật</h2>" + khac.map(function (b) {
+        return '<a href="chitietbaiviet.html?id=' + encodeURIComponent(b.id) + '" class="ar-related">' +
+          '<img src="' + esc(b.anh) + '" alt="">' +
+          "<div><time" + (b.ngay ? ' datetime="' + esc(b.ngay) + '"' : "") + ">" +
+          esc(D.dinhDangNgay(b.ngay)) + "</time><h3>" + esc(b.tieuDe) + "</h3></div></a>";
+      }).join("");
+    }
+  }
+
+  function chay() {
+    renderBanChay();
+    renderSanPham();
+    renderTin("tinTrangChu", 3);
+    renderTin("tinList", 0);
+    renderChiTietSP();
+    renderChiTietBV();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", chay);
+    (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+      document.removeEventListener("DOMContentLoaded", chay);
+    });
+  } else {
+    chay();
+  }
+})();

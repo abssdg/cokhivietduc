@@ -5,11 +5,12 @@
 /* Mặc định ẩn (máy tính) */
 .mobile-bar,
 .mb-overlay,
-.mb-sheet {
+.mb-sheet,
+.mb-burger {
     display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
 
     /* Chừa chỗ cuối trang cho thanh điều hướng, nằm trong nền footer */
     body {
@@ -288,39 +289,26 @@
         max-width: none;
     }
 
-    /* ----- Mục "Danh mục sản phẩm" trong bảng menu ----- */
-
-    .mb-root {
-        margin: 12px 0 6px;
-    }
-
-    .mb-root > summary {
+    /* Mục Sản phẩm xổ danh mục con trong bảng menu */
+    .mb-sheet-cat > summary,
+    .mb-sheet-cat1 > summary,
+    .mb-sheet-cat2 > summary {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 13px 14px;
-        border-radius: 10px;
-        background: var(--color-primary, #d72228);
-        color: #fff;
-        font-size: 14px;
-        font-weight: 700;
-        text-transform: uppercase;
+        list-style: none;
         cursor: pointer;
     }
 
-    .mb-root summary,
-    .mb-cat summary {
-        list-style: none;
-    }
-
-    .mb-root summary::-webkit-details-marker,
-    .mb-cat summary::-webkit-details-marker {
+    .mb-sheet-cat summary::-webkit-details-marker,
+    .mb-sheet-cat1 summary::-webkit-details-marker,
+    .mb-sheet-cat2 summary::-webkit-details-marker {
         display: none;
     }
 
-    /* Mũi tên xoay khi mở */
-    .mb-root > summary::after,
-    .mb-cat > summary::after {
+    .mb-sheet-cat > summary::after,
+    .mb-sheet-cat1 > summary::after,
+    .mb-sheet-cat2 > summary::after {
         content: "";
         flex-shrink: 0;
         width: 8px;
@@ -331,50 +319,105 @@
         transition: transform 0.25s ease;
     }
 
-    .mb-root[open] > summary::after,
-    .mb-cat[open] > summary::after {
+    .mb-sheet-cat[open] > summary::after,
+    .mb-sheet-cat1[open] > summary::after,
+    .mb-sheet-cat2[open] > summary::after {
         transform: rotate(-135deg);
     }
 
-    .mb-cat > summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 13px 6px;
+    .mb-sheet-cat > summary {
+        padding: 14px 4px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #1b1b1f;
+    }
+
+    .mb-sheet-cat.is-active > summary {
+        color: var(--color-primary, #d72228);
+        border-left: 3px solid var(--color-primary, #d72228);
+        padding-left: 10px;
+    }
+
+    .mb-sheet-cat1 > summary {
+        padding: 12px 6px;
         border-bottom: 1px solid #f0f0f0;
         font-size: 14px;
         font-weight: 700;
-        cursor: pointer;
+        color: #1b1b1f;
     }
 
-    .mb-cat[open] > summary {
-        color: var(--color-primary, #d72228);
+    .mb-sheet-cat2 > summary {
+        padding: 10px 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
     }
 
-    .mb-cat-sub {
-        display: grid;
-        padding: 4px 0 8px 14px;
+    .mb-sheet-sub,
+    .mb-sheet-sub2,
+    .mb-sheet-sub3 {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mb-sheet-sub {
+        padding: 2px 0 8px 10px;
         background: #fafafa;
     }
 
-    .mb-cat-sub a,
-    .mb-cats > .mb-cat-all {
+    .mb-sheet-sub2 {
+        padding-left: 10px;
+    }
+
+    .mb-sheet-sub3 {
+        padding-left: 12px;
+        background: #fff;
+    }
+
+    .mb-sheet-sub a,
+    .mb-sheet-sub2 > a,
+    .mb-sheet-sub3 a {
         padding: 10px 6px;
+        border-bottom: 1px solid #f0f0f0;
         color: var(--color-secondary, #6f7378);
         font-size: 14px;
         font-weight: 500;
+        text-decoration: none;
     }
 
-    .mb-cat-sub .mb-cat-all,
-    .mb-cats > .mb-cat-all {
-        color: var(--color-primary, #d72228);
-        font-weight: 600;
+    /* Nội dung cấp con chỉ hiện khi details đang mở
+       (tránh để display:flex đè lên cách ẩn mặc định của details) */
+    .mb-sheet-cat:not([open]) > .mb-sheet-sub,
+    .mb-sheet-cat1:not([open]) > .mb-sheet-sub2,
+    .mb-sheet-cat2:not([open]) > .mb-sheet-sub3 {
+        display: none;
     }
 
     .mb-sheet-list a.is-active {
         color: var(--color-primary, #d72228);
         border-left: 3px solid var(--color-primary, #d72228);
         padding-left: 10px;
+    }
+}
+
+/* Tablet (769–900px): dùng nút ☰ + sheet bên phải như điện thoại,
+   nhưng không hiện thanh mobile dưới và khôi phục các thành phần nổi */
+@media (min-width: 769px) and (max-width: 900px) {
+    .mobile-bar {
+        display: none;
+    }
+
+    body .contact-float {
+        display: flex;
+    }
+
+    .footer {
+        padding-bottom: 0;
+    }
+
+    body .back-to-top {
+        --btt-bottom: 20px;
     }
 }
 
@@ -387,8 +430,4 @@
     .mb-overlay {
         transition: none;
     }
-}
-
-.mb-burger {
-    display: none;
 }
