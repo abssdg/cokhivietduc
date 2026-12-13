@@ -1,0 +1,291 @@
+(function () {
+  /* ====== CHỈ SỬA PHẦN NÀY KHI ĐỔI DANH MỤC ====== */
+  const CATEGORIES = [
+    {
+      ten: "Cột cờ inox", link: "/sanpham",
+      con: [
+        { ten: "Cột cờ inox 6m",      link: "/sanpham" },
+        { ten: "Cột cờ inox 9m",      link: "/sanpham" },
+        { ten: "Cột cờ inox trụ liền", link: "/sanpham" },
+        { ten: "Cột cờ inox ngoài trời", link: "/sanpham" }
+      ]
+    },
+    {
+      ten: "Bể tách mỡ", link: "/sanpham",
+      con: [
+        { ten: "Bể tách mỡ gia đình",    link: "/sanpham" },
+        { ten: "Bể tách mỡ nhà hàng",    link: "/sanpham" },
+        { ten: "Bể tách mỡ công nghiệp", link: "/sanpham" },
+        { ten: "Bể tách mỡ chung cư",    link: "/sanpham" }
+      ]
+    },
+    {
+      ten: "Thoát sàn inox", link: "/sanpham",
+      con: [
+        { ten: "Phễu thu sàn", link: "/sanpham" },
+        { ten: "Thoát sàn nhà vệ sinh",  link: "/sanpham" },
+        { ten: "Hố ga inox",             link: "/sanpham" },
+        { ten: "Nắp hố ga inox",         link: "/sanpham" }
+      ]
+    },
+    {
+      ten: "Inox dân dụng", link: "/sanpham",
+      con: [
+        { ten: "Bàn inox",       link: "/sanpham" },
+        { ten: "Kệ inox",        link: "/sanpham" },
+        { ten: "Bồn rửa inox",   link: "/sanpham" },
+        { ten: "Thùng rác inox", link: "/sanpham" }
+      ]
+    },
+    {
+      ten: "Inox công nghiệp", link: "/sanpham",
+      con: [
+        { ten: "Chụp hút khói", link: "/sanpham" },
+        { ten: "Bếp công nghiệp",    link: "/sanpham" },
+        { ten: "Tủ inox",            link: "/sanpham" },
+        { ten: "Xe đẩy inox",        link: "/sanpham" }
+      ]
+    }
+  ];
+  window.INOX_CATEGORIES = CATEGORIES;
+  /* ================================================ */
+
+  const btn = document.querySelector(".category-btn");
+  const bar = document.querySelector(".header-bottom");
+
+  // Không có menu trên trang, hoặc đã chèn rồi thì thôi
+  if (!btn || !bar || bar.querySelector(".cat-menu")) return;
+
+  // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
+  const cssUrl = new URL("../css/category-menu.css?v=10", document.currentScript.src).href;
+  if (!document.querySelector('link[href="' + cssUrl + '"]')) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = cssUrl;
+    document.head.appendChild(link);
+  }
+
+  const dsTrai = CATEGORIES.map((c, i) =>
+    `<a href="${c.link}" class="cat-item${i === 0 ? " is-active" : ""}" data-i="${i}">${c.ten}</a>`
+  ).join("");
+
+  const dsPhai = CATEGORIES.map((c, i) => `
+    <div class="cat-sub${i === 0 ? " is-active" : ""}" data-i="${i}">
+      <h3>${c.ten}</h3>
+      <ul>
+        ${c.con.map(s => `<li><a href="${s.link}">${s.ten}</a></li>`).join("")}
+      </ul>
+    </div>`
+  ).join("");
+
+  bar.insertAdjacentHTML("beforeend", `
+    <div class="cat-menu" id="catMenu">
+      <div class="cat-inner">
+        <nav class="cat-list" aria-label="Danh mục sản phẩm">${dsTrai}</nav>
+        <div class="cat-content">${dsPhai}</div>
+      </div>
+    </div>`);
+
+  const menu   = bar.querySelector(".cat-menu");
+  const items  = menu.querySelectorAll(".cat-item");
+  const subs   = menu.querySelectorAll(".cat-sub");
+
+  btn.setAttribute("aria-haspopup", "true");
+  btn.setAttribute("aria-controls", "catMenu");
+  btn.setAttribute("aria-expanded", "false");
+
+  function setActive(i) {
+    items.forEach((el, k) => el.classList.toggle("is-active", k === i));
+    subs.forEach((el, k)  => el.classList.toggle("is-active", k === i));
+  }
+
+  function toggle(mo) {
+    const open = mo === undefined ? !menu.classList.contains("is-open") : mo;
+    menu.classList.toggle("is-open", open);
+    btn.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", open);
+    if (open) closeNavCat(); // đóng bảng Sản phẩm nếu đang mở
+  }
+
+  // Bấm nút danh mục: mở / đóng
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    toggle();
+  });
+
+  // Rê chuột (hoặc Tab) vào mục nào thì hiện mục con của nó
+  items.forEach(function (el) {
+    const i = Number(el.dataset.i);
+
+    el.addEventListener("mouseenter", () => setActive(i));
+    el.addEventListener("focus",      () => setActive(i));
+
+    // Điện thoại: chạm lần 1 để xem mục con, chạm lần 2 mới chuyển trang
+    el.addEventListener("click", function (e) {
+      if (window.matchMedia("(hover: none)").matches && !el.classList.contains("is-active")) {
+        e.preventDefault();
+        setActive(i);
+      }
+    });
+  });
+
+  // Bấm ra ngoài hoặc nhấn Esc thì đóng
+  function onDocClick(e) {
+    if (!menu.contains(e.target) && !btn.contains(e.target)) toggle(false);
+    if (navPanel && !navPanel.contains(e.target) &&
+        !(navLink && navLink.contains(e.target))) closeNavCat();
+  }
+  function onKey(e) {
+    if (e.key === "Escape") { toggle(false); closeNavCat(); }
+  }
+  document.addEventListener("click", onDocClick);
+  document.addEventListener("keydown", onKey);
+
+  /* ====== MENU "Sản phẩm": rê chuột xem danh mục 3 cấp ======
+     Cấp 1: nhóm lớn (CATEGORIES) · Cấp 2: mục con · Cấp 3: sản phẩm
+     thuộc mục con (ưu tiên theo danhMuc trong dữ liệu admin,
+     chưa có thì lấy sản phẩm theo nhóm cấp 1) */
+  const navLink = bar.querySelector('.nav-menu a[href="/sanpham"]');
+  let navPanel = null, navOpenTimer = null, navCloseTimer = null;
+  let navI = 0, navJ = 0;
+
+  function layCapBa(l1, l2) {
+    if (l2.con && l2.con.length) return l2.con;
+    const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
+    let loc = ds.filter(sp => sp.danhMuc === l2.ten);
+    if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
+    return loc.map(sp => ({ ten: sp.ten, link: "/sanpham?q=" + encodeURIComponent(sp.ten) }));
+  }
+
+  function veNavCap2() {
+    const l1 = CATEGORIES[navI];
+    navPanel.querySelector(".ncp-l2").innerHTML = l1.con.map((s, j) =>
+      `<a href="${s.link}" class="ncp-item${j === navJ ? " is-active" : ""}" data-j="${j}">${s.ten}<span class="ncp-go" aria-hidden="true">›</span></a>`
+    ).join("");
+  }
+
+  function veNavCap3() {
+    const l1 = CATEGORIES[navI], l2 = l1.con[navJ];
+    const ds = layCapBa(l1, l2);
+    navPanel.querySelector(".ncp-l3").innerHTML =
+      `<p class="ncp-head">${l2.ten}</p>` + (ds.length
+        ? ds.map(s => `<a href="${s.link}" class="ncp-item">${s.ten}</a>`).join("")
+        : `<a href="${l1.link}" class="ncp-item">Xem tất cả ${l1.ten.toLowerCase()}</a>`);
+  }
+
+  function datNavI(i) {
+    navI = i; navJ = 0;
+    navPanel.querySelectorAll(".ncp-l1 .ncp-item").forEach((el, k) =>
+      el.classList.toggle("is-active", k === navI));
+    veNavCap2();
+    veNavCap3();
+  }
+
+  function datNavJ(j) {
+    navJ = j;
+    navPanel.querySelectorAll(".ncp-l2 .ncp-item").forEach((el, k) =>
+      el.classList.toggle("is-active", k === navJ));
+    veNavCap3();
+  }
+
+  function moNavCat(ngay) {
+    if (!navPanel) return;
+    // Thiết bị cảm ứng không mở bằng hover (xử lý ở click bên dưới),
+    // trừ khi được gọi mở ngay từ click
+    if (!ngay && window.matchMedia("(hover: none)").matches) return;
+    clearTimeout(navCloseTimer);
+    clearTimeout(navOpenTimer);
+    const mo = function () {
+      datNavJ(navJ); // cập nhật cấp 3 mới nhất từ dữ liệu
+      navPanel.hidden = false;
+      navLink.classList.add("is-open");
+      toggle(false);
+    };
+    if (ngay) mo();
+    else navOpenTimer = setTimeout(mo, 120);
+  }
+
+  function closeNavCat() {
+    clearTimeout(navOpenTimer);
+    clearTimeout(navCloseTimer);
+    if (navPanel) navPanel.hidden = true;
+    if (navLink) navLink.classList.remove("is-open");
+  }
+
+  function lenNavCat() {
+    clearTimeout(navOpenTimer);
+    navCloseTimer = setTimeout(closeNavCat, 250);
+  }
+
+  function onNavOver(e) {
+    clearTimeout(navCloseTimer);
+    const it1 = e.target.closest ? e.target.closest(".ncp-l1 .ncp-item") : null;
+    const it2 = e.target.closest ? e.target.closest(".ncp-l2 .ncp-item") : null;
+    if (it1) datNavI(Number(it1.dataset.i));
+    else if (it2) datNavJ(Number(it2.dataset.j));
+  }
+
+  if (navLink && !bar.querySelector(".nav-cat-panel")) {
+    navLink.insertAdjacentHTML("beforeend", '<span class="nav-cat-arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M1.5 3.5 5.5 7.5 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
+    navLink.setAttribute("aria-haspopup", "true");
+
+    const dsCap1 = CATEGORIES.map((c, i) =>
+      `<a href="${c.link}" class="ncp-item${i === 0 ? " is-active" : ""}" data-i="${i}">${c.ten}<span class="ncp-go" aria-hidden="true">›</span></a>`
+    ).join("");
+
+    bar.insertAdjacentHTML("beforeend", `
+      <div class="nav-cat-panel" hidden>
+        <nav class="ncp-col ncp-l1" aria-label="Danh mục sản phẩm">${dsCap1}</nav>
+        <nav class="ncp-col ncp-l2" aria-label="Danh mục con"></nav>
+        <div class="ncp-col ncp-l3"></div>
+      </div>`);
+    navPanel = bar.querySelector(".nav-cat-panel");
+    veNavCap2();
+    veNavCap3();
+
+    navLink.addEventListener("mouseenter", moNavCat);
+    navLink.addEventListener("mouseleave", lenNavCat);
+    navLink.addEventListener("focus", moNavCat);
+    navLink.addEventListener("blur", lenNavCat);
+    navPanel.addEventListener("mouseenter", () => clearTimeout(navCloseTimer));
+    navPanel.addEventListener("mouseleave", lenNavCat);
+    navPanel.addEventListener("mouseover", onNavOver);
+    navPanel.addEventListener("focusin", onNavOver);
+    navPanel.addEventListener("focusout", function (e) {
+      if (!navPanel.contains(e.relatedTarget)) lenNavCat();
+    });
+
+    // Cảm ứng / màn hình nhỏ: bấm lần 1 mở panel xem danh mục,
+    // bấm lần 2 vào "Sản phẩm" mới chuyển trang. Trong panel,
+    // bấm mục cấp 1/2 chưa active thì mở cấp dưới, bấm lần nữa mới đi.
+    function laCamUng() {
+      return window.matchMedia("(hover: none)").matches || window.innerWidth <= 900;
+    }
+    navLink.addEventListener("click", function (e) {
+      if (!laCamUng()) return;
+      if (navPanel.hidden) {
+        e.preventDefault();
+        moNavCat(true);
+      }
+    });
+    navPanel.addEventListener("click", function (e) {
+      if (!laCamUng()) return;
+      const it1 = e.target.closest ? e.target.closest(".ncp-l1 .ncp-item") : null;
+      const it2 = e.target.closest ? e.target.closest(".ncp-l2 .ncp-item") : null;
+      if (it1 && !it1.classList.contains("is-active")) {
+        e.preventDefault();
+        datNavI(Number(it1.dataset.i));
+      } else if (it2 && !it2.classList.contains("is-active")) {
+        e.preventDefault();
+        datNavJ(Number(it2.dataset.j));
+      }
+    });
+  }
+
+  // Dọn listener khi router chuyển trang (tránh cộng dồn)
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    document.removeEventListener("click", onDocClick);
+    document.removeEventListener("keydown", onKey);
+    closeNavCat();
+  });
+})();
