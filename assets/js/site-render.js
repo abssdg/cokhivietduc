@@ -78,9 +78,16 @@
         return sp.ten.toLowerCase().indexOf(qThuong) !== -1;
       });
     }
-    if (cat || q) {
+    // ?moi=1 (mục "Sản phẩm mới" trên thanh menu PC): 12 sản phẩm mới nhất
+    var moi = param("moi");
+    if (moi) {
+      list = list.slice().sort(function (a, b) {
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      }).slice(0, 12);
+    }
+    if (cat || q || moi) {
       var title = document.querySelector(".page-title");
-      if (title) title.textContent = q ? ('Kết quả: “' + q + '”') : cat;
+      if (title) title.textContent = q ? ('Kết quả: “' + q + '”') : (moi ? "Sản phẩm mới" : cat);
     }
 
     var nut = document.getElementById("btnXemThem");

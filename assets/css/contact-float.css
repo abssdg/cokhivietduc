@@ -177,3 +177,7 @@
         display: none;
     }
 }
+
+.contact-float {
+    transition: opacity 0.25s ease, visibility 0.25s;
+}

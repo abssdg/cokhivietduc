@@ -36,7 +36,7 @@
                 <nav class="nav-menu">
                     <a href="trangchu.php">Trang chủ</a>
                     <a href="gioithieu.php">Về chúng tôi</a>
-                    <a href="sanpham.php">Sản phẩm</a>
+                    <a href="sanpham.php?moi=1">Sản phẩm mới</a>
                     <a href="dichvu.php">Dịch vụ</a>
                     <a href="tintuc.php">Tin tức</a>
                     <a href="lienhe.php">Liên hệ</a>

@@ -157,30 +157,26 @@
     }
 }
 
-/* Ẩn nút DANH MỤC SẢN PHẨM ở mọi kích thước màn hình —
-   danh mục xem qua menu "Sản phẩm" ở trên (panel 3 cấp) */
-.category-btn,
-.cat-menu {
-    display: none !important;
-}
+/* Nút DANH MỤC SẢN PHẨM + mega-menu: hiện trên PC (>900px) như thanh menu gốc.
+   Ở ≤900px toàn bộ .header-bottom đã ẩn (menu chuyển sang sheet bên phải). */
 
 /* ====== MENU "Sản phẩm": panel 3 cấp khi rê chuột ====== */
 
 .nav-cat-arrow {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-left: 7px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-    transition: transform 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    margin-left: 5px;
     vertical-align: middle;
 }
 
-.nav-menu a.is-open .nav-cat-arrow {
-    transform: rotate(225deg);
+.nav-cat-arrow svg {
+    display: block;
 }
+
+/* Mũi tên giữ nguyên hướng xuống và vị trí khi mở/đóng panel (không xoay) */
 
 .nav-cat-panel {
     position: absolute;

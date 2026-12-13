@@ -12,7 +12,7 @@
   if (document.querySelector(".mobile-bar")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/mobile-bar.css?v=4", document.currentScript.src).href;
+  const cssUrl = new URL("../css/mobile-bar.css?v=5", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";

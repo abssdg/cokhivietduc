@@ -206,6 +206,7 @@ function product_to_array($row)
         'danhMuc' => $row['danh_muc'],
         'noiBat' => (bool)$row['noi_bat'],
         'macDinh' => (bool)$row['mac_dinh'],
+        'createdAt' => $row['created_at'] ?? '',
         'moTa' => $row['mo_ta'] ?? '',
         'thongSo' => is_array($thongSo) ? $thongSo : [],
         'noiDung' => $row['noi_dung'] ?? '',

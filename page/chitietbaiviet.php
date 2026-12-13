@@ -12,12 +12,12 @@
     <link rel="stylesheet" href="../assets/css/responsive.css">   <!-- luôn để cuối cùng -->
 
     <script src="../assets/js/router.js?v=2" defer></script>
-    <script src="../assets/js/category-menu.js?v=9" defer></script>
+    <script src="../assets/js/category-menu.js?v=11" defer></script>
     <script src="../assets/js/mobile-bar.js?v=5" defer></script>
     <script src="../assets/js/back-to-top.js" defer></script>
-    <script src="../assets/js/contact-float.js" defer></script>
+    <script src="../assets/js/contact-float.js?v=3" defer></script>
         <script src="../assets/js/site-data.js?v=4" defer></script>
-    <script src="../assets/js/site-render.js?v=6" defer></script>
+    <script src="../assets/js/site-render.js?v=7" defer></script>
     <script src="../assets/js/article-page.js" defer></script>
     <script src="../assets/js/active-menu.js" defer></script>
 </head>

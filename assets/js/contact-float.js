@@ -12,7 +12,7 @@
   if (document.querySelector(".contact-float")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí của file JS này
-  const cssUrl = new URL("../css/contact-float.css", document.currentScript.src).href;
+  const cssUrl = new URL("../css/contact-float.css?v=3", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";

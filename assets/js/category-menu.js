@@ -57,7 +57,7 @@
   if (!btn || !bar || bar.querySelector(".cat-menu")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/category-menu.css?v=8", document.currentScript.src).href;
+  const cssUrl = new URL("../css/category-menu.css?v=10", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -226,7 +226,7 @@
   }
 
   if (navLink && !bar.querySelector(".nav-cat-panel")) {
-    navLink.insertAdjacentHTML("beforeend", '<span class="nav-cat-arrow" aria-hidden="true"></span>');
+    navLink.insertAdjacentHTML("beforeend", '<span class="nav-cat-arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M1.5 3.5 5.5 7.5 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
     navLink.setAttribute("aria-haspopup", "true");
 
     const dsCap1 = CATEGORIES.map((c, i) =>

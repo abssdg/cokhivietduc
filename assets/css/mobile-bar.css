@@ -18,7 +18,9 @@
     }
 
     .footer {
-        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+        /* Chừa chỗ cho thanh mobile + vòng tròn nút gọi nhô lên,
+           để hàng icon mạng xã hội ở cuối trang không bị che */
+        padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Thanh này thay cho thanh liên hệ nổi, nên ẩn thanh nổi đi */

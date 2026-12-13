@@ -222,6 +222,7 @@
       danhMuc: String(sp.danhMuc || "Sản phẩm khác"),
       noiBat: !!sp.noiBat,
       macDinh: !!sp.macDinh,
+      createdAt: String(sp.createdAt || ""),
       moTa: String(sp.moTa || ""),
       thongSo: ts,
       noiDung: String(sp.noiDung || "")
