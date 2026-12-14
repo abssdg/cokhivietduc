@@ -22,7 +22,7 @@ try {
     $order = 0;
     foreach ($data['sanPham'] as $raw) {
         $sp = normalize_product(is_array($raw) ? $raw : []);
-        if ($sp['id'] !== '' && $sp['ten'] !== '') {
+        if ($sp['ten'] !== '') {
             insert_product($pdo, $sp, $order);
         }
         $order++;
@@ -31,7 +31,7 @@ try {
     $order = 0;
     foreach ($data['baiViet'] as $raw) {
         $bv = normalize_article(is_array($raw) ? $raw : []);
-        if ($bv['id'] !== '' && $bv['tieuDe'] !== '') {
+        if ($bv['tieuDe'] !== '') {
             insert_article($pdo, $bv, $order);
         }
         $order++;

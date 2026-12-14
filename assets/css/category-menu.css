@@ -9,14 +9,7 @@
     position: relative;
 }
 
-/* Mũi tên trên nút xoay lên khi đang mở */
-.category-btn img:last-child {
-    transition: transform 0.3s ease;
-}
-
-.category-btn.is-open img:last-child {
-    transform: rotate(180deg);
-}
+/* Mũi tên trên nút xoay lên khi đang mở: xem .category-arrow trong menu.css */
 
 /* Bảng xổ xuống */
 /* Bảng xổ xuống: rộng vừa nội dung, bám mép trái nút danh mục */
@@ -322,7 +315,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .cat-menu,
-    .category-btn img:last-child {
+    .category-arrow {
         transition: none;
     }
 }

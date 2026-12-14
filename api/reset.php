@@ -17,7 +17,7 @@ try {
     $order = 0;
     foreach ($seed['products'] as $spRaw) {
         $sp = normalize_product($spRaw);
-        if ($sp['id'] !== '' && $sp['ten'] !== '') {
+        if ($sp['ten'] !== '') {
             insert_product($pdo, $sp, $order);
         }
         $order++;
@@ -26,7 +26,7 @@ try {
     $order = 0;
     foreach ($seed['articles'] as $bvRaw) {
         $bv = normalize_article($bvRaw);
-        if ($bv['id'] !== '' && $bv['tieuDe'] !== '') {
+        if ($bv['tieuDe'] !== '') {
             insert_article($pdo, $bv, $order);
         }
         $order++;

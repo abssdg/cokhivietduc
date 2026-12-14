@@ -18,4 +18,51 @@
 
     /* HOVER */
     --color-primary-hover: #B91B21;
+
+    /* ADMIN / DASHBOARD — tông trung tính theo màu thương hiệu */
+    --admin-bg: #F5F5F5;
+    --admin-border: #E0E0E0;
+    --admin-muted: #6F7378;
+    --admin-icon: #333333;
+    --admin-text-soft: #444444;
+    --surface-subtle: #FDFDFD;
+    --surface-muted: #F0F0F0;
+    --surface-input: #F1F1F1;
+
+    /* SIDEBAR QUẢN TRỊ — đen / đỏ đậm */
+    --color-sidebar: #000000;
+    --color-sidebar-2: #2A0508;
+    --color-sidebar-3: #000000;
+    --sidebar-text: #F5F5F5;
+    --sidebar-text-dim: #BDBDBD;
+    --sidebar-label: #8F8F8F;
+
+    /* TRẠNG THÁI / KPI */
+    --color-primary-soft: #FFECEC;
+    --color-success: #15803D;
+    --color-success-bg: #E8F8EE;
+    --color-warning: #D97706;
+    --color-warning-bg: #FFF3E0;
+    --color-warn-bg: #FFF8E6;
+    --color-warn-border: #EAD9A0;
+
+    /* MÀU BIỂU ĐỒ (admin.js đọc qua getComputedStyle) — đỏ / đen / xám / vàng */
+    --chart-1: #D72228;
+    --chart-2: #B91B21;
+    --chart-3: #F59E0B;
+    --chart-4: #6F7378;
+    --chart-5: #000000;
+    --chart-6: #C9A227;
+    --chart-other: #A8ADB3;
+
+    /* ĐỔ BÓNG */
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, .05);
+    --shadow-card-hover: 0 12px 28px rgba(215, 34, 40, .12);
+    --shadow-sidebar-active: 0 8px 20px rgba(0, 0, 0, .35);
+    --shadow-sidebar-logo: 0 4px 12px rgba(0, 0, 0, .18);
+    --shadow-btn-primary: 0 6px 16px rgba(215, 34, 40, .25);
+    --shadow-topbar: 0 4px 16px rgba(0, 0, 0, .06);
+
+    /* HIỆU ỨNG CHUYỂN ĐỘNG */
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
 }

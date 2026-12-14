@@ -197,6 +197,25 @@ body > header {
     flex-shrink: 0;
 }
 
+/* Mũi tên SVG riêng của nút Danh mục (thay ảnh PNG), xoay lên khi mở */
+.category-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    transition: transform 0.5s ease;
+}
+
+.category-arrow svg {
+    display: block;
+}
+
+.category-btn.is-open .category-arrow {
+    transform: rotate(180deg);
+}
+
 /* =========================
    MENU
 ========================= */

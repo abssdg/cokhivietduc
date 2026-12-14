@@ -311,6 +311,23 @@
   style.textContent = "html.router-loading{cursor:progress}";
   document.head.appendChild(style);
 
+  /* ---------- Ô tìm kiếm trên header ---------- */
+  // Gửi qua router để chuyển trang mượt tới /sanpham?q=...;
+  // không có JS thì form GET mặc định vẫn hoạt động.
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form || form.id !== "siteSearchForm") return;
+    var input = document.getElementById("siteSearchInput");
+    var kw = input ? input.value.trim() : "";
+    if (!kw) {
+      e.preventDefault();
+      if (input) input.focus();
+      return;
+    }
+    e.preventDefault();
+    navigate("sanpham.php?q=" + encodeURIComponent(kw));
+  });
+
   /* ---------- API thủ công ---------- */
 
   window.InoxRouter = {

@@ -10,7 +10,7 @@
         </a>
 
         <div class="brand__info">
-          <p>Email: <strong><a href="mailto:cokhivietduc90@gmail.com">cokhivietduc90@gmail.com</a></strong></p>
+          <p>Email: <strong><a href="mailto:hoangphuc666666@gmail.com">hoangphuc666666@gmail.com</a></strong></p>
           <p>Địa chỉ: <strong>51/5 đường Phạm Văn Sáng, Tổ 12, Ấp 2,<br>X Bà Điểm, TP HCM</strong></p>
           <p>Điện thoại: <strong><a href="tel:0938524622">0938 524 622</a> – <a href="tel:0376067091">0376 067 091</a></strong></p>
         </div>
@@ -65,7 +65,7 @@
   <div class="footer__bottom">
     <div class="footer__bottom-inner">
       <p class="copyright">
-        ©2026 <b>Inox Việt Đức</b>. All Right Reserved. Thiết kế web <b>MIMA</b> · <a href="admin.php">Quản trị</a>
+        ©2026 <b>Inox Việt Đức</b>. All Right Reserved. Thiết kế web <b>MIMA</b> · <a href="/admin/">Quản trị</a>
       </p>
       <div class="social">
         <a href="#" aria-label="Facebook"><img src="../assets/icons/facebook.png" alt=""></a>

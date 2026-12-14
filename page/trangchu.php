@@ -1,3 +1,22 @@
+<?php
+$guiNhanLoi = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['name'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $dichVu = trim($_POST['dichVu'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+    if ($name !== '' && $phone !== '') {
+        require_once __DIR__ . '/../api/db.php';
+        $pdo = db_pdo();
+        $noi = trim(($dichVu !== '' ? $dichVu : '') . (($dichVu !== '' && $message !== '') ? ' — ' : '') . ($message !== '' ? $message : ''));
+        $stmt = $pdo->prepare("INSERT INTO khachHang (ten, email, sdt, noi_dung) VALUES (?, '', ?, ?)");
+        $stmt->execute([$name, $phone, $noi]);
+        $guiNhanLoi = 'Đã gửi thông tin. Chúng tôi sẽ liên hệ lại với bạn sớm nhất.';
+    } else {
+        $guiNhanLoi = 'Vui lòng nhập họ và tên và số điện thoại.';
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -5,22 +24,22 @@
 <title>Việt Đức – Giao diện trang chủ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../assets/css/colors.css">
-<link rel="stylesheet" href="../assets/css/trangchu.css?v=4">
-<link rel="stylesheet" href="../assets/css/menu.css">
+<link rel="stylesheet" href="../assets/css/trangchu.css?v=15">
+<link rel="stylesheet" href="../assets/css/menu.css?v=2">
 <link rel="stylesheet" href="../assets/css/footer.css">
 <link rel="stylesheet" href="../assets/css/about.css">
 <link rel="stylesheet" href="../assets/css/animation.css">
-<link rel="stylesheet" href="../assets/css/responsive.css"> 
+<link rel="stylesheet" href="../assets/css/responsive.css?v=4"> 
 <link rel="stylesheet" href="../assets/css/slider.css">
-<script src="../assets/js/router.js?v=2" defer></script>
+<script src="../assets/js/router.js?v=4" defer></script>
 <script src="../assets/js/scroll-reveal.js" defer></script>
-<script src="../assets/js/contact-float.js?v=3" defer></script>
+<script src="../assets/js/contact-float.js?v=4" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/category-menu.js?v=11" defer></script>
-<script src="../assets/js/mobile-bar.js?v=5" defer></script>
+<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/mobile-bar.js?v=8" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
-<script src="../assets/js/site-data.js?v=4" defer></script>
-<script src="../assets/js/site-render.js?v=7" defer></script>
+<script src="../assets/js/site-data.js?v=9" defer></script>
+<script src="../assets/js/site-render.js?v=12" defer></script>
 <script src="../assets/js/slider.js" defer></script>
 </head>
 <body>
@@ -162,13 +181,16 @@
         để nhận ưu đãi tốt nhất từ xưởng sản xuất.</p>
       <div class="sdt"><a href="tel:0938524622"> 0938 524 622</a><a href="tel:0376067091"> 0376 067 091</a></div>
     </div>
-    <form class="form" action="#" method="post">
-      <label>Họ và tên<input type="text" placeholder="Nhập họ và tên*"></label>
-      <label>Số điện thoại<input type="tel" placeholder="Nhập số điện thoại*"></label>
-      <label>Nhập dịch vụ hoặc sản phẩm cần báo giá<input type="text" placeholder="Nhập dịch vụ hoặc sản phẩm cần báo giá"></label>
-      <label>Mô tả<textarea rows="3" placeholder="Nhập mô tả"></textarea></label>
+    <form class="form" action="" method="post">
+      <label>Họ và tên<input type="text" name="name" placeholder="Nhập họ và tên*"></label>
+      <label>Số điện thoại<input type="tel" name="phone" placeholder="Nhập số điện thoại*"></label>
+      <label>Nhập dịch vụ hoặc sản phẩm cần báo giá<input type="text" name="dichVu" placeholder="Nhập dịch vụ hoặc sản phẩm cần báo giá"></label>
+      <label>Mô tả<textarea rows="3" name="message" placeholder="Nhập mô tả"></textarea></label>
       <button type="submit">Đăng ký nhận thông tin tư vấn</button>
     </form>
+    <?php if ($guiNhanLoi !== ''): ?>
+    <p class="form-thanh-bao"><?= htmlspecialchars($guiNhanLoi) ?></p>
+    <?php endif; ?>
   </div>
 </div>
 

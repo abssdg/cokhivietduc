@@ -12,7 +12,7 @@
   if (document.querySelector(".mobile-bar")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/mobile-bar.css?v=5", document.currentScript.src).href;
+  const cssUrl = new URL("../css/mobile-bar.css?v=7", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -26,19 +26,16 @@
       .join("");
 
     // Link trong bảng Menu lấy từ header có sẵn của trang.
-    // Riêng mục "Sản phẩm" làm mục xổ được danh mục con (nội dung
-    // danh mục dựng ở lần mở sheet đầu tiên, xem dungDanhMucSanPham).
-    const taoMenuSheet = () => Array.from(document.querySelectorAll(".nav-menu a")).map(a => {
-      const href = a.getAttribute("href") || "";
-      if (href.indexOf("sanpham.php") !== -1) {
-        const dangXem = location.pathname.indexOf("sanpham.php") !== -1;
-        return `<details class="mb-sheet-cat${dangXem ? " is-active" : ""}">
-          <summary>Sản phẩm</summary>
-          <div class="mb-sheet-sub mb-sheet-cats"></div>
-        </details>`;
-      }
-      return `<a href="${href}">${a.textContent.trim()}</a>`;
-    }).join("");
+    // Đầu danh sách là mục "Danh mục sản phẩm" mở màn hình danh mục con
+    // kiểu drill-down (quay lại bằng nút ‹ trên đầu sheet); các mục
+    // còn lại là link thường như trên PC (kể cả "Sản phẩm mới").
+    const taoMenuSheet = () => {
+      const mucDanhMuc = `<button type="button" class="mb-sheet-list-btn" data-mb-open-cats>Danh mục sản phẩm<span class="mb-drill-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
+      const linkList = Array.from(document.querySelectorAll(".nav-menu a"))
+        .map(a => `<a href="${a.getAttribute("href")}">${a.textContent.trim()}</a>`)
+        .join("");
+      return mucDanhMuc + linkList;
+    };
 
     const dsMenu = taoMenuSheet();                // Trang chủ, Về chúng tôi...
     const dsPhu  = taoLinks(".top-links a");      // Hướng dẫn, Chính sách
@@ -86,13 +83,23 @@
     <div class="mb-overlay"></div>
 
     <div class="mb-sheet" role="dialog" aria-label="Menu">
-      <div class="mb-sheet-head">
+      <div class="mb-sheet-head" data-mb-head-main>
         <strong>Menu</strong>
         <button type="button" class="mb-close" aria-label="Đóng">×</button>
       </div>
+      <div class="mb-sheet-head" data-mb-head-cats hidden>
+        <button type="button" class="mb-back" aria-label="Quay lại"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11.5 3 6 9l5.5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <strong data-mb-cats-title>Danh mục sản phẩm</strong>
+        <button type="button" class="mb-close" aria-label="Đóng">×</button>
+      </div>
 
-      <nav class="mb-sheet-list">${dsMenu}</nav>
-      <nav class="mb-sheet-list mb-sheet-extra">${dsPhu}</nav>
+      <div data-mb-view-main>
+        <nav class="mb-sheet-list">${dsMenu}</nav>
+        <nav class="mb-sheet-list mb-sheet-extra">${dsPhu}</nav>
+      </div>
+      <div data-mb-view-cats hidden>
+        <div class="mb-sheet-cats"></div>
+      </div>
     </div>`);
 
   // Dấu ☰ trên header (chỉ hiện ở điện thoại nhờ CSS)
@@ -108,49 +115,90 @@
   const overlay  = document.querySelector(".mb-overlay");
   const sheet    = document.querySelector(".mb-sheet");
 
-  // Dựng danh mục con (3 cấp) cho mục "Sản phẩm" ở lần mở sheet đầu tiên.
-  // Cấp 3 là sản phẩm thuộc mục con, lấy từ dữ liệu admin (InoxData)
-  // giống logic panel trên PC của category-menu.js.
-  let daDungDanhMuc = false;
-  function dungDanhMucSanPham() {
-    if (daDungDanhMuc) return;
-    daDungDanhMuc = true;
+  // Điều hướng danh mục kiểu drill-down trong sheet:
+  // Menu -> Danh mục sản phẩm -> Nhóm -> Mục con -> Sản phẩm.
+  // Cấp sản phẩm lấy từ dữ liệu admin (InoxData), giống logic PC.
+  const cacBox = sheet.querySelector(".mb-sheet-cats");
+  const tieuDeBox = sheet.querySelector("[data-mb-cats-title]");
+  let mocLichSu = [];
 
-    const box = sheet.querySelector(".mb-sheet-cats");
-    if (!box) return;
+  function layCapBaDrill(l1, l2) {
+    if (l2.con && l2.con.length) return l2.con;
+    const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
+    let loc = ds.filter(sp => sp.danhMuc === l2.ten);
+    if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
+    return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
+  }
 
+  function muiTenDrill() {
+    return '<span class="mb-drill-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  }
+
+  function hienCapDanhMuc(tieuDe, html) {
+    cacBox.innerHTML = html;
+    tieuDeBox.textContent = tieuDe;
+    sheet.querySelector("[data-mb-view-main]").hidden = true;
+    sheet.querySelector("[data-mb-view-cats]").hidden = false;
+    sheet.querySelector("[data-mb-head-main]").hidden = true;
+    sheet.querySelector("[data-mb-head-cats]").hidden = false;
+    sheet.scrollTop = 0;
+  }
+
+  function veMenuChinh() {
+    mocLichSu = [];
+    sheet.querySelector("[data-mb-view-main]").hidden = false;
+    sheet.querySelector("[data-mb-view-cats]").hidden = true;
+    sheet.querySelector("[data-mb-head-main]").hidden = false;
+    sheet.querySelector("[data-mb-head-cats]").hidden = true;
+  }
+
+  function moDanhMucCap1() {
     const esc = window.InoxData ? window.InoxData.esc : function (s) { return String(s); };
-    const layCapBa = function (l1, l2) {
-      if (l2.con && l2.con.length) return l2.con;
-      const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
-      let loc = ds.filter(sp => sp.danhMuc === l2.ten);
-      if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
-      return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
-    };
-
     const ds = window.INOX_CATEGORIES || [];
-    box.innerHTML = `<a href="${CONFIG.sanpham}">Xem tất cả sản phẩm</a>` + ds.map(c =>
-      `<details class="mb-sheet-cat1">
-        <summary>${esc(c.ten)}</summary>
-        <div class="mb-sheet-sub2">
-          ${c.con.map(s => {
-            const cap3 = layCapBa(c, s);
-            if (!cap3.length) return `<a href="${s.link}">${esc(s.ten)}</a>`;
-            return `<details class="mb-sheet-cat2">
-              <summary>${esc(s.ten)}</summary>
-              <div class="mb-sheet-sub3">
-                <a href="${s.link}">Xem tất cả ${esc(s.ten.toLowerCase())}</a>
-                ${cap3.map(x => `<a href="${esc(x.link)}">${esc(x.ten)}</a>`).join("")}
-              </div>
-            </details>`;
-          }).join("")}
-        </div>
-      </details>`
-    ).join("");
+    const html = `<a class="mb-drill-all" href="${CONFIG.sanpham}">Xem tất cả sản phẩm</a>` +
+      ds.map((c, i) =>
+        `<button type="button" class="mb-drill-row" data-mb-cat1="${i}">${esc(c.ten)}${muiTenDrill()}</button>`
+      ).join("");
+    mocLichSu = [{ tieuDe: "Danh mục sản phẩm", html: html }];
+    hienCapDanhMuc("Danh mục sản phẩm", html);
+  }
+
+  function moDanhMucCap2(i) {
+    const esc = window.InoxData ? window.InoxData.esc : function (s) { return String(s); };
+    const c = (window.INOX_CATEGORIES || [])[i];
+    if (!c) return;
+    const html = `<a class="mb-drill-all" href="${c.link}">Xem tất cả ${esc(c.ten.toLowerCase())}</a>` +
+      c.con.map((s, j) => {
+        const cap3 = layCapBaDrill(c, s);
+        if (!cap3.length) return `<a class="mb-drill-row" href="${s.link}">${esc(s.ten)}</a>`;
+        return `<button type="button" class="mb-drill-row" data-mb-cat2="${j}">${esc(s.ten)}${muiTenDrill()}</button>`;
+      }).join("");
+    mocLichSu.push({ tieuDe: c.ten, html: html, cap1: i });
+    hienCapDanhMuc(c.ten, html);
+  }
+
+  function moDanhMucCap3(i, j) {
+    const esc = window.InoxData ? window.InoxData.esc : function (s) { return String(s); };
+    const c = (window.INOX_CATEGORIES || [])[i];
+    if (!c) return;
+    const s = c.con[j];
+    if (!s) return;
+    const cap3 = layCapBaDrill(c, s);
+    const html = `<a class="mb-drill-all" href="${s.link}">Xem tất cả ${esc(s.ten.toLowerCase())}</a>` +
+      cap3.map(x => `<a class="mb-drill-row" href="${esc(x.link)}">${esc(x.ten)}</a>`).join("");
+    mocLichSu.push({ tieuDe: s.ten, html: html });
+    hienCapDanhMuc(s.ten, html);
+  }
+
+  function btnQuayLai() {
+    mocLichSu.pop();
+    const truoc = mocLichSu[mocLichSu.length - 1];
+    if (!truoc) veMenuChinh();
+    else hienCapDanhMuc(truoc.tieuDe, truoc.html);
   }
 
   function toggle(mo) {
-    if (mo) dungDanhMucSanPham();
+    if (!mo) veMenuChinh(); // đóng sheet thì lần mở sau quay lại menu chính
     overlay.classList.toggle("is-open", mo);
     sheet.classList.toggle("is-open", mo);
     openBtns.forEach(b => b.setAttribute("aria-expanded", mo));
@@ -159,9 +207,24 @@
 
   openBtns.forEach(b => b.addEventListener("click", () => toggle(!sheet.classList.contains("is-open"))));
   overlay.addEventListener("click", () => toggle(false));
-  sheet.querySelector(".mb-close").addEventListener("click", () => toggle(false));
+  sheet.querySelectorAll(".mb-close").forEach(b =>
+    b.addEventListener("click", () => toggle(false)));
   sheet.querySelectorAll(".mb-sheet-list").forEach(function (l) {
     l.addEventListener("click", e => { if (e.target.closest("a")) toggle(false); });
+  });
+  // Điều hướng drill-down trong sheet (và đóng sheet khi bấm link sản phẩm)
+  sheet.addEventListener("click", function (e) {
+    if (e.target.closest(".mb-back")) { btnQuayLai(); return; }
+    if (e.target.closest("[data-mb-open-cats]")) { moDanhMucCap1(); return; }
+    const b1 = e.target.closest("[data-mb-cat1]");
+    if (b1) { moDanhMucCap2(Number(b1.dataset.mbCat1)); return; }
+    const b2 = e.target.closest("[data-mb-cat2]");
+    if (b2) {
+      const mocHT = mocLichSu[mocLichSu.length - 1];
+      if (mocHT && mocHT.cap1 !== undefined) moDanhMucCap3(mocHT.cap1, Number(b2.dataset.mbCat2));
+      return;
+    }
+    if (e.target.closest(".mb-sheet-cats a")) toggle(false);
   });  
   function onKeydown(e) { if (e.key === "Escape") toggle(false); }
   document.addEventListener("keydown", onKeydown);

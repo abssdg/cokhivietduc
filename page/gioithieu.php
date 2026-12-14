@@ -7,18 +7,18 @@
     <title>Giới thiệu - Inox Việt Đức</title>
     <link rel="stylesheet" href="../assets/css/colors.css">
     <link rel="stylesheet" href="../assets/css/about.css">
-    <link rel="stylesheet" href="../assets/css/menu.css">
+    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
     <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css">
+    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
     <link rel="stylesheet" href="../assets/css/animation.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
-<script src="../assets/js/router.js?v=2" defer></script>
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
+<script src="../assets/js/router.js?v=4" defer></script>
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/contact-float.js?v=3" defer></script> 
+<script src="../assets/js/contact-float.js?v=4" defer></script> 
 <script src="../assets/js/about.js" defer></script>
-<script src="../assets/js/category-menu.js?v=11" defer></script>
-<script src="../assets/js/mobile-bar.js?v=5" defer></script>
+<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/mobile-bar.js?v=8" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
 </head>
 <body>

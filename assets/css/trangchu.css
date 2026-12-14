@@ -230,61 +230,158 @@ h2 {
 
 .the {
     display: block;
+    position: relative;
     overflow: hidden;
     border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border-radius: 20px;
     background: #fff;
     width: 100%;
     height: 100%;
     max-width: 225px;
     max-height: 325px;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
     transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 /* Ảnh sản phẩm */
 
 .the .anh {
     aspect-ratio: 1 / 1;
+    margin: 12px 12px 0; /* thụt ảnh vào một khoảng ngắn như hai bên thẻ */
+    overflow: visible; /* để nút pill chồng xuống dưới ảnh không bị cắt */
+    background: #fff;
+}
+
+.the .anh img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* hiện đủ ảnh, không cắt mất phần trên/dưới */
+    border-radius: 12px;
+}
+
+/* Nút pill đỏ chồng lên mép dưới ảnh: chỉ hiện khi rê chuột vào thẻ */
+.the-cta {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 110%);
+    z-index: 2;
+    background: #d8141c;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 11px 22px;
+    min-width: 62%;
+    text-align: center;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(216, 20, 28, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Đuôi nhọn nhỏ dưới nút pill như trong ảnh mẫu */
+.the-cta::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid #d8141c;
+}
+
+.the:hover .the-cta,
+.the:focus-within .the-cta {
+    opacity: 1;
+    transform: translate(-50%, 65%);
+    pointer-events: auto;
 }
 
 /* Nhãn sản phẩm */
 
 .the .nhan {
     position: absolute;
-    top: 8px;
-    left: 8px;
+    top: 12px;
+    right: 12px;
     z-index: 1;
-    padding: 3px 8px;
-    border-radius: 999px;
+    padding: 6px 12px;
+    border-radius: 8px;
     background: #d8141c;
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 /* Nội dung sản phẩm */
 
 .the .nd {
-    padding: 10px 12px 14px;
+    padding: 26px 14px 16px;
 }
 
 .the h3 {
-    margin: 0 0 6px;
-    font-size: 13px;
-    font-weight: 600;
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #111827;
 }
 
 /* Giá sản phẩm */
 
 .the .gia {
-    color: #d8141c;
-    font-size: 14px;
+    color: #111827;
+    font-size: 17px;
     font-weight: 800;
+}
+
+/* Giá cũ gạch ngang bên cạnh giá hiện tại */
+.the .gia-cu {
+    color: #9aa0a6;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: line-through;
+    margin-left: 8px;
 }
 
 .the:hover {
     border-color: #d8141c;
     box-shadow: 0 0 0 1px #d8141c, 0 6px 18px rgba(216, 20, 28, 0.25);
     transform: translateY(-4px);
+}
+
+/* Vệt sáng chạy chéo từ góc này sang góc kia khi rê chuột vào thẻ (0,3s) */
+.the::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-20deg);
+    opacity: 0;
+    transition: left 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.the:hover::after,
+.the.is-shining::after {
+    left: 130%;
+    opacity: 1;
+}
+
+/* Rời chuột: vệt sáng không tắt vụt mà mờ dần (JS thêm class này sau khi chạy hết) */
+.the.is-shine-out::after {
+    opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .the::after {
+        transition: none;
+    }
 }
 
 
@@ -654,12 +751,40 @@ h2 {
     cursor: pointer;
 }
 
+/* Thông báo sau khi gửi form liên hệ */
+
+.form-thanh-bao {
+    margin: 12px 0 0;
+    color: #15803d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* ≤1240px: lưới sản phẩm bớt cột, thẻ giãn đầy cột
+   (đặt trong trangchu.css — file đã có ?v= — để không phụ thuộc responsive.css) */
+@media (max-width: 1240px) {
+    .sp {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .the {
+        max-width: none;
+        max-height: none;
+    }
+}
+
 
 /* =========================================================
    10. RESPONSIVE - TABLET
 ========================================================= */
 
 @media (max-width: 992px) {
+
+    /* Sản phẩm: 3 cột */
+    .sp {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
     /* Tiêu chuẩn doanh nghiệp */
 

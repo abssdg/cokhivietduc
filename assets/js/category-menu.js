@@ -2,48 +2,48 @@
   /* ====== CHỈ SỬA PHẦN NÀY KHI ĐỔI DANH MỤC ====== */
   const CATEGORIES = [
     {
-      ten: "Cột cờ inox", link: "sanpham.php",
+      ten: "Cột cờ inox", link: "sanpham.php?cat=Cột%20cờ%20inox",
       con: [
-        { ten: "Cột cờ inox 6m",      link: "sanpham.php" },
-        { ten: "Cột cờ inox 9m",      link: "sanpham.php" },
-        { ten: "Cột cờ inox trụ liền", link: "sanpham.php" },
-        { ten: "Cột cờ inox ngoài trời", link: "sanpham.php" }
+        { ten: "Cột cờ inox 6m",      link: "sanpham.php?q=cao%206m" },
+        { ten: "Cột cờ inox 9m",      link: "sanpham.php?q=cao%209m" },
+        { ten: "Cột cờ inox trụ liền", link: "sanpham.php?q=trụ%20liền" },
+        { ten: "Cột cờ inox ngoài trời", link: "sanpham.php?q=ngoài%20trời" }
       ]
     },
     {
-      ten: "Bể tách mỡ", link: "sanpham.php",
+      ten: "Bể tách mỡ", link: "sanpham.php?cat=Bể%20tách%20mỡ",
       con: [
-        { ten: "Bể tách mỡ gia đình",    link: "sanpham.php" },
-        { ten: "Bể tách mỡ nhà hàng",    link: "sanpham.php" },
-        { ten: "Bể tách mỡ công nghiệp", link: "sanpham.php" },
-        { ten: "Bể tách mỡ chung cư",    link: "sanpham.php" }
+        { ten: "Bể tách mỡ gia đình",    link: "sanpham.php?q=Bể%20tách%20mỡ%20gia%20đình" },
+        { ten: "Bể tách mỡ nhà hàng",    link: "sanpham.php?q=Bể%20tách%20mỡ%20nhà%20hàng" },
+        { ten: "Bể tách mỡ công nghiệp", link: "sanpham.php?q=Bể%20tách%20mỡ%20công%20nghiệp" },
+        { ten: "Bể tách mỡ chung cư",    link: "sanpham.php?q=Bể%20tách%20mỡ%20chung%20cư" }
       ]
     },
     {
-      ten: "Thoát sàn inox", link: "sanpham.php",
+      ten: "Thoát sàn inox", link: "sanpham.php?cat=Phễu%20thu%20sàn,Hố%20ga%20inox,Nắp%20hố%20ga&ten=Thoát%20sàn%20inox",
       con: [
-        { ten: "Phễu thu sàn", link: "sanpham.php" },
-        { ten: "Thoát sàn nhà vệ sinh",  link: "sanpham.php" },
-        { ten: "Hố ga inox",             link: "sanpham.php" },
-        { ten: "Nắp hố ga inox",         link: "sanpham.php" }
+        { ten: "Phễu thu sàn", link: "sanpham.php?cat=Phễu%20thu%20sàn" },
+        { ten: "Thoát sàn nhà vệ sinh",  link: "sanpham.php?q=nhà%20vệ%20sinh" },
+        { ten: "Hố ga inox",             link: "sanpham.php?cat=Hố%20ga%20inox" },
+        { ten: "Nắp hố ga inox",         link: "sanpham.php?cat=Nắp%20hố%20ga" }
       ]
     },
     {
-      ten: "Inox dân dụng", link: "sanpham.php",
+      ten: "Inox dân dụng", link: "sanpham.php?cat=Bàn%20inox,Kệ%20inox,Bồn%20rửa%20inox,Thùng%20rác%20inox&ten=Inox%20dân%20dụng",
       con: [
-        { ten: "Bàn inox",       link: "sanpham.php" },
-        { ten: "Kệ inox",        link: "sanpham.php" },
-        { ten: "Bồn rửa inox",   link: "sanpham.php" },
-        { ten: "Thùng rác inox", link: "sanpham.php" }
+        { ten: "Bàn inox",       link: "sanpham.php?cat=Bàn%20inox" },
+        { ten: "Kệ inox",        link: "sanpham.php?cat=Kệ%20inox" },
+        { ten: "Bồn rửa inox",   link: "sanpham.php?cat=Bồn%20rửa%20inox" },
+        { ten: "Thùng rác inox", link: "sanpham.php?cat=Thùng%20rác%20inox" }
       ]
     },
     {
-      ten: "Inox công nghiệp", link: "sanpham.php",
+      ten: "Inox công nghiệp", link: "sanpham.php?cat=Chụp%20hút%20khói,Bếp%20công%20nghiệp,Tủ%20inox,Xe%20đẩy%20inox&ten=Inox%20công%20nghiệp",
       con: [
-        { ten: "Chụp hút khói", link: "sanpham.php" },
-        { ten: "Bếp công nghiệp",    link: "sanpham.php" },
-        { ten: "Tủ inox",            link: "sanpham.php" },
-        { ten: "Xe đẩy inox",        link: "sanpham.php" }
+        { ten: "Chụp hút khói", link: "sanpham.php?cat=Chụp%20hút%20khói" },
+        { ten: "Bếp công nghiệp",    link: "sanpham.php?cat=Bếp%20công%20nghiệp" },
+        { ten: "Tủ inox",            link: "sanpham.php?cat=Tủ%20inox" },
+        { ten: "Xe đẩy inox",        link: "sanpham.php?cat=Xe%20đẩy%20inox" }
       ]
     }
   ];
@@ -57,7 +57,7 @@
   if (!btn || !bar || bar.querySelector(".cat-menu")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/category-menu.css?v=10", document.currentScript.src).href;
+  const cssUrl = new URL("../css/category-menu.css?v=11", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -113,11 +113,17 @@
     toggle();
   });
 
-  // Rê chuột (hoặc Tab) vào mục nào thì hiện mục con của nó
+  // Rê chuột vào mục nào thì hiện mục con của nó (chờ một nhịp ngắn
+  // rồi mới chuyển, tránh chớp loạn khi lia chuột ngang qua các mục)
+  let catHoverTimer = null;
   items.forEach(function (el) {
     const i = Number(el.dataset.i);
 
-    el.addEventListener("mouseenter", () => setActive(i));
+    el.addEventListener("mouseenter", function () {
+      clearTimeout(catHoverTimer);
+      catHoverTimer = setTimeout(() => setActive(i), 180);
+    });
+    el.addEventListener("mouseleave", () => clearTimeout(catHoverTimer));
     el.addEventListener("focus",      () => setActive(i));
 
     // Điện thoại: chạm lần 1 để xem mục con, chạm lần 2 mới chuyển trang
@@ -146,7 +152,7 @@
      thuộc mục con (ưu tiên theo danhMuc trong dữ liệu admin,
      chưa có thì lấy sản phẩm theo nhóm cấp 1) */
   const navLink = bar.querySelector('.nav-menu a[href="sanpham.php"]');
-  let navPanel = null, navOpenTimer = null, navCloseTimer = null;
+  let navPanel = null, navOpenTimer = null, navCloseTimer = null, navHoverTimer = null;
   let navI = 0, navJ = 0;
 
   function layCapBa(l1, l2) {
@@ -208,6 +214,7 @@
   function closeNavCat() {
     clearTimeout(navOpenTimer);
     clearTimeout(navCloseTimer);
+    clearTimeout(navHoverTimer);
     if (navPanel) navPanel.hidden = true;
     if (navLink) navLink.classList.remove("is-open");
   }
@@ -221,8 +228,19 @@
     clearTimeout(navCloseTimer);
     const it1 = e.target.closest ? e.target.closest(".ncp-l1 .ncp-item") : null;
     const it2 = e.target.closest ? e.target.closest(".ncp-l2 .ncp-item") : null;
-    if (it1) datNavI(Number(it1.dataset.i));
-    else if (it2) datNavJ(Number(it2.dataset.j));
+    const i1 = it1 ? Number(it1.dataset.i) : -1;
+    const j2 = it2 ? Number(it2.dataset.j) : -1;
+    const apDung = function () {
+      if (i1 >= 0) datNavI(i1);
+      else if (j2 >= 0) datNavJ(j2);
+    };
+    // Hover chuột: chờ một nhịp ngắn rồi mới chuyển cấp (focus bàn phím: chuyển ngay)
+    if (e.type === "mouseover") {
+      clearTimeout(navHoverTimer);
+      navHoverTimer = setTimeout(apDung, 160);
+    } else {
+      apDung();
+    }
   }
 
   if (navLink && !bar.querySelector(".nav-cat-panel")) {
@@ -286,6 +304,7 @@
   (window.__routerCleanups = window.__routerCleanups || []).push(function () {
     document.removeEventListener("click", onDocClick);
     document.removeEventListener("keydown", onKey);
+    clearTimeout(catHoverTimer);
     closeNavCat();
   });
 })();

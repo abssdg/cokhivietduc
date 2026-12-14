@@ -1,3 +1,23 @@
+<?php
+$guiNhanLoi = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+    if ($name !== '' && $email !== '' && $phone !== '' && $message !== '') {
+        require_once __DIR__ . '/../api/db.php';
+        $pdo = db_pdo();
+        $stmt = $pdo->prepare(
+            "INSERT INTO khachHang (ten, email, sdt, noi_dung) VALUES (?, ?, ?, ?)"
+        );
+        $stmt->execute([$name, $email, $phone, $message]);
+        $guiNhanLoi = 'Đã gửi thông tin. Chúng tôi sẽ phản hồi trong thời gian sớm nhất.';
+    } else {
+        $guiNhanLoi = 'Vui lòng điền đầy đủ các trường bắt buộc.';
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,17 +25,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liên hệ</title>
     <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css">
-    <link rel="stylesheet" href="../assets/css/menu.css">
+    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
     <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/lienhe.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
-<script src="../assets/js/router.js?v=2" defer></script>
+    <link rel="stylesheet" href="../assets/css/lienhe.css?v=2">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
+<script src="../assets/js/router.js?v=4" defer></script>
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/contact-float.js?v=3" defer></script>
-<script src="../assets/js/category-menu.js?v=11" defer></script>
-<script src="../assets/js/mobile-bar.js?v=5" defer></script>
+<script src="../assets/js/contact-float.js?v=4" defer></script>
+<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/mobile-bar.js?v=8" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
 </head>
 
@@ -31,6 +51,9 @@
                 Quý khách cần tư vấn, báo giá hoặc đặt gia công theo yêu cầu,
                 vui lòng liên hệ trực tiếp hoặc để lại thông tin, chúng tôi sẽ phản hồi sớm nhất.
             </p>
+            <?php if ($guiNhanLoi !== ''): ?>
+            <p class="cp-result"><?= htmlspecialchars($guiNhanLoi) ?></p>
+            <?php endif; ?>
 
             <div class="cp-grid">
 
@@ -67,7 +90,7 @@
                             </span>
                             <div>
                                 <small>Email</small>
-                                <strong><a href="mailto:cokhivietduc90@gmail.com">cokhivietduc90@gmail.com</a></strong>
+                                <strong><a href="mailto:hoangphuc666666@gmail.com">hoangphuc666666@gmail.com</a></strong>
                             </div>
                         </li>
 
@@ -93,7 +116,7 @@
                 </div>
 
                 <!-- PHẢI: PHIẾU NHẬP THÔNG TIN -->
-                <form class="cp-form" action="#" method="post">
+                <form class="cp-form" action="" method="post">
                     <label for="cpName">Họ và tên
                         <input type="text" id="cpName" name="name" placeholder="Nhập họ và tên*" required>
                     </label>

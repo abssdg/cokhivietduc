@@ -18,57 +18,57 @@ if ($method === 'GET') {
 require_admin();
 
 if ($method === 'POST') {
+    // Khoá chính do DB tự cấp (AUTO_INCREMENT); client chỉ gửi slug gợi ý.
     $sp = normalize_product(body_json());
     if ($sp['ten'] === '') {
         json_out(['error' => 'Hãy nhập tên sản phẩm.'], 422);
     }
-    if ($sp['id'] === '') {
-        $sp['id'] = 'sp-' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8);
-    }
-    if (fetch_product($pdo, $sp['id']) !== null) {
-        json_out(['error' => 'Đã tồn tại sản phẩm với mã này.'], 409);
-    }
     $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM products")->fetch();
-    insert_product($pdo, $sp, (int)$orderRow['o']);
-    json_out(['ok' => true, 'item' => fetch_product($pdo, $sp['id'])], 201);
+    $idMoi = insert_product($pdo, $sp, (int)$orderRow['o']);
+    json_out(['ok' => true, 'item' => fetch_product_pk($pdo, $idMoi)], 201);
 }
 
 if ($method === 'PUT') {
     $sp = normalize_product(body_json());
-    if ($sp['id'] === '' || fetch_product($pdo, $sp['id']) === null) {
+    $khoa = $sp['id'] > 0 ? (string)$sp['id'] : $sp['slug'];
+    $cu = $khoa !== '' ? fetch_product($pdo, $khoa, true) : null;
+    if ($cu === null) {
         json_out(['error' => 'Không tìm thấy sản phẩm để sửa.'], 404);
     }
     if ($sp['ten'] === '') {
         json_out(['error' => 'Hãy nhập tên sản phẩm.'], 422);
     }
     $stmt = $pdo->prepare(
-        "UPDATE products SET ten = ?, gia = ?, anh = ?, anh_phu = ?, nhan = ?,
+        "UPDATE products SET ten = ?, gia = ?, gia_cu = ?, anh = ?, anh_phu = ?, nhan = ?,
             danh_muc = ?, noi_bat = ?, mac_dinh = ?, mo_ta = ?, thong_so = ?, noi_dung = ?
          WHERE id = ?"
     );
     $stmt->execute([
-        $sp['ten'], $sp['gia'], $sp['anh'],
+        $sp['ten'], $sp['gia'], $sp['giaCu'] ?? '', $sp['anh'],
         json_encode($sp['anhPhu'], JSON_UNESCAPED_UNICODE),
         $sp['nhan'], $sp['danhMuc'],
         $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
         $sp['moTa'],
         json_encode($sp['thongSo'], JSON_UNESCAPED_UNICODE),
-        $sp['noiDung'], $sp['id'],
+        $sp['noiDung'], $cu['id'],
     ]);
-    json_out(['ok' => true, 'item' => fetch_product($pdo, $sp['id'])]);
+    json_out(['ok' => true, 'item' => fetch_product_pk($pdo, $cu['id'])]);
 }
 
 if ($method === 'DELETE') {
-    $id = strval($_GET['id'] ?? '');
-    if ($id === '') {
+    $key = strval($_GET['id'] ?? '');
+    if ($key === '') {
         $body = body_json();
-        $id = strval($body['id'] ?? '');
+        $key = strval($body['id'] ?? $body['slug'] ?? '');
     }
-    if ($id === '') {
+    if ($key === '') {
         json_out(['error' => 'Thiếu mã sản phẩm cần xóa.'], 422);
     }
-    $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
-    $stmt->execute([$id]);
+    $cu = fetch_product($pdo, $key, true);
+    if ($cu !== null) {
+        $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
+        $stmt->execute([$cu['id']]);
+    }
     json_out(['ok' => true]);
 }
 

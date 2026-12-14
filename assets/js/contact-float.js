@@ -4,7 +4,7 @@
     phone:     "0938524622",
     phoneText: "0938 524 622",   // số hiển thị trong khung
     zalo:      "0938524622",
-    email:     "cokhivietduc90@gmail.com"
+    email:     "hoangphuc666666@gmail.com"
   };
   /* ================================================ */
 

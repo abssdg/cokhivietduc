@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chính sách - Inox Việt Đức</title>
     <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css">
-    <link rel="stylesheet" href="../assets/css/menu.css">
+    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
     <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/info-page.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">   <!-- luôn để cuối cùng -->
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
 
-    <script src="../assets/js/router.js?v=2" defer></script>
-    <script src="../assets/js/category-menu.js?v=11" defer></script>
-    <script src="../assets/js/mobile-bar.js?v=5" defer></script>
+    <script src="../assets/js/router.js?v=4" defer></script>
+    <script src="../assets/js/category-menu.js?v=14" defer></script>
+    <script src="../assets/js/mobile-bar.js?v=8" defer></script>
     <script src="../assets/js/back-to-top.js" defer></script>
-    <script src="../assets/js/contact-float.js?v=3" defer></script>
+    <script src="../assets/js/contact-float.js?v=4" defer></script>
     <script src="../assets/js/info-page.js" defer></script>
     <script src="../assets/js/active-menu.js" defer></script>
 </head>
@@ -104,7 +104,7 @@
                         <ul class="ip-list">
                             <li>Thông tin bạn gửi qua phiếu liên hệ (họ tên, số điện thoại, email, nội dung) chỉ dùng để tư vấn và chăm sóc khách hàng.</li>
                             <li>Chúng tôi không bán hoặc chia sẻ thông tin của bạn cho bên thứ ba, trừ khi có yêu cầu của cơ quan chức năng.</li>
-                            <li>Bạn có thể yêu cầu chỉnh sửa hoặc xóa thông tin đã cung cấp bằng cách liên hệ qua email <a href="mailto:cokhivietduc90@gmail.com">cokhivietduc90@gmail.com</a>.</li>
+                            <li>Bạn có thể yêu cầu chỉnh sửa hoặc xóa thông tin đã cung cấp bằng cách liên hệ qua email <a href="mailto:hoangphuc666666@gmail.com">hoangphuc666666@gmail.com</a>.</li>
                         </ul>
                     </section>
 

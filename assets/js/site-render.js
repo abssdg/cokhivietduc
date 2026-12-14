@@ -13,20 +13,28 @@
 
   var D = window.InoxData;
   var esc = D.esc;
-  var SO_MOI_TRANG = 8;
+  // Mỗi lần tải thêm đúng 2 hàng đầy theo số cột của màn hình hiện tại
+  // (PC 5 cột -> 10, màn hình vừa 4 cột -> 8, tablet 3 cột -> 6, mobile 2 cột -> 4)
+  // để hàng cuối luôn đầy, không hở khoảng trắng.
+  function soMotLan() {
+    var w = window.innerWidth || 1280;
+    var cot = w > 1240 ? 5 : (w > 992 ? 4 : (w > 600 ? 3 : 2));
+    return cot * 2;
+  }
 
   function theSP(sp) {
     var nhan = sp.nhan ? '<span class="nhan">' + esc(sp.nhan) + "</span>" : "";
-    return '<a href="chitietsp.php?id=' + encodeURIComponent(sp.id) + '" class="the">' +
+    return '<a href="chitietsp.php?id=' + encodeURIComponent(sp.slug || sp.id) + '" class="the">' +
       '<div class="anh">' + nhan +
       '<img loading="lazy" decoding="async" src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +
+      '<span class="the-cta">Xem &amp; chọn mua</span>' +
       "</div>" +
-      '<div class="nd"><h3>' + esc(sp.ten) + '</h3><div class="gia">' + esc(sp.gia || "Liên hệ") + "</div></div>" +
+      '<div class="nd"><h3>' + esc(sp.ten) + '</h3><div class="gia">' + esc(sp.gia || "Liên hệ") + (sp.giaCu ? ' <span class="gia-cu">' + esc(sp.giaCu) + "</span>" : "") + "</div></div>" +
       "</a>";
   }
 
   function theBV(bv) {
-    return '<article><a href="chitietbaiviet.php?id=' + encodeURIComponent(bv.id) + '">' +
+    return '<article><a href="chitietbaiviet.php?id=' + encodeURIComponent(bv.slug || bv.id) + '">' +
       '<div class="anh"><img loading="lazy" decoding="async" src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
       '<div class="nd"><time>' + esc(D.dinhDangNgay(bv.ngay)) + "</time>" +
       "<h3>" + esc(bv.tieuDe) + "</h3><p>" + esc(bv.tomTat) + "</p></div>" +
@@ -47,7 +55,9 @@
     if (!nb.length) nb = list;
     box.innerHTML = nb.length
       ? nb.map(theSP).join("")
-      : "<p>Chưa có sản phẩm nào.</p>";
+      : "<p>" + (window.__inoxDataLoiKetNoi
+          ? "Không kết nối được dữ liệu. Hãy bật MySQL (XAMPP) rồi tải lại trang."
+          : "Chưa có sản phẩm nào.") + "</p>";
   }
 
   /* ---------- Trang chủ + trang tin tức ---------- */
@@ -58,7 +68,9 @@
     if (soLuong) list = list.slice(0, soLuong);
     box.innerHTML = list.length
       ? list.map(theBV).join("")
-      : "<p>Chưa có bài viết nào.</p>";
+      : "<p>" + (window.__inoxDataLoiKetNoi
+          ? "Không kết nối được dữ liệu. Hãy bật MySQL (XAMPP) rồi tải lại trang."
+          : "Chưa có bài viết nào.") + "</p>";
   }
 
   /* ---------- Trang sản phẩm: danh sách + lọc + xem thêm ---------- */
@@ -67,15 +79,21 @@
     if (!listEl) return;
 
     var cat = param("cat") || param("danhMuc") || "";
+    var tenHienThi = param("ten") || cat;
     var q = (param("q") || param("tim") || "").trim();
     var list = D.laySP();
     if (cat) {
-      list = list.filter(function (sp) { return sp.danhMuc === cat; });
+      // Hỗ trợ lọc nhiều danh mục cùng lúc: ?cat=Danh mục A,Danh mục B
+      var cacCat = cat.split(",").map(function (c) { return c.trim(); }).filter(Boolean);
+      list = list.filter(function (sp) { return cacCat.indexOf(sp.danhMuc) !== -1; });
     }
     if (q) {
-      var qThuong = q.toLowerCase();
+      // Tìm theo từng từ khóa (mọi từ phải có mặt trong tên sản phẩm)
+      // để cụm như "Bể tách mỡ nhà hàng" khớp cả "Bể tách mỡ inox nhà hàng 80L"
+      var cacTu = q.toLowerCase().split(/\s+/).filter(Boolean);
       list = list.filter(function (sp) {
-        return sp.ten.toLowerCase().indexOf(qThuong) !== -1;
+        var tenThuong = sp.ten.toLowerCase();
+        return cacTu.every(function (tu) { return tenThuong.indexOf(tu) !== -1; });
       });
     }
     // ?moi=1 (mục "Sản phẩm mới" trên thanh menu PC): 12 sản phẩm mới nhất
@@ -87,14 +105,14 @@
     }
     if (cat || q || moi) {
       var title = document.querySelector(".page-title");
-      if (title) title.textContent = q ? ('Kết quả: “' + q + '”') : (moi ? "Sản phẩm mới" : cat);
+      if (title) title.textContent = q ? ('Kết quả: “' + q + '”') : (moi ? "Sản phẩm mới" : tenHienThi);
     }
 
     var nut = document.getElementById("btnXemThem");
     var daHien = 0;
 
     function ve() {
-      var them = list.slice(daHien, daHien + SO_MOI_TRANG);
+      var them = list.slice(daHien, daHien + soMotLan());
       listEl.insertAdjacentHTML("beforeend", them.map(theSP).join(""));
       daHien += them.length;
       if (nut) {
@@ -109,9 +127,11 @@
     }
 
     listEl.innerHTML = list.length ? "" :
-      "<p>" + (q
-        ? "Không có sản phẩm nào khớp với từ khóa “" + esc(q) + "”."
-        : "Chưa có sản phẩm nào trong danh mục này.") + "</p>";
+      "<p>" + (window.__inoxDataLoiKetNoi
+        ? "Không kết nối được dữ liệu. Hãy bật MySQL (XAMPP) rồi tải lại trang."
+        : (q
+          ? "Không có sản phẩm nào khớp với từ khóa “" + esc(q) + "”."
+          : "Chưa có sản phẩm nào trong danh mục này.")) + "</p>";
     ve();
 
     if (nut) {
@@ -132,7 +152,14 @@
     var coSan = (id && D.timSP(id)) ||
       list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
-    if (!coSan) return;
+    if (!coSan) {
+      if (window.__inoxDataLoiKetNoi) {
+        info.querySelector("h1").textContent = "Không kết nối được dữ liệu";
+        var giaLoi = info.querySelector(".product-price");
+        if (giaLoi) giaLoi.textContent = "Hãy bật MySQL (XAMPP) rồi tải lại trang";
+      }
+      return;
+    }
 
     // Nội dung dài chỉ nằm ở bản đầy đủ: tải theo id khi mở trang chi tiết
     var dienTrang = function (sp) {
@@ -175,7 +202,7 @@
     if (side) {
       var bv = D.layBV().slice(0, 2);
       side.innerHTML = "<h2>Tin tức nổi bật</h2>" + bv.map(function (b) {
-        return '<article class="news-card"><a href="chitietbaiviet.php?id=' + encodeURIComponent(b.id) + '">' +
+        return '<article class="news-card"><a href="chitietbaiviet.php?id=' + encodeURIComponent(b.slug || b.id) + '">' +
           '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="' + esc(b.tieuDe) + '">' +
           '<span class="news-date">' + esc(D.dinhDangNgay(b.ngay)) + "</span>" +
           "<h3>" + esc(b.tieuDe) + "</h3></a></article>";
@@ -202,7 +229,15 @@
     var coSan = (id && D.timBV(id)) ||
       list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
-    if (!coSan) return;
+    if (!coSan) {
+      if (window.__inoxDataLoiKetNoi) {
+        var h1Loi = main.querySelector("h1");
+        if (h1Loi) h1Loi.textContent = "Không kết nối được dữ liệu";
+        var bodyLoi = main.querySelector(".ar-body");
+        if (bodyLoi) bodyLoi.innerHTML = "<p>Hãy bật MySQL (XAMPP) rồi tải lại trang.</p>";
+      }
+      return;
+    }
 
     // Nội dung dài chỉ nằm ở bản đầy đủ: tải theo id khi mở trang chi tiết
     var dienTrang = function (bv) {
@@ -253,7 +288,7 @@
       if (!el) return;
       if (!bai) { el.style.display = "none"; return; }
       el.style.display = "";
-      el.href = "chitietbaiviet.php?id=" + encodeURIComponent(bai.id);
+      el.href = "chitietbaiviet.php?id=" + encodeURIComponent(bai.slug || bai.id);
       var nhanEl = el.querySelector("strong");
       if (nhanEl) nhanEl.textContent = bai.tieuDe;
       el.setAttribute("aria-label", nhan + ": " + bai.tieuDe);
@@ -266,7 +301,7 @@
     if (box) {
       var khac = list.filter(function (x) { return x.id !== bv.id; }).slice(0, 2);
       box.innerHTML = "<h2>Tin tức nổi bật</h2>" + khac.map(function (b) {
-        return '<a href="chitietbaiviet.php?id=' + encodeURIComponent(b.id) + '" class="ar-related">' +
+        return '<a href="chitietbaiviet.php?id=' + encodeURIComponent(b.slug || b.id) + '" class="ar-related">' +
           '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="">' +
           "<div><time" + (b.ngay ? ' datetime="' + esc(b.ngay) + '"' : "") + ">" +
           esc(D.dinhDangNgay(b.ngay)) + "</time><h3>" + esc(b.tieuDe) + "</h3></div></a>";
@@ -308,6 +343,33 @@
       chay();
     }
   }
+
+  /* Vệt sáng thẻ sản phẩm: rê vào chạy 0,3s sang phải;
+     rời chuột không tắt vụt — chờ vệt chạy hết rồi mới mờ dần. */
+  function onMouseOverShine(e) {
+    var card = e.target.closest ? e.target.closest(".the") : null;
+    if (!card) return;
+    clearTimeout(card._shineTimer);
+    card.classList.remove("is-shine-out");
+    card.classList.add("is-shining");
+  }
+  function onMouseOutShine(e) {
+    var card = e.target.closest ? e.target.closest(".the") : null;
+    if (!card || card.contains(e.relatedTarget)) return;
+    clearTimeout(card._shineTimer);
+    card._shineTimer = setTimeout(function () {
+      card.classList.add("is-shine-out");
+      card._shineTimer = setTimeout(function () {
+        card.classList.remove("is-shining", "is-shine-out");
+      }, 320);
+    }, 300);
+  }
+  document.addEventListener("mouseover", onMouseOverShine);
+  document.addEventListener("mouseout", onMouseOutShine);
+  (window.__routerCleanups = window.__routerCleanups || []).push(function () {
+    document.removeEventListener("mouseover", onMouseOverShine);
+    document.removeEventListener("mouseout", onMouseOutShine);
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", chayKhiDuLieuXong);

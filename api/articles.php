@@ -18,24 +18,21 @@ if ($method === 'GET') {
 require_admin();
 
 if ($method === 'POST') {
+    // Khoá chính do DB tự cấp (AUTO_INCREMENT); client chỉ gửi slug gợi ý.
     $bv = normalize_article(body_json());
     if ($bv['tieuDe'] === '') {
         json_out(['error' => 'Hãy nhập tiêu đề bài viết.'], 422);
     }
-    if ($bv['id'] === '') {
-        $bv['id'] = 'bai-' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8);
-    }
-    if (fetch_article($pdo, $bv['id']) !== null) {
-        json_out(['error' => 'Đã tồn tại bài viết với mã này.'], 409);
-    }
     $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM articles")->fetch();
-    insert_article($pdo, $bv, (int)$orderRow['o']);
-    json_out(['ok' => true, 'item' => fetch_article($pdo, $bv['id'])], 201);
+    $idMoi = insert_article($pdo, $bv, (int)$orderRow['o']);
+    json_out(['ok' => true, 'item' => fetch_article_pk($pdo, $idMoi)], 201);
 }
 
 if ($method === 'PUT') {
     $bv = normalize_article(body_json());
-    if ($bv['id'] === '' || fetch_article($pdo, $bv['id']) === null) {
+    $khoa = $bv['id'] > 0 ? (string)$bv['id'] : $bv['slug'];
+    $cu = $khoa !== '' ? fetch_article($pdo, $khoa, true) : null;
+    if ($cu === null) {
         json_out(['error' => 'Không tìm thấy bài viết để sửa.'], 404);
     }
     if ($bv['tieuDe'] === '') {
@@ -52,22 +49,25 @@ if ($method === 'PUT') {
         $bv['anh'], $bv['tomTat'],
         json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
         $bv['macDinh'] ? 1 : 0,
-        $bv['noiDung'], $bv['id'],
+        $bv['noiDung'], $cu['id'],
     ]);
-    json_out(['ok' => true, 'item' => fetch_article($pdo, $bv['id'])]);
+    json_out(['ok' => true, 'item' => fetch_article_pk($pdo, $cu['id'])]);
 }
 
 if ($method === 'DELETE') {
-    $id = strval($_GET['id'] ?? '');
-    if ($id === '') {
+    $key = strval($_GET['id'] ?? '');
+    if ($key === '') {
         $body = body_json();
-        $id = strval($body['id'] ?? '');
+        $key = strval($body['id'] ?? $body['slug'] ?? '');
     }
-    if ($id === '') {
+    if ($key === '') {
         json_out(['error' => 'Thiếu mã bài viết cần xóa.'], 422);
     }
-    $stmt = $pdo->prepare("DELETE FROM articles WHERE id = ?");
-    $stmt->execute([$id]);
+    $cu = fetch_article($pdo, $key, true);
+    if ($cu !== null) {
+        $stmt = $pdo->prepare("DELETE FROM articles WHERE id = ?");
+        $stmt->execute([$cu['id']]);
+    }
     json_out(['ok' => true]);
 }
 
