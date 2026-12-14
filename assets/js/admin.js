@@ -164,6 +164,7 @@
   }
 
   function dienSelectDanhMuc(selectEl, list, themTatCa) {
+    var giuLai = selectEl.value; // giữ lựa chọn đang chọn khi dựng lại option
     selectEl.innerHTML = "";
     if (themTatCa) {
       var o = document.createElement("option");
@@ -175,6 +176,9 @@
       opt.value = ten; opt.textContent = ten;
       selectEl.appendChild(opt);
     });
+    if (giuLai && Array.from(selectEl.options).some(function (o) { return o.value === giuLai; })) {
+      selectEl.value = giuLai;
+    }
   }
 
   function idMoi(base, danhSach) {
