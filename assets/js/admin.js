@@ -1381,6 +1381,68 @@
     capNhatTopbar();
   })();
 
+  // Điện thoại / máy tính bảng (≤ 900px): sidebar thành ngăn kéo trượt từ trái
+  (function () {
+    var nutMo = $("btnMoMenu"), nutDong = $("btnDongMenu");
+    var nen = $("sidebarBackdrop"), side = $("adminSidebar");
+    if (!nutMo || !side) return;
+    var mq = window.matchMedia("(max-width: 900px)");
+
+    function datMo(mo) {
+      document.body.classList.toggle("nav-open", mo);
+      nutMo.setAttribute("aria-expanded", mo ? "true" : "false");
+      capNhatInert(); // bỏ inert trước khi đưa focus vào menu
+      if (mo) {
+        var dangChon = side.querySelector(".side-link.is-active") || side.querySelector(".side-link");
+        if (dangChon) dangChon.focus();
+      } else if (side.contains(document.activeElement)) {
+        nutMo.focus();
+      }
+    }
+    // Trên màn hình nhỏ, menu đóng thì không cho Tab vào các link bên trong
+    function capNhatInert() {
+      if (mq.matches && !document.body.classList.contains("nav-open")) side.setAttribute("inert", "");
+      else side.removeAttribute("inert");
+    }
+    nutMo.addEventListener("click", function () { datMo(true); });
+    if (nutDong) nutDong.addEventListener("click", function () { datMo(false); });
+    if (nen) nen.addEventListener("click", function () { datMo(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("nav-open")) { datMo(false); }
+    });
+    // Xoay ngang / phóng to sang khổ máy tính: bỏ trạng thái ngăn kéo
+    mq.addEventListener("change", function () {
+      if (!mq.matches) document.body.classList.remove("nav-open");
+      capNhatInert();
+    });
+    capNhatInert();
+  })();
+
+  // Điện thoại (≤ 640px): ô tìm kiếm trên topbar thu thành nút kính lúp
+  (function () {
+    var nut = $("btnMoTimKiem"), form = $("topSearch");
+    var topbar = document.querySelector(".admin-topbar");
+    if (!nut || !form || !topbar) return;
+    nut.addEventListener("click", function () {
+      var mo = !topbar.classList.contains("is-searching");
+      topbar.classList.toggle("is-searching", mo);
+      nut.setAttribute("aria-expanded", mo ? "true" : "false");
+      if (mo) { var o = form.querySelector("input"); if (o) o.focus(); }
+    });
+  })();
+
+  // Bảng (Khách hàng, Danh mục): gắn tên cột cho từng ô để CSS hiển thị dạng thẻ trên điện thoại
+  document.querySelectorAll("table.contact-table").forEach(function (bang) {
+    var tenCot = Array.prototype.map.call(bang.querySelectorAll("thead th"), function (th) {
+      return th.textContent.replace(/\s+/g, " ").trim();
+    });
+    bang.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        if (tenCot[i]) td.setAttribute("data-label", tenCot[i]);
+      });
+    });
+  });
+
   /* ---------- Cài đặt: mật khẩu & dữ liệu ---------- */
 
   ganSuKien("passForm", "submit", function (e) {

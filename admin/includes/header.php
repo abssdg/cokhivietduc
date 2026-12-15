@@ -34,7 +34,7 @@ if (!function_exists('adminMucActive')) {
 <title><?= htmlspecialchars($tieuDeTrang) ?></title>
 <link rel="stylesheet" href="/assets/css/colors.css?v=4">
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/admin.css?v=48">
+<link rel="stylesheet" href="/assets/css/admin.css?v=49">
 </head>
 <body>
 
@@ -69,7 +69,10 @@ elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
 ?>
 <!-- ============ ỨNG DỤNG QUẢN TRỊ (sidebar + topbar) ============ -->
 <div class="admin-shell">
-  <aside class="sidebar">
+  <aside class="sidebar" id="adminSidebar" aria-label="Menu quản trị">
+    <button type="button" class="side-close" id="btnDongMenu" aria-label="Đóng menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
 
     <div class="side-label">Chính</div>
     <nav class="side-nav" aria-label="Mục quản trị">
@@ -121,8 +124,17 @@ elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
 
   <div class="admin-main-col">
     <header class="admin-topbar">
+      <!-- Nút ☰ và nút tìm kiếm chỉ hiện trên điện thoại / máy tính bảng (CSS) -->
+      <button type="button" class="icon-btn nav-toggle" id="btnMoMenu" aria-label="Mở menu quản trị"
+              aria-controls="adminSidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <img src="/assets/images/logo.png" alt="Inox Việt Đức" class="topbar-logo">
-      <form class="top-search" action="/admin/product/" method="get" role="search">
+      <button type="button" class="icon-btn top-search-toggle" id="btnMoTimKiem" aria-label="Tìm sản phẩm"
+              aria-controls="topSearch" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      </button>
+      <form class="top-search" id="topSearch" action="/admin/product/" method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
         <input type="search" name="q" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm">
       </form>
@@ -159,6 +171,7 @@ elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
       </div>
       <span class="avatar" title="Quản trị viên">AD</span>
     </header>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <main class="admin-content">
 <?php endif; ?>

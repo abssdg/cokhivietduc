@@ -18,6 +18,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
 <script src="/assets/js/site-data.js?v=15" defer></script>
-<script src="/assets/js/admin.js?v=46" defer></script>
+<script src="/assets/js/admin.js?v=47" defer></script>
 </body>
 </html>
