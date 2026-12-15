@@ -494,29 +494,84 @@ section {
 ========================= */
 
 .partners-section {
-    padding: 35px 0;
+    padding: 54px 0 58px;
+    background: linear-gradient(180deg, var(--color-white) 0%, var(--color-background) 100%);
+    border-bottom: 1px solid var(--border-color);
 }
 
+/* Tiêu đề căn giữa, gạch đỏ trang trí bên dưới */
+.partners-section .section-heading {
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.partners-section .section-label {
+    color: var(--color-primary);
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.partners-section .section-heading h2 {
+    position: relative;
+    margin-bottom: 0;
+    padding-bottom: 16px;
+}
+
+.partners-section .section-heading h2::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-primary);
+}
+
+/* Mỗi logo là một ô thẻ trắng trên lưới đều 6 cột */
 .partners-list {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 35px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
 }
 
 .partners-list img {
-    width: 100px;
-    height: 45px;
+    width: 100%;
+    height: 104px;
+    padding: 22px 18px;
     object-fit: contain;
+    background: var(--color-white);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
     filter: grayscale(100%);
-    opacity: 0.8;
-    transition: 0.3s;
+    opacity: 0.55;
+    transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), border-color .3s var(--ease-out), filter .3s var(--ease-out), opacity .3s var(--ease-out);
 }
 
 .partners-list img:hover {
-    filter: grayscale(0);
+    filter: grayscale(0%);
     opacity: 1;
+    transform: translateY(-4px);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-card-hover);
+}
+
+@media (max-width: 992px) {
+    .partners-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .partners-list img {
+        transition: none;
+    }
+
+    .partners-list img:hover {
+        transform: none;
+    }
 }
 
 
@@ -706,8 +761,12 @@ section {
     }
 
     .partners-list {
-        justify-content: center;
-        gap: 25px;
+        gap: 14px;
+    }
+
+    .partners-list img {
+        height: 92px;
+        padding: 18px 14px;
     }
 
     .market-map img {
@@ -788,6 +847,20 @@ section {
 
     .market-card p {
         font-size: 10px;
+    }
+
+    .partners-section {
+        padding: 42px 0 46px;
+    }
+
+    .partners-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .partners-list img {
+        height: 84px;
+        padding: 16px 12px;
     }
 
 }

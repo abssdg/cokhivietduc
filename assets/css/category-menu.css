@@ -42,7 +42,10 @@
 .cat-inner {
     display: grid;
     grid-template-columns: 250px 460px;   /* cột trái | cột phải: chỉnh 2 số này */
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
+    height: min(580px, calc(100vh - 130px));
+    max-height: min(580px, calc(100vh - 130px));
     margin: 0;
     padding: 0;
     max-width: none;
@@ -54,15 +57,31 @@
     display: flex;
     flex-direction: column;
     background: #f5f5f5;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    min-height: 0;
+}
+
+.cat-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cat-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 999px;
+}
+
+.cat-list::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .cat-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
+    padding: 11px 18px;
     color: #1b1b1f;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     transition: background 0.2s, color 0.2s;
 }
@@ -86,6 +105,8 @@
 
 .cat-content {
     padding: 24px 30px;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .cat-sub {

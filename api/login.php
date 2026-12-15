@@ -19,6 +19,7 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 }
 
 admin_session();
+session_regenerate_id(true); // chống session fixation
 $_SESSION['admin_id'] = (int)$user['id'];
 $_SESSION['admin_user'] = $user['username'];
 

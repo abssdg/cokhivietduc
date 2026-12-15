@@ -24,10 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Việt Đức – Giao diện trang chủ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../assets/css/colors.css">
-<link rel="stylesheet" href="../assets/css/trangchu.css?v=15">
+<link rel="stylesheet" href="../assets/css/trangchu.css?v=17">
 <link rel="stylesheet" href="../assets/css/menu.css?v=2">
 <link rel="stylesheet" href="../assets/css/footer.css">
-<link rel="stylesheet" href="../assets/css/about.css">
+<link rel="stylesheet" href="../assets/css/about.css?v=2">
 <link rel="stylesheet" href="../assets/css/animation.css">
 <link rel="stylesheet" href="../assets/css/responsive.css?v=4"> 
 <link rel="stylesheet" href="../assets/css/slider.css">
@@ -35,52 +35,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/contact-float.js?v=4" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/category-menu.js?v=18" defer></script>
 <script src="../assets/js/mobile-bar.js?v=8" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
-<script src="../assets/js/site-data.js?v=9" defer></script>
-<script src="../assets/js/site-render.js?v=12" defer></script>
+<script src="../assets/js/site-data.js?v=14" defer></script>
+<script src="../assets/js/site-render.js?v=16" defer></script>
 <script src="../assets/js/slider.js" defer></script>
 </head>
 <body>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
-<!-- 1. BANNER: 4 khung ảnh -->
+<!-- 1. BANNER: lấy từ DB (quản lí ở /admin/banner/) -->
+<?php
+require_once __DIR__ . '/../api/db.php';
+// Hai nhóm banner tách riêng trong DB, không dùng chung ảnh:
+//  - $bannersSlider: ảnh trong slider lớn
+//  - $bannersSide: 3 banner tiếp theo ở cột phải
+$bannersSlider = [];
+$bannersSide = [];
+try {
+    $pdoBanner = new PDO(
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        DB_USER,
+        DB_PASS,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+    $bannersSlider = lay_banners($pdoBanner, 'slider');
+    $bannersSide = lay_banners($pdoBanner, 'side');
+} catch (Throwable $e) {
+    $bannersSlider = [];
+    $bannersSide = [];
+}
+if (!$bannersSlider && !$bannersSide) {
+    $bannersSlider = [
+        ['tieu_de' => 'Banner 1', 'url' => '/assets/images/anh1.png', 'lien_ket' => ''],
+    ];
+    $bannersSide = [
+        ['tieu_de' => 'Banner 2', 'url' => '/assets/images/anh2.png', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 3', 'url' => '/assets/images/anh3.png', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 4', 'url' => '/assets/images/anh4.png', 'lien_ket' => ''],
+    ];
+}
+?>
 <div class="container banner">
   <div class="anh lon" data-slider>
-    <img src="../assets/images/anh1.png" alt="Banner 1">
-    <img src="../assets/images/anh2.png" alt="Banner 2">
-    <img src="../assets/images/anh3.png" alt="Banner 3">
+    <?php foreach ($bannersSlider as $bn): ?>
+      <?php if (!empty($bn['lien_ket'])): ?>
+        <a href="<?= htmlspecialchars((string)$bn['lien_ket']) ?>"><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a>
+      <?php else: ?>
+        <img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>">
+      <?php endif; ?>
+    <?php endforeach; ?>
   </div>
+  <?php if ($bannersSide): ?>
   <div class="side">
-    <div class="anh nho"><img src="../assets/images/anh2.png" alt="Banner 2"></div>
-    <div class="anh nho"><img src="../assets/images/anh3.png" alt="Banner 3"></div>
-    <div class="anh nho"><img src="../assets/images/anh4.png" alt="Banner 4"></div>
+    <?php foreach (array_slice($bannersSide, 0, 3) as $bn): ?>
+      <div class="anh nho"><?php if (!empty($bn['lien_ket'])): ?><a href="<?= htmlspecialchars((string)$bn['lien_ket']) ?>"><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a><?php else: ?><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"><?php endif; ?></div>
+    <?php endforeach; ?>
   </div>
+  <?php endif; ?>
 </div>
 
 <!-- 2. DANH MỤC (icon) -->
 <section>
   <div class="container">
-    <div class="dm">
-      <a href="sanpham.php?cat=C%E1%BB%99t%20c%E1%BB%9D%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Cột cờ inox</a>
-      <a href="sanpham.php?cat=B%E1%BB%83%20t%C3%A1ch%20m%E1%BB%A1"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/be-tach-mo.png" alt=""></div>Bể tách mỡ</a>
-      <a href="sanpham.php?cat=Th%C3%B9ng%20r%C3%A1c%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Thùng rác inox</a>
-      <a href="sanpham.php?cat=B%C3%A0n%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bàn inox</a>
-      <a href="sanpham.php?cat=B%E1%BB%93n%20r%E1%BB%ADa%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bồn rửa inox</a>
-      <a href="sanpham.php?cat=K%E1%BB%87%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Kệ inox</a>
-      <a href="sanpham.php?cat=T%E1%BB%A7%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Tủ inox</a>
-      <a href="sanpham.php?cat=Xe%20%C4%91%E1%BA%A9y%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Xe đẩy inox</a>
-      <a href="sanpham.php?cat=H%E1%BB%91%20ga%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Hố ga inox</a>
-      <a href="sanpham.php?cat=N%E1%BA%AFp%20h%E1%BB%91%20ga"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Nắp hố ga</a>
-      <a href="sanpham.php?cat=Ph%E1%BB%85u%20thu%20s%C3%A0n"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Phễu thu sàn</a>
-      <a href="sanpham.php?cat=Ch%E1%BB%A5p%20h%C3%BAt%20kh%C3%B3i"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Chụp hút khói</a>
-      <a href="sanpham.php?cat=B%E1%BA%BFp%20c%C3%B4ng%20nghi%E1%BB%87p"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bếp công nghiệp</a>
-      <a href="sanpham.php?cat=Gia%20c%C3%B4ng%20theo%20y%C3%AAu%20c%E1%BA%A7u"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Gia công theo yêu cầu</a>
-      <a href="sanpham.php?cat=Ph%E1%BB%A5%20ki%E1%BB%87n%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Phụ kiện inox</a>
-      <a href="sanpham.php?cat=S%E1%BA%A3n%20ph%E1%BA%A9m%20kh%C3%A1c"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Sản phẩm khác</a>
-    </div>
+    <!-- Danh mục icon: tự điền từ DB bởi site-render.js -->
+    <div class="dm"></div>
   </div>
 </section>
 
@@ -116,17 +140,109 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </section>
 
-<!-- 5. DÒNG SẢN PHẨM SẢN PHẨM -->
+<!-- 5. DÒNG SẢN PHẨM NỔI BẬT: danh mục nổi bật từ DB
+     (đánh dấu sao ở /admin/categories/; chưa chọn danh mục nào
+      thì lấy 5 danh mục đầu tiên). Ảnh: ảnh đại diện danh mục,
+      thiếu thì ảnh sản phẩm đầu tiên của danh mục. -->
+<?php
+$danhMucNoiBat = [];
+try {
+    $pdoNb = new PDO(
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        DB_USER,
+        DB_PASS,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+    $danhMucNoiBat = $pdoNb->query(
+        "SELECT ten, anh FROM product_categories WHERE noi_bat = 1 ORDER BY sort_order ASC, id ASC LIMIT 5"
+    )->fetchAll();
+    if (!$danhMucNoiBat) {
+        $danhMucNoiBat = $pdoNb->query(
+            "SELECT ten, anh FROM product_categories ORDER BY sort_order ASC, id ASC LIMIT 5"
+        )->fetchAll();
+    }
+    $stmtAnhSP = $pdoNb->prepare(
+        "SELECT anh FROM products WHERE danh_muc = ? AND anh IS NOT NULL AND anh <> ''
+         ORDER BY sort_order ASC, created_at ASC LIMIT 1"
+    );
+    foreach ($danhMucNoiBat as &$catNb) {
+        $anhNb = trim((string)($catNb['anh'] ?? ''));
+        if ($anhNb === '') {
+            $stmtAnhSP->execute([$catNb['ten']]);
+            $anhNb = trim((string)($stmtAnhSP->fetchColumn() ?: ''));
+        }
+        if ($anhNb === '') {
+            $anhNb = '/assets/images/chup-hut-khoi.png';
+        }
+        if (strpos($anhNb, '../assets/') === 0) {
+            $anhNb = '/' . substr($anhNb, 3);
+        }
+        $catNb['anh_hien_thi'] = $anhNb;
+    }
+    unset($catNb);
+} catch (Throwable $e) {
+    // DB chưa có cột noi_bat (chưa chạy migrate): lấy 5 danh mục đầu
+    $danhMucNoiBat = [];
+    try {
+        $pdoNb2 = new PDO(
+            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+            DB_USER,
+            DB_PASS,
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]
+        );
+        $rowsFb = $pdoNb2->query(
+            "SELECT ten, anh FROM product_categories ORDER BY sort_order ASC, id ASC LIMIT 5"
+        )->fetchAll();
+        foreach ($rowsFb as &$catFb) {
+            $anhFb = trim((string)($catFb['anh'] ?? ''));
+            if ($anhFb === '') {
+                $anhFb = '/assets/images/chup-hut-khoi.png';
+            }
+            if (strpos($anhFb, '../assets/') === 0) {
+                $anhFb = '/' . substr($anhFb, 3);
+            }
+            $catFb['anh_hien_thi'] = $anhFb;
+        }
+        unset($catFb);
+        $danhMucNoiBat = $rowsFb;
+    } catch (Throwable $e2) {
+        $danhMucNoiBat = [];
+    }
+}
+if (!$danhMucNoiBat) {
+    $danhMucNoiBat = [
+        ['ten' => 'Cột cờ inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+        ['ten' => 'Bể tách mỡ', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+        ['ten' => 'Thùng rác inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+        ['ten' => 'Bàn inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+        ['ten' => 'Bồn rửa inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+    ];
+}
+?>
 <section id="dong-san-pham-noi-bat">
   <div class="container">
     <p class="tag">SERIES</p>
     <h2>Dòng sản phẩm nổi bật</h2>
     <div class="nb">
-      <a class="a" href="chitietsp.php"><div class="anh"><img src="../assets/images/be-tach-mo1.png" alt=""></div><div class="chu"><h3>Cột cờ inox</h3><small>Bền bỉ, sang trọng, chống gỉ sét</small></div></a>
-      <a class="b" href="chitietsp.php"><div class="anh"><img src="../assets/images/be-tach-mo1.png" alt=""></div><div class="chu"><h3>Inox nông nghiệp</h3><small>Thiết bị chuyên dụng</small></div></a>
-      <a class="c" href="chitietsp.php"><div class="anh"><img src="../assets/images/be-tach-mo1.png" alt=""></div><div class="chu"><h3>Bể tách mỡ</h3></div></a>
-      <a class="c" href="chitietsp.php"><div class="anh"><img src="../assets/images/be-tach-mo1.png" alt=""></div><div class="chu"><h3>Thiết bị inox</h3></div></a>
-      <a class="c" href="chitietsp.php"><div class="anh"><img src="../assets/images/be-tach-mo1.png" alt=""></div><div class="chu"><h3>Inox dân dụng</h3></div></a>
+      <?php foreach ($danhMucNoiBat as $iNb => $catNb): ?>
+        <?php
+        $clsNb = $iNb === 0 ? 'a' : ($iNb === 1 ? 'b' : 'c');
+        $soNb = count($danhMucNoiBat);
+        if (($soNb === 1 && $iNb === 0) || ($soNb === 3 && $iNb === 2)) {
+            $clsNb .= ' nb-day-du';
+        }
+        if ($soNb === 4 && $iNb === 3) {
+            $clsNb .= ' nb-rong-4';
+        }
+        ?>
+      <a class="<?= $clsNb ?>" href="sanpham.php?cat=<?= htmlspecialchars(urlencode((string)$catNb['ten'])) ?>"><div class="anh"><img src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>

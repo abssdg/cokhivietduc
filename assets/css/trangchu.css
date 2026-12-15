@@ -115,6 +115,11 @@ h2 {
     border-radius: 13px;
 }
 
+.banner .nho a {
+    display: block;
+    height: 100%;
+}
+
 /* Hiệu ứng nổi lên khi rê chuột vào banner */
 
 .banner .lon,
@@ -302,7 +307,7 @@ h2 {
 
 /* Nhãn sản phẩm */
 
-.the .nhan {
+.the .nhan, .tin .anh .nhan {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -595,6 +600,15 @@ h2 {
     grid-column: span 2;
 }
 
+/* Lấp đầy hàng khi có ít hơn 5 danh mục nổi bật */
+.nb .nb-day-du {
+    grid-column: 1 / -1;
+}
+
+.nb .nb-rong-4 {
+    grid-column: span 4;
+}
+
 .nb a:hover {
     border-color: #d8141c;
     box-shadow: 0 0 0 1px #d8141c, 0 6px 18px rgba(216, 20, 28, 0.25);
@@ -627,6 +641,7 @@ h2 {
 
 .tin .anh {
     aspect-ratio: 16 / 10;
+    position: relative;
 }
 
 /* Nội dung bài viết */

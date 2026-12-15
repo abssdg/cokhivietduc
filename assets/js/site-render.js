@@ -13,6 +13,72 @@
 
   var D = window.InoxData;
   var esc = D.esc;
+  /* Mục lục tự động từ heading H2/H3 trong nội dung bài viết */
+  function slugMucLuc(text) {
+    return String(text || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "muc";
+  }
+
+  function taoMucLuc(body) {
+    if (!body || body.querySelector(".ar-toc")) return;
+    var headings = body.querySelectorAll("h2, h3");
+    if (headings.length < 2) return;
+
+    var used = {};
+    var soH2 = 0, soH3 = 0, items = "";
+    headings.forEach(function (h) {
+      // Một số bài cũ có <p> nằm trong heading: bỏ các khối con, chỉ lấy chữ tiêu đề
+      var banSao = h.cloneNode(true);
+      banSao.querySelectorAll("p, ul, ol, blockquote, pre, img").forEach(function (el) { el.remove(); });
+      var text = (banSao.textContent || "").trim().replace(/\s+/g, " ");
+      if (!text) return;
+      var nhan = text.replace(/^\d+(\.\d+)*\.?\s+/, "");
+      var base = slugMucLuc(text);
+      var id = base, n = 2;
+      while (used[id]) { id = base + "-" + n; n++; }
+      used[id] = true;
+      if (!h.id) h.id = id; else id = h.id;
+
+      var cap;
+      if (h.tagName === "H2") { soH2++; soH3 = 0; cap = soH2 + "."; }
+      else { if (soH2 === 0) soH2 = 1; soH3++; cap = soH2 + "." + soH3 + "."; }
+      items += '<li class="ar-toc-lvl' + (h.tagName === "H3" ? "3" : "2") + '">' +
+        '<a href="#' + esc(id) + '"><span class="ar-toc-num">' + cap + "</span> " + esc(nhan) + "</a></li>";
+    });
+    if (!items) return;
+
+    var toc = document.createElement("nav");
+    toc.className = "ar-toc";
+    toc.setAttribute("aria-label", "Mục lục bài viết");
+    toc.innerHTML = '<button type="button" class="ar-toc-head" aria-expanded="true">' +
+      "<span>Mục lục</span><span class=\"ar-toc-chevron\" aria-hidden=\"true\">" +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5 7 10 11.5 5.5"/></svg>' +
+      "</span></button>" +
+      '<ol class="ar-toc-list">' + items + "</ol>";
+
+    var btn = toc.querySelector(".ar-toc-head");
+    var list = toc.querySelector(".ar-toc-list");
+    btn.addEventListener("click", function () {
+      var dangMo = !list.hidden;
+      list.hidden = dangMo;
+      btn.setAttribute("aria-expanded", dangMo ? "false" : "true");
+      toc.classList.toggle("is-collapsed", dangMo);
+    });
+    toc.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var t = document.getElementById(a.getAttribute("href").slice(1));
+        if (t) {
+          e.preventDefault();
+          t.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.replaceState(null, "", "#" + t.id);
+        }
+      });
+    });
+
+    body.insertBefore(toc, body.firstChild);
+  }
+
   // Mỗi lần tải thêm đúng 2 hàng đầy theo số cột của màn hình hiện tại
   // (PC 5 cột -> 10, màn hình vừa 4 cột -> 8, tablet 3 cột -> 6, mobile 2 cột -> 4)
   // để hàng cuối luôn đầy, không hở khoảng trắng.
@@ -34,8 +100,9 @@
   }
 
   function theBV(bv) {
+    var nhan = bv.noiBat ? '<span class="nhan">Nổi bật</span>' : "";
     return '<article><a href="chitietbaiviet.php?id=' + encodeURIComponent(bv.slug || bv.id) + '">' +
-      '<div class="anh"><img loading="lazy" decoding="async" src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
+      '<div class="anh">' + nhan + '<img loading="lazy" decoding="async" src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
       '<div class="nd"><time>' + esc(D.dinhDangNgay(bv.ngay)) + "</time>" +
       "<h3>" + esc(bv.tieuDe) + "</h3><p>" + esc(bv.tomTat) + "</p></div>" +
       "</a></article>";
@@ -65,7 +132,12 @@
     var box = document.getElementById(boxId);
     if (!box) return;
     var list = D.layBV();
-    if (soLuong) list = list.slice(0, soLuong);
+    if (soLuong) {
+      // Trang chủ: tin nổi bật lên đầu, các tin còn lại theo thứ tự hiện tại
+      list = list.slice().sort(function (a, b) {
+        return (b.noiBat ? 1 : 0) - (a.noiBat ? 1 : 0);
+      }).slice(0, soLuong);
+    }
     box.innerHTML = list.length
       ? list.map(theBV).join("")
       : "<p>" + (window.__inoxDataLoiKetNoi
@@ -270,8 +342,11 @@
     if (hero) { hero.src = bv.anh; hero.alt = bv.tieuDe; }
 
     var body = main.querySelector(".ar-body");
-    if (body) body.innerHTML = D.textSangHTML(bv.noiDung) ||
-      ("<p>" + esc(bv.tomTat) + "</p>");
+    if (body) {
+      body.innerHTML = D.textSangHTML(bv.noiDung) ||
+        ("<p>" + esc(bv.tomTat) + "</p>");
+      taoMucLuc(body);
+    }
 
     var tags = main.querySelector(".ar-tags");
     if (tags && bv.tags && bv.tags.length) {
@@ -299,7 +374,9 @@
     // Sidebar: bài khác nổi bật
     var box = document.querySelector(".ar-box");
     if (box) {
-      var khac = list.filter(function (x) { return x.id !== bv.id; }).slice(0, 2);
+      var khac = list.filter(function (x) { return x.id !== bv.id; })
+        .sort(function (a, b) { return (b.noiBat ? 1 : 0) - (a.noiBat ? 1 : 0); })
+        .slice(0, 2);
       box.innerHTML = "<h2>Tin tức nổi bật</h2>" + khac.map(function (b) {
         return '<a href="chitietbaiviet.php?id=' + encodeURIComponent(b.slug || b.id) + '" class="ar-related">' +
           '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="">' +
@@ -318,7 +395,47 @@
     }
   }
 
+  // Danh mục sản phẩm từ DB (site-data): dải icon .dm + cột Sản phẩm ở footer
+  function veDanhMucSite() {
+    var cats = (D.layDanhMucChiTiet && D.layDanhMucChiTiet()) || [];
+    if (!cats.length && D.DANH_MUC && D.DANH_MUC.length) {
+      cats = D.DANH_MUC.map(function (ten) { return { ten: ten, anh: "" }; });
+    }
+    if (!cats.length) return;
+
+    // Danh mục chưa có ảnh đại diện: lấy ảnh sản phẩm đầu tiên của danh mục đó làm ảnh hiển thị
+    var anhTheoMuc = {};
+    (D.laySP ? D.laySP() : []).forEach(function (sp) {
+      if (sp.danhMuc && sp.anh && !anhTheoMuc[sp.danhMuc]) anhTheoMuc[sp.danhMuc] = sp.anh;
+    });
+
+    document.querySelectorAll(".dm").forEach(function (el) {
+      el.innerHTML = cats.map(function (c) {
+        var anh = c.anh || anhTheoMuc[c.ten] || "../assets/images/chup-hut-khoi.png";
+        return '<a href="sanpham.php?cat=' + encodeURIComponent(c.ten) + '">' +
+          '<div class="anh icon"><img loading="lazy" decoding="async" src="' + esc(anh) + '" alt=""></div>' +
+          esc(c.ten) + "</a>";
+      }).join("");
+    });
+
+    var foot = document.getElementById("footerDanhMuc");
+    if (foot) {
+      foot.innerHTML = cats.map(function (c) {
+        return '<li><a href="sanpham.php?cat=' + encodeURIComponent(c.ten) + '">' + esc(c.ten) + "</a></li>";
+      }).join("");
+    }
+
+    // Render lại một lần khi dữ liệu đã sẵn sàng (tránh lúc sản phẩm chưa kịp tải)
+    if (!window.__dmDaChoDuLieu) {
+      window.__dmDaChoDuLieu = true;
+      if (window.InoxDataReady && typeof window.InoxDataReady.then === "function") {
+        window.InoxDataReady.then(function () { veDanhMucSite(); });
+      }
+    }
+  }
+
   function chay() {
+    veDanhMucSite();
     renderBanChay();
     renderSanPham();
     renderTin("tinTrangChu", 3);

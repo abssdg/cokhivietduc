@@ -34,8 +34,60 @@ function body_json()
 function admin_session()
 {
     if (session_status() === PHP_SESSION_NONE) {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path' => '/',
+            'secure' => $https,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
         session_start();
     }
+    kiem_tra_nguon_yeu_cau();
+}
+
+/* Chống CSRF: mọi yêu cầu ghi (POST/PUT/DELETE...) vào khu quản trị
+   phải đến từ chính website này (so Origin, hoặc Referer nếu thiếu
+   Origin, với Host hiện tại). Trang ngoài gửi form/fetch sẽ bị chặn. */
+function kiem_tra_nguon_yeu_cau()
+{
+    $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        return;
+    }
+    $nguon = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    $p = $nguon !== '' ? parse_url($nguon) : false;
+    $hostNguon = ($p && !empty($p['host']))
+        ? strtolower($p['host'] . (isset($p['port']) ? ':' . $p['port'] : ''))
+        : '';
+    if ($host === '' || $hostNguon !== $host) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Yêu cầu bị chặn: không đến từ website này.';
+        exit;
+    }
+}
+
+/* URL an toàn cho link/ảnh do admin nhập: chỉ nhận http(s)://,
+   đường dẫn tuyệt đối (/...) hoặc tương đối không có scheme.
+   Chặn javascript:, data:, vbscript:... kể cả khi chèn tab/xuống dòng. */
+function url_an_toan($url)
+{
+    $url = (string)$url;
+    if ($url === '') {
+        return true;
+    }
+    if (strlen($url) > 500 || preg_match('/[\x00-\x1f\x7f]/', $url)) {
+        return false;
+    }
+    if (preg_match('#^https?://#i', $url)) {
+        return true;
+    }
+    $dau = substr($url, 0, strcspn($url, '/?#'));
+    return strpos($dau, ':') === false;
 }
 
 function require_admin()
@@ -92,6 +144,57 @@ function db_pdo()
     return $pdo;
 }
 
+/* Số khách hàng đang ở trạng thái "Mới" (chưa liên hệ) và vài
+   thông tin mới nhất — dùng cho chuông thông báo trên header. */
+function khachhang_thong_bao($limit = 5)
+{
+    $pdo = db_pdo();
+    $soMoi = (int)$pdo->query(
+        "SELECT COUNT(*) FROM khachHang WHERE trangThai = 'Mới'"
+    )->fetchColumn();
+
+    $limit = max(1, min(20, (int)$limit));
+    $stmt = $pdo->query(
+        "SELECT id, ten, sdt, noi_dung, created_at
+         FROM khachHang
+         WHERE trangThai = 'Mới'
+         ORDER BY created_at DESC, id DESC
+         LIMIT $limit"
+    );
+
+    return [
+        'soMoi' => $soMoi,
+        'items' => $stmt->fetchAll(),
+    ];
+}
+
+/* Danh sách danh mục sản phẩm từ DB (đã sắp xếp theo sort_order).
+   noi_bat = 1 nếu danh mục được chọn vào mục
+   "Dòng sản phẩm nổi bật" ở trang chủ. */
+function lay_danh_muc(PDO $pdo)
+{
+    return $pdo->query(
+        "SELECT id, ten, anh, noi_bat, sort_order FROM product_categories ORDER BY sort_order ASC, id ASC"
+    )->fetchAll();
+}
+
+/* Danh sách banner trang chủ từ DB (đã sắp xếp theo sort_order).
+   $viTri = 'slider' | 'side' để lọc từng nhóm; rỗng = lấy tất cả. */
+function lay_banners(PDO $pdo, $viTri = '')
+{
+    if ($viTri === 'slider' || $viTri === 'side') {
+        $stmt = $pdo->prepare(
+            "SELECT id, tieu_de, url, lien_ket, vi_tri, sort_order
+             FROM site_banners WHERE vi_tri = ? ORDER BY sort_order ASC, id ASC"
+        );
+        $stmt->execute([$viTri]);
+        return $stmt->fetchAll();
+    }
+    return $pdo->query(
+        "SELECT id, tieu_de, url, lien_ket, vi_tri, sort_order FROM site_banners ORDER BY sort_order ASC, id ASC"
+    )->fetchAll();
+}
+
 function db_create_tables(PDO $pdo)
 {
     $pdo->exec(
@@ -132,6 +235,7 @@ function db_create_tables(PDO $pdo)
             tom_tat TEXT,
             tags JSON,
             mac_dinh TINYINT(1) NOT NULL DEFAULT 0,
+            noi_bat TINYINT(1) NOT NULL DEFAULT 0,
             noi_dung LONGTEXT,
             sort_order INT NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -163,10 +267,97 @@ function db_create_tables(PDO $pdo)
         $pdo->exec("ALTER TABLE khachHang ADD COLUMN trangThai VARCHAR(20) NOT NULL DEFAULT 'Mới' AFTER created_at");
     }
 
+    // Danh mục sản phẩm (quản lí ở trang /admin/categories/)
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS product_categories (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            ten VARCHAR(100) NOT NULL UNIQUE,
+            noi_bat TINYINT(1) NOT NULL DEFAULT 0,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
+    );
+    // Bảng trống thì nạp các danh mục mặc định hiện tại
+    $soDanhMuc = (int)$pdo->query("SELECT COUNT(*) FROM product_categories")->fetchColumn();
+    if ($soDanhMuc === 0) {
+        $macDinh = [
+            'Cột cờ inox', 'Bể tách mỡ', 'Thùng rác inox', 'Bàn inox', 'Bồn rửa inox',
+            'Kệ inox', 'Tủ inox', 'Xe đẩy inox', 'Hố ga inox', 'Nắp hố ga',
+            'Phễu thu sàn', 'Chụp hút khói', 'Bếp công nghiệp',
+            'Gia công theo yêu cầu', 'Phụ kiện inox', 'Sản phẩm khác',
+        ];
+        $stmtThem = $pdo->prepare(
+            "INSERT INTO product_categories (ten, sort_order) VALUES (?, ?)"
+        );
+        foreach ($macDinh as $i => $tenMuc) {
+            $stmtThem->execute([$tenMuc, ($i + 1) * 10]);
+        }
+    }
+    // DB cũ chưa có cột anh: bổ sung ảnh đại diện danh mục
+    $colsCat = $pdo->query("SHOW COLUMNS FROM product_categories LIKE 'anh'")->fetch();
+    if (!$colsCat) {
+        $pdo->exec("ALTER TABLE product_categories ADD COLUMN anh VARCHAR(500) NOT NULL DEFAULT '' AFTER ten");
+    }
+    // DB cũ chưa có cột noi_bat: bổ sung danh mục nổi bật (trang chủ)
+    $colsCatNb = $pdo->query("SHOW COLUMNS FROM product_categories LIKE 'noi_bat'")->fetch();
+    if (!$colsCatNb) {
+        $pdo->exec("ALTER TABLE product_categories ADD COLUMN noi_bat TINYINT(1) NOT NULL DEFAULT 0 AFTER anh");
+    }
+
     // DB cũ (tạo từ bản trước) chưa có cột gia_cu: bổ sung nếu thiếu
     $cols = $pdo->query("SHOW COLUMNS FROM products LIKE 'gia_cu'")->fetch();
     if (!$cols) {
         $pdo->exec("ALTER TABLE products ADD COLUMN gia_cu VARCHAR(100) NOT NULL DEFAULT '' AFTER gia");
+    }
+
+    // DB cũ chưa có cột noi_bat cho bài viết (nổi bật): bổ sung nếu thiếu
+    $colsBv = $pdo->query("SHOW COLUMNS FROM articles LIKE 'noi_bat'")->fetch();
+    if (!$colsBv) {
+        $pdo->exec("ALTER TABLE articles ADD COLUMN noi_bat TINYINT(1) NOT NULL DEFAULT 0 AFTER mac_dinh");
+    }
+
+    // Banner trang chủ gồm 2 nhóm riêng, không dùng chung ảnh:
+    // 'slider' = ảnh trong slider lớn, 'side' = 3 banner ở cột phải.
+    // Quản lí ở /admin/banner/.
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS site_banners (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            tieu_de VARCHAR(150) NOT NULL DEFAULT '',
+            url VARCHAR(500) NOT NULL DEFAULT '',
+            lien_ket VARCHAR(500) NOT NULL DEFAULT '',
+            vi_tri VARCHAR(20) NOT NULL DEFAULT 'slider',
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
+    );
+    // DB cũ chưa có cột vi_tri: bổ sung, đồng thời tách các banner cũ
+    // thành 2 nhóm — banner đầu vào slider, các banner còn lại vào
+    // nhóm bên phải — để mỗi ảnh chỉ xuất hiện ở một vị trí.
+    $colsBn = $pdo->query("SHOW COLUMNS FROM site_banners LIKE 'vi_tri'")->fetch();
+    if (!$colsBn) {
+        $pdo->exec("ALTER TABLE site_banners ADD COLUMN vi_tri VARCHAR(20) NOT NULL DEFAULT 'slider' AFTER lien_ket");
+        $idsCu = $pdo->query(
+            "SELECT id FROM site_banners ORDER BY sort_order ASC, id ASC"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $stmtPhanNhom = $pdo->prepare("UPDATE site_banners SET vi_tri = ? WHERE id = ?");
+        foreach ($idsCu as $idxBn => $idBn) {
+            $stmtPhanNhom->execute([$idxBn === 0 ? 'slider' : 'side', (int)$idBn]);
+        }
+    }
+    $soBanner = (int)$pdo->query("SELECT COUNT(*) FROM site_banners")->fetchColumn();
+    if ($soBanner === 0) {
+        $stmtBanner = $pdo->prepare(
+            "INSERT INTO site_banners (tieu_de, url, vi_tri, sort_order) VALUES (?, ?, ?, ?)"
+        );
+        $macDinhBanner = [
+            ['Banner 1', '/assets/images/anh1.png', 'slider', 10],
+            ['Banner 2', '/assets/images/anh2.png', 'side', 20],
+            ['Banner 3', '/assets/images/anh3.png', 'side', 30],
+            ['Banner 4', '/assets/images/anh4.png', 'side', 40],
+        ];
+        foreach ($macDinhBanner as $bnMacDinh) {
+            $stmtBanner->execute($bnMacDinh);
+        }
     }
 
     // DB cũ dùng slug làm khoá chính: chuyển sang id số tự tăng,
@@ -318,6 +509,7 @@ function normalize_article($data)
         'tags' => (isset($data['tags']) && is_array($data['tags']))
             ? array_map('strval', $data['tags']) : [],
         'macDinh' => !empty($data['macDinh']),
+        'noiBat' => !empty($data['noiBat']),
         'noiDung' => strval($data['noiDung'] ?? ''),
     ];
 }
@@ -359,6 +551,7 @@ function article_to_array($row)
         'tomTat' => $row['tom_tat'] ?? '',
         'tags' => is_array($tags) ? $tags : [],
         'macDinh' => (bool)$row['mac_dinh'],
+        'noiBat' => (bool)($row['noi_bat'] ?? 0),
         'createdAt' => $row['created_at'] ?? '',
         'updatedAt' => $row['updated_at'] ?? '',
         'noiDung' => $row['noi_dung'] ?? '',
@@ -390,8 +583,8 @@ function insert_article(PDO $pdo, $bv, $order)
     $slug = db_unique_slug($pdo, 'articles', ($bv['slug'] ?? '') !== '' ? $bv['slug'] : $bv['tieuDe']);
     $stmt = $pdo->prepare(
         "INSERT INTO articles
-            (slug, tieu_de, chuyen_muc, ngay, anh, tom_tat, tags, mac_dinh, noi_dung, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            (slug, tieu_de, chuyen_muc, ngay, anh, tom_tat, tags, mac_dinh, noi_bat, noi_dung, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     $stmt->execute([
         $slug, $bv['tieuDe'], $bv['chuyenMuc'],
@@ -399,6 +592,7 @@ function insert_article(PDO $pdo, $bv, $order)
         $bv['anh'], $bv['tomTat'],
         json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
         $bv['macDinh'] ? 1 : 0,
+        !empty($bv['noiBat']) ? 1 : 0,
         $bv['noiDung'], $order,
     ]);
     return (int)$pdo->lastInsertId();

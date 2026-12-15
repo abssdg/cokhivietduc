@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Sản phẩm</title>
     <link rel="stylesheet" href="../assets/css/colors.css">
     <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=15">
+    <link rel="stylesheet" href="../assets/css/trangchu.css?v=16">
     <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/animation.css">
     <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
@@ -34,10 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
 <script src="../assets/js/contact-float.js?v=4" defer></script> 
-<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/category-menu.js?v=18" defer></script>
 <script src="../assets/js/mobile-bar.js?v=8" defer></script>
-<script src="../assets/js/site-data.js?v=9" defer></script>
-<script src="../assets/js/site-render.js?v=12" defer></script>
+<script src="../assets/js/site-data.js?v=13" defer></script>
+<script src="../assets/js/site-render.js?v=16" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
 </head>
 
@@ -47,24 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- DANH MỤC (icon) -->
 <section>
   <div class="container">
-    <div class="dm">
-      <a href="sanpham.php?cat=C%E1%BB%99t%20c%E1%BB%9D%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Cột cờ inox</a>
-      <a href="sanpham.php?cat=B%E1%BB%83%20t%C3%A1ch%20m%E1%BB%A1"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bể tách mỡ</a>
-      <a href="sanpham.php?cat=Th%C3%B9ng%20r%C3%A1c%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Thùng rác inox</a>
-      <a href="sanpham.php?cat=B%C3%A0n%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bàn inox</a>
-      <a href="sanpham.php?cat=B%E1%BB%93n%20r%E1%BB%ADa%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bồn rửa inox</a>
-      <a href="sanpham.php?cat=K%E1%BB%87%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Kệ inox</a>
-      <a href="sanpham.php?cat=T%E1%BB%A7%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Tủ inox</a>
-      <a href="sanpham.php?cat=Xe%20%C4%91%E1%BA%A9y%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Xe đẩy inox</a>
-      <a href="sanpham.php?cat=H%E1%BB%91%20ga%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Hố ga inox</a>
-      <a href="sanpham.php?cat=N%E1%BA%AFp%20h%E1%BB%91%20ga"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Nắp hố ga</a>
-      <a href="sanpham.php?cat=Ph%E1%BB%85u%20thu%20s%C3%A0n"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Phễu thu sàn</a>
-      <a href="sanpham.php?cat=Ch%E1%BB%A5p%20h%C3%BAt%20kh%C3%B3i"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Chụp hút khói</a>
-      <a href="sanpham.php?cat=B%E1%BA%BFp%20c%C3%B4ng%20nghi%E1%BB%87p"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Bếp công nghiệp</a>
-      <a href="sanpham.php?cat=Gia%20c%C3%B4ng%20theo%20y%C3%AAu%20c%E1%BA%A7u"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Gia công theo yêu cầu</a>
-      <a href="sanpham.php?cat=Ph%E1%BB%A5%20ki%E1%BB%87n%20inox"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Phụ kiện inox</a>
-      <a href="sanpham.php?cat=S%E1%BA%A3n%20ph%E1%BA%A9m%20kh%C3%A1c"><div class="anh icon"><img loading="lazy" decoding="async" src="../assets/images/chup-hut-khoi.png" alt=""></div>Sản phẩm khác</a>
-    </div>
+    <!-- Danh mục icon: tự điền từ DB bởi site-render.js -->
+    <div class="dm"></div>
   </div>
 </section>
 

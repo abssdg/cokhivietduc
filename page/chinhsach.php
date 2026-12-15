@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
 
     <script src="../assets/js/router.js?v=4" defer></script>
-    <script src="../assets/js/category-menu.js?v=14" defer></script>
+    <script src="../assets/js/category-menu.js?v=18" defer></script>
     <script src="../assets/js/mobile-bar.js?v=8" defer></script>
     <script src="../assets/js/back-to-top.js" defer></script>
     <script src="../assets/js/contact-float.js?v=4" defer></script>

@@ -6,7 +6,7 @@ admin_session();
 
 $row = null;
 if (!empty($_SESSION['admin_id'])) {
-    $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT username, password_hash FROM admin_users WHERE id = ?");
     $stmt->execute([(int)$_SESSION['admin_id']]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -14,14 +14,17 @@ if (!empty($_SESSION['admin_id'])) {
     }
 }
 
+// Chưa đăng nhập: không tiết lộ tên tài khoản hay trạng thái mật khẩu mặc định
 if (!$row) {
-    $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE username = 'admin'");
-    $stmt->execute();
-    $row = $stmt->fetch();
+    json_out([
+        'loggedIn' => false,
+        'user' => null,
+        'isDefault' => false,
+    ]);
 }
 
 json_out([
-    'loggedIn' => !empty($_SESSION['admin_id']) && $row !== false,
-    'user' => $row ? $row['username'] : null,
-    'isDefault' => $row ? password_verify('admin123', $row['password_hash']) : false,
+    'loggedIn' => true,
+    'user' => $row['username'],
+    'isDefault' => password_verify('admin123', $row['password_hash']),
 ]);

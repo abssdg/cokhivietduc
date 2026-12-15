@@ -1,0 +1,28 @@
+<?php
+/* =========================================================
+   THÔNG BÁO KHÁCH HÀNG MỚI (chuông trên header quản trị)
+   GET /api/khachhang.php
+   Trả về số khách hàng đang ở trạng thái "Mới" và 5 thông
+   tin mới nhất để hiển thị trong bảng thông báo.
+   ========================================================= */
+
+require __DIR__ . '/db.php';
+
+require_admin();
+
+$data = khachhang_thong_bao(5);
+
+$items = array_map(function ($r) {
+    return [
+        'id' => (int)$r['id'],
+        'ten' => $r['ten'],
+        'sdt' => $r['sdt'],
+        'noi_dung' => mb_substr((string)$r['noi_dung'], 0, 110),
+        'created_at' => $r['created_at'],
+    ];
+}, $data['items']);
+
+json_out([
+    'soMoi' => $data['soMoi'],
+    'items' => $items,
+]);

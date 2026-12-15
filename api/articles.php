@@ -40,7 +40,7 @@ if ($method === 'PUT') {
     }
     $stmt = $pdo->prepare(
         "UPDATE articles SET tieu_de = ?, chuyen_muc = ?, ngay = ?, anh = ?,
-            tom_tat = ?, tags = ?, mac_dinh = ?, noi_dung = ?
+            tom_tat = ?, tags = ?, mac_dinh = ?, noi_bat = ?, noi_dung = ?
          WHERE id = ?"
     );
     $stmt->execute([
@@ -49,6 +49,7 @@ if ($method === 'PUT') {
         $bv['anh'], $bv['tomTat'],
         json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
         $bv['macDinh'] ? 1 : 0,
+        !empty($bv['noiBat']) ? 1 : 0,
         $bv['noiDung'], $cu['id'],
     ]);
     json_out(['ok' => true, 'item' => fetch_article_pk($pdo, $cu['id'])]);

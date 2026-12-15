@@ -6,6 +6,18 @@ $daDangNhap = !empty($_SESSION['admin_id']);
 $tieuDeTrang = $tieuDeTrang ?? 'Quản trị - Inox Việt Đức';
 $mucDangXem = $mucDangXem ?? '';
 
+// Thông báo khách hàng mới cho chuông trên topbar
+$thongBaoKhach = ['soMoi' => 0, 'items' => []];
+if ($daDangNhap) {
+    try {
+        $thongBaoKhach = khachhang_thong_bao(5);
+    } catch (Throwable $e) {
+        error_log('Lỗi tải thông báo khách hàng: ' . $e->getMessage());
+    }
+}
+$soKhachMoi = (int)$thongBaoKhach['soMoi'];
+$urlKhachMoi = '/admin/contact/?sapXep=trangThai&huong=asc';
+
 if (!function_exists('adminMucActive')) {
     function adminMucActive($muc)
     {
@@ -21,7 +33,8 @@ if (!function_exists('adminMucActive')) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= htmlspecialchars($tieuDeTrang) ?></title>
 <link rel="stylesheet" href="/assets/css/colors.css?v=4">
-<link rel="stylesheet" href="/assets/css/admin.css?v=18">
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/admin.css?v=44">
 </head>
 <body>
 
@@ -51,6 +64,8 @@ elseif ($mucDangXem === 'product') { $tenMucHienThi = 'Sản phẩm'; }
 elseif ($mucDangXem === 'news') { $tenMucHienThi = 'Tin tức'; }
 elseif ($mucDangXem === 'settings') { $tenMucHienThi = 'Cài đặt &amp; dữ liệu'; }
 elseif ($mucDangXem === 'contact') { $tenMucHienThi = 'Khách hàng'; }
+elseif ($mucDangXem === 'categories') { $tenMucHienThi = 'Danh mục sản phẩm'; }
+elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
 ?>
 <!-- ============ ỨNG DỤNG QUẢN TRỊ (sidebar + topbar) ============ -->
 <div class="admin-shell">
@@ -66,9 +81,17 @@ elseif ($mucDangXem === 'contact') { $tenMucHienThi = 'Khách hàng'; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
         Sản phẩm
       </a>
+      <a class="side-link<?= adminMucActive('categories') ?>" href="/admin/categories/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>
+        Danh mục sản phẩm
+      </a>
       <a class="side-link<?= adminMucActive('news') ?>" href="/admin/news/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h6M9.5 16h6"/></svg>
         Tin tức
+      </a>
+      <a class="side-link<?= adminMucActive('banner') ?>" href="/admin/banner/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        Banner trang chủ
       </a>
     </nav>
 
@@ -103,10 +126,37 @@ elseif ($mucDangXem === 'contact') { $tenMucHienThi = 'Khách hàng'; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
         <input type="search" name="q" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm">
       </form>
-      <a class="icon-btn" href="/admin/" aria-label="Thông báo" title="Trang Tổng quan">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 004 0"/></svg>
-        <span id="thongBaoBadge" class="dot" hidden>0</span>
-      </a>
+      <div class="bell-wrap" id="bellWrap">
+        <a class="icon-btn bell-btn" id="btnThongBao" href="<?= htmlspecialchars($urlKhachMoi) ?>"
+           aria-label="Thông báo khách hàng mới" aria-expanded="false" aria-controls="bellPanel"
+           aria-haspopup="true" title="Khách hàng mới">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 004 0"/></svg>
+          <span id="thongBaoBadge" class="dot" <?= $soKhachMoi > 0 ? '' : 'hidden' ?>><?= $soKhachMoi > 99 ? '99+' : $soKhachMoi ?></span>
+        </a>
+        <div class="bell-panel" id="bellPanel" hidden>
+          <div class="bell-head">
+            <strong>Khách hàng mới</strong>
+            <span id="bellCount"><?= $soKhachMoi ?> chưa liên hệ</span>
+          </div>
+          <div class="bell-list" id="bellList">
+            <?php if ($thongBaoKhach['items']): ?>
+              <?php foreach ($thongBaoKhach['items'] as $kh): ?>
+                <a class="bell-item" href="<?= htmlspecialchars($urlKhachMoi) ?>">
+                  <span class="bell-ava"><?= htmlspecialchars(mb_strtoupper(mb_substr((string)$kh['ten'], 0, 1))) ?></span>
+                  <span class="bell-body">
+                    <span class="bell-ten"><?= htmlspecialchars((string)$kh['ten']) ?></span>
+                    <span class="bell-noidung"><?= htmlspecialchars(mb_substr((string)$kh['noi_dung'], 0, 110)) ?></span>
+                    <span class="bell-time"><?= htmlspecialchars(date('d/m/Y H:i', strtotime((string)$kh['created_at']))) ?></span>
+                  </span>
+                </a>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <p class="bell-empty">Chưa có khách hàng mới.</p>
+            <?php endif; ?>
+          </div>
+          <a class="bell-all" href="<?= htmlspecialchars($urlKhachMoi) ?>">Xem tất cả khách hàng ›</a>
+        </div>
+      </div>
       <span class="avatar" title="Quản trị viên">AD</span>
     </header>
 

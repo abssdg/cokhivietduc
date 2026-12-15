@@ -16,7 +16,8 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="/assets/js/site-data.js?v=9" defer></script>
-<script src="/assets/js/admin.js?v=16" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
+<script src="/assets/js/site-data.js?v=13" defer></script>
+<script src="/assets/js/admin.js?v=36" defer></script>
 </body>
 </html>

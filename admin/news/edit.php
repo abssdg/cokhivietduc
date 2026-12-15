@@ -1,12 +1,17 @@
 <?php
-$tieuDeTrang = 'Viết bài mới - Quản trị Inox Việt Đức';
+require_once __DIR__ . '/../../api/db.php';
+admin_session();
+$daDangNhap = !empty($_SESSION['admin_id']);
+
+$id = isset($_GET['id']) ? trim((string)$_GET['id']) : '';
+$tieuDeTrang = 'Sửa bài viết - Quản trị Inox Việt Đức';
 $mucDangXem = 'news';
-require __DIR__ . '/../../includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <?php if ($daDangNhap): ?>
 <section class="panel">
-<form id="bvForm" class="editor">
-      <h2 id="bvFormTitle">Viết bài mới</h2>
+<form id="bvForm" class="editor" data-mode="edit">
+      <h2 id="bvFormTitle">Sửa bài viết</h2>
       <input type="hidden" id="bvId">
       <div class="grid2">
         <label>Tiêu đề *
@@ -38,15 +43,16 @@ require __DIR__ . '/../../includes/header.php';
       <label>Tóm tắt
         <textarea id="bvTomTat" rows="2"></textarea>
       </label>
-      <label>Nội dung (đoạn trống cách nhau 1 dòng trống; dòng bắt đầu “##” là tiêu đề)
+      <div class="field">
+        <span class="field-label">Nội dung</span>
         <textarea id="bvNoiDung" rows="10"></textarea>
-      </label>
+      </div>
       <p class="error" id="bvFormError" hidden></p>
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Lưu bài viết</button>
-        <a href="../" class="btn">Hủy</a>
+        <a href="./" class="btn">Hủy</a>
       </div>
     </form>
 </section>
 <?php endif; ?>
-<?php require __DIR__ . '/../../includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

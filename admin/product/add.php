@@ -1,11 +1,15 @@
 <?php
-$tieuDeTrang = 'Sửa sản phẩm - Quản trị Inox Việt Đức';
+require_once __DIR__ . '/../../api/db.php';
+admin_session();
+$daDangNhap = !empty($_SESSION['admin_id']);
+
+$tieuDeTrang = 'Thêm sản phẩm - Quản trị Inox Việt Đức';
 $mucDangXem = 'product';
-require __DIR__ . '/../../includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <?php if ($daDangNhap): ?>
 <section class="panel">
-<form id="spForm" class="editor">
+<form id="spForm" class="editor" data-mode="add">
       <h2 id="spFormTitle">Thêm sản phẩm</h2>
       <input type="hidden" id="spId">
       <div class="grid2">
@@ -21,13 +25,13 @@ require __DIR__ . '/../../includes/header.php';
         <label>Danh mục
           <select id="spDanhMuc"></select>
         </label>
-        <label>Nhãn
-          <select id="spNhan">
-            <option value="">Không nhãn</option>
-            <option value="Bán chạy">Bán chạy</option>
-            <option value="Mới">Mới</option>
-          </select>
-        </label>
+        <div class="field">
+          <span class="field-label">Nhãn</span>
+          <div class="check-group">
+            <label class="check"><input type="checkbox" id="spNhanBanChay" value="Bán chạy"> Bán chạy</label>
+            <label class="check"><input type="checkbox" id="spNhanMoi" value="Mới"> Mới</label>
+          </div>
+        </div>
       </div>
       <label>Ảnh sản phẩm
         <span class="row">
@@ -42,18 +46,16 @@ require __DIR__ . '/../../includes/header.php';
       <label>Thông số (mỗi thông số 1 dòng)
         <textarea id="spThongSo" rows="4" placeholder="Chất liệu: Inox 304..."></textarea>
       </label>
-      <label>Nội dung chi tiết (đoạn trống cách nhau 1 dòng trống; dòng bắt đầu “##” là tiêu đề nhỏ)
+      <div class="field">
+        <span class="field-label">Nội dung chi tiết</span>
         <textarea id="spNoiDung" rows="7"></textarea>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="spNoiBat"> Hiện ở mục “Sản phẩm bán chạy” trang chủ
-      </label>
+      </div>
       <p class="error" id="spFormError" hidden></p>
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
-        <a href="../" class="btn">Hủy</a>
+        <a href="./" class="btn">Hủy</a>
       </div>
     </form>
 </section>
 <?php endif; ?>
-<?php require __DIR__ . '/../../includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

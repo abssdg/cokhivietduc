@@ -109,6 +109,91 @@
     line-height: 1.35;
 }
 
+.ar-body h2,
+.ar-body h3 {
+    scroll-margin-top: 110px;
+}
+
+/* Mục lục (tự tạo từ heading) */
+.ar-toc {
+    margin: 0 0 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    padding: 14px 18px;
+}
+
+.ar-toc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+/* Mũi tên giống nút Danh mục sản phẩm (.category-arrow trong menu.css) */
+.ar-toc-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--color-primary);
+    transition: transform 0.5s ease;
+}
+
+.ar-toc-chevron svg {
+    display: block;
+}
+
+.ar-toc.is-collapsed .ar-toc-chevron {
+    transform: rotate(-90deg);
+}
+
+.ar-body .ar-toc-list {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    list-style: none;
+    counter-reset: none;
+}
+
+.ar-toc-list[hidden] {
+    display: none;
+}
+
+.ar-toc-list li {
+    margin-bottom: 6px;
+}
+
+.ar-body .ar-toc-list a {
+    font-weight: 500;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.ar-body .ar-toc-list a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.ar-toc-num {
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-right: 2px;
+}
+
+.ar-toc-lvl3 {
+    margin-left: 18px;
+}
+
 .ar-body a {
     color: var(--color-primary, #d72228);
     font-weight: 600;
@@ -125,12 +210,16 @@
 }
 
 .ar-body li {
-    position: relative;
     margin-bottom: 8px;
+}
+
+/* Dấu chấm đỏ chỉ dành cho danh sách chấm <ul>, không áp cho danh sách số <ol> */
+.ar-body ul li {
+    position: relative;
     padding-left: 20px;
 }
 
-.ar-body li::before {
+.ar-body ul li::before {
     content: "";
     position: absolute;
     left: 2px;
@@ -139,6 +228,48 @@
     height: 7px;
     border-radius: 50%;
     background: var(--color-primary, #d72228);
+}
+
+.ar-body ol {
+    margin: 0 0 16px;
+    padding-left: 24px;
+    list-style: none;
+    counter-reset: ql-item;
+}
+
+.ar-body ol li {
+    padding-left: 4px;
+}
+
+/* Quill xuất cả danh sách chấm lẫn danh sách số bằng <ol data-list="..."> */
+.ar-body ol li[data-list="bullet"] {
+    position: relative;
+    padding-left: 20px;
+}
+
+.ar-body ol li[data-list="bullet"]::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-primary, #d72228);
+}
+
+.ar-body ol li[data-list="ordered"] {
+    counter-increment: ql-item;
+    position: relative;
+    padding-left: 20px;
+}
+
+.ar-body ol li[data-list="ordered"]::before {
+    content: counter(ql-item) ". ";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 600;
 }
 
 /* Ảnh trong bài */
@@ -430,3 +561,44 @@
         text-align: left;
     }
 }
+
+/* Định dạng từ trình soạn thảo (Quill) trong thân bài viết */
+.ar-body .ql-size-small { font-size: 0.85em; }
+.ar-body .ql-size-large { font-size: 1.25em; }
+.ar-body .ql-size-huge { font-size: 1.75em; }
+.ar-body .ql-align-center { text-align: center; }
+.ar-body .ql-align-right { text-align: right; }
+.ar-body .ql-align-justify { text-align: justify; }
+.ar-body .ql-font-arial { font-family: Arial, Helvetica, sans-serif; }
+.ar-body .ql-font-times { font-family: "Times New Roman", Times, serif; }
+.ar-body .ql-font-georgia { font-family: Georgia, serif; }
+.ar-body .ql-font-verdana { font-family: Verdana, Geneva, sans-serif; }
+.ar-body .ql-font-courier { font-family: "Courier New", Courier, monospace; }
+.ar-body .ql-indent-1 { padding-left: 3em; }
+.ar-body .ql-indent-2 { padding-left: 6em; }
+.ar-body .ql-indent-3 { padding-left: 9em; }
+.ar-body .ql-indent-4 { padding-left: 12em; }
+.ar-body .ql-indent-5 { padding-left: 15em; }
+.ar-body .ql-indent-6 { padding-left: 18em; }
+.ar-body .ql-indent-7 { padding-left: 21em; }
+.ar-body .ql-indent-8 { padding-left: 24em; }
+.ar-body blockquote {
+    border-left: 4px solid var(--color-primary);
+    margin: 1em 0;
+    padding: 0.5em 1em;
+    color: var(--text-secondary);
+    background: var(--surface-input);
+}
+.ar-body pre {
+    background: var(--surface-input);
+    padding: 12px;
+    overflow-x: auto;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+.ar-body ul[data-checked] > li { list-style: none; }
+.ar-body ul[data-checked="true"] > li::before { content: "\2611 "; }
+.ar-body ul[data-checked="false"] > li::before { content: "\2610 "; }
+.ar-body iframe,
+.ar-body video { max-width: 100%; }
+.ar-body iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; }

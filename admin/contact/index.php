@@ -1,4 +1,27 @@
 <?php
+require_once __DIR__ . '/../../api/db.php';
+admin_session();
+$daDangNhap = !empty($_SESSION['admin_id']);
+
+// Xử lý cập nhật trạng thái TRƯỚC khi xuất HTML (để redirect không bị "headers already sent")
+if ($daDangNhap && isset($_GET['cap']) && $_GET['cap'] === 'cap'
+    && isset($_GET['id'], $_GET['trangThai'])) {
+    $pdoCap = db_pdo();
+    $upd = $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?");
+    $upd->execute([trim($_GET['trangThai']), (int)$_GET['id']]);
+
+    $trangHienTai = isset($_GET['trang']) ? max(1, (int)$_GET['trang']) : 1;
+    $sapXepHienTai = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
+    $huongHienTai = (isset($_GET['huong']) && strtolower((string)$_GET['huong']) === 'desc') ? 'desc' : 'asc';
+
+    $redirect = '/admin/contact/?trang=' . $trangHienTai;
+    if ($sapXepHienTai) {
+        $redirect .= '&sapXep=trangThai&huong=' . $huongHienTai;
+    }
+    header('Location: ' . $redirect);
+    exit;
+}
+
 $tieuDeTrang = 'Khách hàng - Quản trị Inox Việt Đức';
 $mucDangXem = 'contact';
 require __DIR__ . '/../includes/header.php';
@@ -9,13 +32,35 @@ require __DIR__ . '/../includes/header.php';
   <p class="hint-inline">Danh sách các thông tin khách hàng gửi qua form Liên hệ.</p>
   <?php
   $pdo = db_pdo();
-  // Cập nhật trạng thái qua form (GET) trên chính trang
-  if (isset($_GET['cap']) && $_GET['cap'] === 'cap'
-      && isset($_GET['id'], $_GET['trangThai'])) {
-      $upd = $pdo->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?");
-      $upd->execute([trim($_GET['trangThai']), (int)$_GET['id']]);
-  }
-  $rows = $pdo->query("SELECT * FROM khachHang ORDER BY id ASC")->fetchAll();
+
+  // Phân trang: 20 khách hàng mỗi trang
+  $soDongMoiTrang = 20;
+  $trang = isset($_GET['trang']) ? max(1, (int)$_GET['trang']) : 1;
+
+  // Sắp xếp theo trạng thái: ?sapXep=trangThai&huong=asc|desc
+  $sapXep = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
+  $huong = (isset($_GET['huong']) && strtolower((string)$_GET['huong']) === 'desc') ? 'DESC' : 'ASC';
+  $orderBy = $sapXep === 'trangThai'
+      ? "FIELD(trangThai, 'Mới', 'Đã liên hệ') $huong, id ASC"
+      : "id ASC";
+  $thamSoSapXep = $sapXep ? '&sapXep=trangThai&huong=' . strtolower($huong) : '';
+  $huongMoi = ($sapXep === 'trangThai' && $huong === 'ASC') ? 'desc' : 'asc';
+  $urlSapXep = '?trang=1&sapXep=trangThai&huong=' . $huongMoi;
+  $nhanSapXep = !$sapXep
+      ? 'Sắp xếp theo trạng thái'
+      : ($huong === 'ASC'
+          ? 'Đang xếp Mới trước — bấm để đảo thứ tự'
+          : 'Đang xếp Đã liên hệ trước — bấm để đảo thứ tự');
+
+  $tong = (int)$pdo->query("SELECT COUNT(*) FROM khachHang")->fetchColumn();
+  $soTrang = max(1, (int)ceil($tong / $soDongMoiTrang));
+  $trang = min($trang, $soTrang);
+  $offset = ($trang - 1) * $soDongMoiTrang;
+  $rows = $pdo->query(
+      "SELECT * FROM khachHang ORDER BY $orderBy LIMIT $soDongMoiTrang OFFSET $offset"
+  )->fetchAll();
+  $tu = $tong ? $offset + 1 : 0;
+  $den = min($offset + $soDongMoiTrang, $tong);
   ?>
   <div id="contactList">
   <?php if ($rows): ?>
@@ -28,7 +73,23 @@ require __DIR__ . '/../includes/header.php';
           <th>Số điện thoại</th>
           <th>Nội dung</th>
           <th>Thời gian</th>
-          <th>Trạng thái</th>
+          <th>
+            <span class="th-status">
+              Trạng thái
+              <a class="sort-status<?= $sapXep ? ' is-active' : '' ?>"
+                 href="<?= htmlspecialchars($urlSapXep) ?>"
+                 title="<?= htmlspecialchars($nhanSapXep) ?>"
+                 aria-label="<?= htmlspecialchars($nhanSapXep) ?>">
+                <?php if ($sapXep && $huong === 'ASC'): ?>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+                <?php elseif ($sapXep && $huong === 'DESC'): ?>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/></svg>
+                <?php else: ?>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4"/><path d="M16 15l-4 4-4-4"/></svg>
+                <?php endif; ?>
+              </a>
+            </span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -43,6 +104,11 @@ require __DIR__ . '/../includes/header.php';
         <td>
           <form method="get" action="/admin/contact/" class="form-cap">
             <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+            <input type="hidden" name="trang" value="<?= (int)$trang ?>">
+            <?php if ($sapXep): ?>
+              <input type="hidden" name="sapXep" value="trangThai">
+              <input type="hidden" name="huong" value="<?= strtolower($huong) ?>">
+            <?php endif; ?>
             <select name="trangThai">
               <option value="Mới" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Mới' ? 'selected' : '' ?>>Mới</option>
               <option value="Đã liên hệ" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Đã liên hệ' ? 'selected' : '' ?>>Đã liên hệ</option>
@@ -54,6 +120,40 @@ require __DIR__ . '/../includes/header.php';
       <?php endforeach; ?>
       </tbody>
     </table>
+
+    <?php
+    $batDauTrang = 1;
+    $ketThucTrang = $soTrang;
+    if ($soTrang > 7) {
+        $batDauTrang = max(1, $trang - 2);
+        $ketThucTrang = min($soTrang, $batDauTrang + 4);
+        $batDauTrang = max(1, $ketThucTrang - 4);
+    }
+    ?>
+    <nav class="pagination" aria-label="Phân trang khách hàng">
+      <span class="pg-info">Hiển thị <?= $tu ?>–<?= $den ?> / <?= $tong ?> khách hàng</span>
+      <div class="pg-buttons">
+        <?php if ($trang > 1): ?>
+          <a class="pg-btn pg-prev" href="<?= htmlspecialchars('?trang=' . ($trang - 1) . $thamSoSapXep) ?>" aria-label="Trang trước">‹</a>
+        <?php else: ?>
+          <span class="pg-btn pg-prev is-disabled" aria-disabled="true">‹</span>
+        <?php endif; ?>
+
+        <?php for ($i = $batDauTrang; $i <= $ketThucTrang; $i++): ?>
+          <?php if ($i === $trang): ?>
+            <span class="pg-btn is-active" aria-current="page"><?= $i ?></span>
+          <?php else: ?>
+            <a class="pg-btn" href="<?= htmlspecialchars('?trang=' . $i . $thamSoSapXep) ?>"><?= $i ?></a>
+          <?php endif; ?>
+        <?php endfor; ?>
+
+        <?php if ($trang < $soTrang): ?>
+          <a class="pg-btn pg-next" href="<?= htmlspecialchars('?trang=' . ($trang + 1) . $thamSoSapXep) ?>" aria-label="Trang sau">›</a>
+        <?php else: ?>
+          <span class="pg-btn pg-next is-disabled" aria-disabled="true">›</span>
+        <?php endif; ?>
+      </div>
+    </nav>
   <?php else: ?>
     <p class="empty">Chưa có khách hàng nào.</p>
   <?php endif; ?>

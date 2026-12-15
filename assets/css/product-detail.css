@@ -623,3 +623,77 @@ a {
         transition: none;
     }
 }
+
+/* Định dạng từ trình soạn thảo (Quill) trong nội dung chi tiết */
+.product-more .ql-size-small { font-size: 0.85em; }
+.product-more .ql-size-large { font-size: 1.25em; }
+.product-more .ql-size-huge { font-size: 1.75em; }
+.product-more .ql-align-center { text-align: center; }
+.product-more .ql-align-right { text-align: right; }
+.product-more .ql-align-justify { text-align: justify; }
+.product-more .ql-font-arial { font-family: Arial, Helvetica, sans-serif; }
+.product-more .ql-font-times { font-family: "Times New Roman", Times, serif; }
+.product-more .ql-font-georgia { font-family: Georgia, serif; }
+.product-more .ql-font-verdana { font-family: Verdana, Geneva, sans-serif; }
+.product-more .ql-font-courier { font-family: "Courier New", Courier, monospace; }
+.product-more .ql-indent-1 { padding-left: 3em; }
+.product-more .ql-indent-2 { padding-left: 6em; }
+.product-more .ql-indent-3 { padding-left: 9em; }
+.product-more .ql-indent-4 { padding-left: 12em; }
+.product-more .ql-indent-5 { padding-left: 15em; }
+.product-more .ql-indent-6 { padding-left: 18em; }
+.product-more .ql-indent-7 { padding-left: 21em; }
+.product-more .ql-indent-8 { padding-left: 24em; }
+.product-more blockquote {
+    border-left: 4px solid var(--color-primary);
+    margin: 1em 0;
+    padding: 0.5em 1em;
+    color: var(--text-secondary);
+    background: var(--surface-input);
+}
+.product-more pre {
+    background: var(--surface-input);
+    padding: 12px;
+    overflow-x: auto;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+.product-more ul[data-checked] > li { list-style: none; }
+.product-more ul[data-checked="true"] > li::before { content: "\2611 "; }
+.product-more ul[data-checked="false"] > li::before { content: "\2610 "; }
+.product-more iframe,
+.product-more video { max-width: 100%; }
+.product-more iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+/* Quill xuất cả danh sách chấm lẫn danh sách số bằng <ol data-list="..."> */
+.product-more ol {
+    margin: 0 0 16px;
+    padding-left: 24px;
+    list-style: none;
+    counter-reset: ql-item;
+}
+.product-more ol li[data-list="bullet"] {
+    position: relative;
+    padding-left: 20px;
+}
+.product-more ol li[data-list="bullet"]::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-primary);
+}
+.product-more ol li[data-list="ordered"] {
+    counter-increment: ql-item;
+    position: relative;
+    padding-left: 20px;
+}
+.product-more ol li[data-list="ordered"]::before {
+    content: counter(ql-item) ". ";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 600;
+}

@@ -1,4 +1,22 @@
-<?php /* Footer dung chung - sua tai day de ap dung cho toan site */ ?>
+<?php
+/* Footer dung chung - cot San pham lay tu DB (bang product_categories) */
+require_once __DIR__ . '/../api/db.php';
+$footerCats = [];
+try {
+    $pdoFooter = new PDO(
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        DB_USER,
+        DB_PASS,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+    $footerCats = lay_danh_muc($pdoFooter);
+} catch (Throwable $e) {
+    $footerCats = [];
+}
+?>
 <footer class="footer">
   <div class="footer__inner">
     <div class="footer__main">
@@ -26,12 +44,18 @@
       <!-- Sản phẩm -->
       <nav class="col" aria-label="Sản phẩm">
         <h3 class="col__title">Sản phẩm</h3>
-        <ul class="col__list">
+        <ul class="col__list" id="footerDanhMuc">
+        <?php if ($footerCats): ?>
+          <?php foreach ($footerCats as $mucFooter): ?>
+          <li><a href="sanpham.php?cat=<?= urlencode((string)$mucFooter['ten']) ?>"><?= htmlspecialchars((string)$mucFooter['ten']) ?></a></li>
+          <?php endforeach; ?>
+        <?php else: ?>
           <li><a href="sanpham.php">Cột cờ inox</a></li>
           <li><a href="sanpham.php">Bể tách mỡ</a></li>
           <li><a href="sanpham.php">Thoát sàn inox</a></li>
           <li><a href="sanpham.php">Inox dân dụng</a></li>
           <li><a href="sanpham.php">Inox công nghiệp</a></li>
+        <?php endif; ?>
         </ul>
       </nav>
 

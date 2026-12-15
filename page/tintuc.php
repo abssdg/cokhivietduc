@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tin Tức</title>
     <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="../assets/css/trangchu.css?v=16">
     <link rel="stylesheet" href="../assets/css/menu.css?v=2">
     <link rel="stylesheet" href="../assets/css/footer.css">
     <link rel="stylesheet" href="../assets/css/animation.css">
@@ -14,10 +14,10 @@
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
 <script src="../assets/js/contact-float.js?v=4" defer></script> 
-<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/category-menu.js?v=18" defer></script>
 <script src="../assets/js/mobile-bar.js?v=8" defer></script>
-<script src="../assets/js/site-data.js?v=9" defer></script>
-<script src="../assets/js/site-render.js?v=12" defer></script>
+<script src="../assets/js/site-data.js?v=13" defer></script>
+<script src="../assets/js/site-render.js?v=16" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
 </head>
 <body>

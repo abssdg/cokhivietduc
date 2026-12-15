@@ -2,9 +2,8 @@
    TRANG QUẢN TRỊ — thư mục /admin/ (mỗi chức năng một trang):
      /admin/                  Tổng quan
      /admin/product/          Danh sách sản phẩm
-     /admin/product/add/      Thêm sản phẩm
-     /admin/product/edit/?id= Sửa sản phẩm
-     /admin/product/delete/?id= Xoá sản phẩm
+     /admin/product/add.php   Thêm sản phẩm
+     /admin/product/edit.php?id=...  Sửa sản phẩm
      /admin/news/...          Tin tức (tương tự)
      /admin/settings/         Cài đặt & dữ liệu
    ---------------------------------------------------------
@@ -122,32 +121,155 @@
     if (e.key === "Escape") dongXacNhan(false);
   });
 
-  /* ---------- Ảnh: chọn file -> thu nhỏ -> dataURL ---------- */
+  /* ---------- Giá: tự format 100000 -> 100.000 đ ---------- */
+  function dinhDangGiaVN(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    // Nếu có chữ (ví dụ "Liên hệ") thì giữ nguyên
+    if (/[a-zA-ZÀ-ỹ]/.test(s.replace(/đ/gi, "").trim())) return s;
+    var digits = s.replace(/[^\d]/g, "");
+    if (!digits) return s;
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ";
+  }
 
-  function thuNhoAnh(file) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var MAX = 1280;
-          var w = img.naturalWidth, h = img.naturalHeight;
-          if (!w || !h) { resolve(reader.result); return; }
-          var scale = Math.min(1, MAX / Math.max(w, h));
-          var canvas = document.createElement("canvas");
-          canvas.width = Math.round(w * scale);
-          canvas.height = Math.round(h * scale);
-          var ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
+  function ganFormatGia(id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("blur", function () { el.value = dinhDangGiaVN(el.value); });
+    el.addEventListener("change", function () { el.value = dinhDangGiaVN(el.value); });
+  }
+  ganFormatGia("spGia");
+  ganFormatGia("spGiaCu");
+
+  /* ---------- Soạn thảo nội dung (Quill) ---------- */
+  var daDangKyFontQuill = false;
+  function dangKyFontQuill() {
+    if (daDangKyFontQuill || typeof Quill === "undefined") return;
+    try {
+      var Font = Quill.import("formats/font");
+      Font.whitelist = ["arial", "times", "georgia", "verdana", "courier"];
+      Quill.register(Font, true);
+
+      // Cỡ chữ bằng số px từ 10 đến 50 (lưu dạng inline style font-size)
+      var Size = Quill.import("attributors/style/size");
+      var cacCo = [];
+      for (var i = 10; i <= 50; i++) cacCo.push(i + "px");
+      Size.whitelist = cacCo;
+      Quill.register(Size, true);
+    } catch (e) {}
+    daDangKyFontQuill = true;
+  }
+
+  function khoiTaoEditor(textareaId, placeholder) {
+    var ta = $(textareaId);
+    if (!ta || typeof Quill === "undefined") return null;
+    var wrap = document.createElement("div");
+    wrap.className = "quill-wrap";
+    var editor = document.createElement("div");
+    wrap.appendChild(editor);
+    ta.style.display = "none";
+    // Đưa editor ra ngoài <label> (nếu còn): bấm toolbar trong label khiến
+    // trình duyệt chuyển focus về textarea và đóng dropdown ngay.
+    var labelEl = ta.closest ? ta.closest("label") : null;
+    if (labelEl && labelEl.parentNode) {
+      labelEl.parentNode.insertBefore(wrap, labelEl.nextSibling);
+    } else {
+      ta.parentNode.insertBefore(wrap, ta.nextSibling);
+    }
+    dangKyFontQuill();
+    var cacCoChu = [];
+    for (var coChu = 10; coChu <= 50; coChu++) cacCoChu.push(coChu + "px");
+    var q = new Quill(editor, {
+      theme: "snow",
+      placeholder: placeholder || "Nhập nội dung...",
+      modules: {
+        toolbar: [
+          [{ font: ["arial", "times", "georgia", "verdana", "courier"] }, { size: cacCoChu }],
+          [{ header: [1, 2, 3, false] }],
+          ["bold", "italic", "underline", "strike"],
+          [{ script: "sub" }, { script: "super" }],
+          [{ color: [] }, { background: [] }],
+          [{ list: "ordered" }, { list: "bullet" }, { list: "check" }],
+          [{ indent: "-1" }, { indent: "+1" }],
+          [{ align: [] }],
+          ["blockquote", "code-block"],
+          ["link", "image", "video"],
+          ["clean"]
+        ]
+      }
+    });
+
+    // Upload ảnh trong editor lên /uploads/ (thay vì base64)
+    var toolbar = q.getModule("toolbar");
+    if (toolbar) {
+      toolbar.addHandler("image", function () {
+        var input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.onchange = function () {
+          if (!input.files || !input.files[0]) return;
+          toast("Đang tải ảnh lên...");
+          taiAnhLenServer(input.files[0]).then(function (d) {
+            var range = q.getSelection(true);
+            q.insertEmbed(range ? range.index : 0, "image", d.url, "user");
+            q.setSelection((range ? range.index : 0) + 1);
+            toast("Đã chèn ảnh.");
+          }).catch(function (err) {
+            toast(err.message || "Không tải được ảnh.");
+          });
         };
-        img.onerror = reject;
-        img.src = reader.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+        input.click();
+      });
+    }
+    return q;
+  }
+
+  function datNoiDungEditor(quill, textareaId, value) {
+    var html = String(value || "").trim();
+    if (quill) {
+      if (!html) {
+        quill.setContents([]);
+      } else if (/<\/?[a-z][\s\S]*>/i.test(html)) {
+        quill.clipboard.dangerouslyPasteHTML(html);
+      } else {
+        // Chuyển plain-text cũ sang HTML đơn giản để editor hiển thị đúng
+        var safe = esc(html).replace(/\n/g, "<br>");
+        quill.clipboard.dangerouslyPasteHTML("<p>" + safe + "</p>");
+      }
+      return;
+    }
+    var ta = $(textareaId);
+    if (ta) ta.value = html;
+  }
+
+  function layNoiDungEditor(quill, textareaId) {
+    if (quill) {
+      var html = quill.root.innerHTML.trim();
+      // Quill trả <p><br></p> khi rỗng
+      if (html === "<p><br></p>" || html === "<p></p>") return "";
+      return html;
+    }
+    var ta = $(textareaId);
+    return ta ? ta.value.trim() : "";
+  }
+
+  var quillSP = khoiTaoEditor("spNoiDung", "Nhập nội dung chi tiết sản phẩm...");
+  var quillBV = khoiTaoEditor("bvNoiDung", "Nhập nội dung bài viết...");
+
+  /* ---------- Ảnh: chọn file -> upload lên /uploads/ ---------- */
+
+  function taiAnhLenServer(file) {
+    var fd = new FormData();
+    fd.append("file", file);
+    return fetch("/api/upload.php", {
+      method: "POST",
+      credentials: "same-origin",
+      body: fd
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (!res.ok) throw new Error(d.error || "Tải ảnh lên thất bại.");
+        return d;
+      });
     });
   }
 
@@ -161,12 +283,14 @@
     }
     fileEl.addEventListener("change", function () {
       if (!fileEl.files || !fileEl.files[0]) return;
-      thuNhoAnh(fileEl.files[0]).then(function (dataUrl) {
-        urlEl.value = dataUrl;
+      var file = fileEl.files[0];
+      toast("Đang tải ảnh lên...");
+      taiAnhLenServer(file).then(function (d) {
+        urlEl.value = d.url || "";
         capNhatPrev();
-        toast("Đã thêm ảnh (đã thu nhỏ để lưu trữ).");
-      }).catch(function () {
-        toast("Không đọc được file ảnh này.");
+        toast("Đã tải ảnh lên thư mục uploads.");
+      }).catch(function (err) {
+        toast(err.message || "Không tải được ảnh lên.");
       });
     });
     urlEl.addEventListener("input", capNhatPrev);
@@ -215,7 +339,373 @@
     return null;
   }
 
+  /* ---------- Phân trang danh sách: 20 dòng mỗi trang ---------- */
+
+  var SO_DONG_MOI_TRANG = 20;
+  var spTrang = 1;
+  var bvTrang = 1;
+
+  function chiaTrang(ds, trang) {
+    var tong = ds.length;
+    var soTrang = Math.max(1, Math.ceil(tong / SO_DONG_MOI_TRANG));
+    var hienTai = Math.min(Math.max(1, trang), soTrang);
+    var batDau = (hienTai - 1) * SO_DONG_MOI_TRANG;
+    return {
+      ds: ds.slice(batDau, batDau + SO_DONG_MOI_TRANG),
+      trang: hienTai,
+      soTrang: soTrang,
+      tong: tong,
+      tu: tong ? batDau + 1 : 0,
+      den: Math.min(batDau + SO_DONG_MOI_TRANG, tong)
+    };
+  }
+
+  function vePhanTrang(elId, pg, nhanDonVi) {
+    var el = $(elId);
+    if (!el) return;
+    if (!pg.tong) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    el.hidden = false;
+    var batDau = 1;
+    var ketThuc = pg.soTrang;
+    if (pg.soTrang > 7) {
+      batDau = Math.max(1, pg.trang - 2);
+      ketThuc = Math.min(pg.soTrang, batDau + 4);
+      batDau = Math.max(1, ketThuc - 4);
+    }
+    var soTrangHtml = "";
+    for (var i = batDau; i <= ketThuc; i++) {
+      soTrangHtml += '<button type="button" class="pg-btn' + (i === pg.trang ? " is-active" : "") +
+        '" data-page="' + i + '"' + (i === pg.trang ? ' aria-current="page"' : "") + ">" + i + "</button>";
+    }
+    el.innerHTML = '<span class="pg-info">Hiển thị ' + pg.tu + "–" + pg.den + " / " +
+      pg.tong + " " + nhanDonVi + "</span>" +
+      '<div class="pg-buttons">' +
+      '<button type="button" class="pg-btn pg-prev" data-page="' + (pg.trang - 1) + '"' +
+      (pg.trang <= 1 ? " disabled" : "") + ' aria-label="Trang trước">‹</button>' +
+      soTrangHtml +
+      '<button type="button" class="pg-btn pg-next" data-page="' + (pg.trang + 1) + '"' +
+      (pg.trang >= pg.soTrang ? " disabled" : "") + ' aria-label="Trang sau">›</button>' +
+      "</div>";
+  }
+
+  function ganPhanTrang(elId, khiDoiTrang) {
+    var el = $(elId);
+    if (!el) return;
+    el.addEventListener("click", function (e) {
+      var nut = e.target.closest ? e.target.closest("button[data-page]") : null;
+      if (!nut || nut.disabled) return;
+      var p = parseInt(nut.getAttribute("data-page"), 10);
+      if (!p) return;
+      khiDoiTrang(p);
+    });
+  }
+
+  ganPhanTrang("spPagination", function (p) {
+    spTrang = p;
+    renderSP();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  ganPhanTrang("bvPagination", function (p) {
+    bvTrang = p;
+    renderBV();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Sản phẩm: chọn/xóa
+  (function () {
+    var listEl = $("spListAdmin");
+    if (!listEl) return;
+
+    listEl.addEventListener("change", function (e) {
+      var cb = e.target.closest ? e.target.closest(".sp-check") : null;
+      if (!cb) return;
+      var id = cb.getAttribute("data-id");
+      if (!id) return;
+      spDaChon[id] = cb.checked;
+      capNhatBulkSP();
+    });
+
+    listEl.addEventListener("click", function (e) {
+      var star = e.target.closest ? e.target.closest(".sp-star") : null;
+      if (star) {
+        var spId = star.getAttribute("data-id");
+        var spCu = spId ? D.timSP(spId) : null;
+        if (!spCu) { toast("Không tìm thấy sản phẩm."); return; }
+        var noiBatMoi = !spCu.noiBat;
+        var tenSP = star.getAttribute("data-ten") || spCu.ten || "sản phẩm";
+        star.classList.toggle("is-active", noiBatMoi);
+        star.setAttribute("aria-pressed", noiBatMoi ? "true" : "false");
+        var banSao = Object.assign({}, spCu, { noiBat: noiBatMoi });
+        function capNhatDongSao(trangThai) {
+          star.classList.toggle("is-active", trangThai);
+          star.setAttribute("aria-pressed", trangThai ? "true" : "false");
+          var row = star.closest ? star.closest(".row-item") : null;
+          var meta = row ? row.querySelector(".row-main span") : null;
+          if (meta) {
+            meta.textContent = (spCu.danhMuc || "") + (spCu.nhan ? " · " + spCu.nhan : "") + (trangThai ? " · nổi bật trang chủ" : "");
+          }
+        }
+        D.luuSPTrenServer(banSao, false).then(function () {
+          // Cache đã cập nhật trong luuSPTrenServer; chỉ giữ trạng thái trên dòng này,
+          // không render lại cả danh sách (tránh giật/load lại ảnh).
+          capNhatDongSao(noiBatMoi);
+          toast(noiBatMoi
+            ? "Đã đưa “" + tenSP + "” vào mục Sản phẩm bán chạy."
+            : "Đã bỏ “" + tenSP + "” khỏi mục Sản phẩm bán chạy.");
+        }).catch(function (err) {
+          capNhatDongSao(!!spCu.noiBat);
+          toast(err.message || "Không lưu được trạng thái ngôi sao.");
+        });
+        return;
+      }
+      var btn = e.target.closest ? e.target.closest(".sp-del-one") : null;
+      if (!btn) return;
+      var id = btn.getAttribute("data-id");
+      var ten = btn.getAttribute("data-ten") || "sản phẩm này";
+      hoiXacNhan('Xóa sản phẩm "' + ten + '"? Hành động này không thể hoàn tác.', "Xóa").then(function (ok) {
+        if (!ok) return;
+        D.xoaSPTrenServer(id).then(function () {
+          sauKhiXoaSP([id]);
+          toast("Đã xóa sản phẩm.");
+        }).catch(function (err) {
+          toast(err.message || "Không xóa được sản phẩm.");
+        });
+      });
+    });
+
+    ganSuKien("spBulkToggle", "click", function () { datCheDoChonSP(true); });
+    ganSuKien("spHuyChon", "click", function () { datCheDoChonSP(false); });
+
+    ganSuKien("spChonTatCa", "change", function () {
+      var checked = !!$("spChonTatCa").checked;
+      document.querySelectorAll("#spListAdmin .sp-check").forEach(function (cb) {
+        cb.checked = checked;
+        var id = cb.getAttribute("data-id");
+        if (id) spDaChon[id] = checked;
+      });
+      capNhatBulkSP();
+    });
+
+    ganSuKien("spXoaNhieu", "click", function () {
+      var ids = Object.keys(spDaChon).filter(function (k) { return spDaChon[k]; });
+      if (!ids.length) return;
+      hoiXacNhan("Xóa " + ids.length + " sản phẩm đã chọn? Hành động này không thể hoàn tác.", "Xóa " + ids.length + " sản phẩm").then(function (ok) {
+        if (!ok) return;
+        Promise.all(ids.map(function (id) {
+          return D.xoaSPTrenServer(id).then(function () { delete spDaChon[id]; });
+        })).then(function () {
+          sauKhiXoaSP(ids);
+          toast("Đã xóa " + ids.length + " sản phẩm.");
+          datCheDoChonSP(false);
+        }).catch(function (err) {
+          var thanhCongSP = ids.filter(function (x) { return !spDaChon[x]; });
+          if (thanhCongSP.length) sauKhiXoaSP(thanhCongSP);
+          toast(err.message || "Có lỗi khi xóa một số sản phẩm.");
+        });
+      });
+    });
+  })();
+
+  // Tin tức: chọn/xóa
+  (function () {
+    var listEl = $("bvListAdmin");
+    if (!listEl) return;
+
+    listEl.addEventListener("change", function (e) {
+      var cb = e.target.closest ? e.target.closest(".bv-check") : null;
+      if (!cb) return;
+      var id = cb.getAttribute("data-id");
+      if (!id) return;
+      bvDaChon[id] = cb.checked;
+      capNhatBulkBV();
+    });
+
+    listEl.addEventListener("click", function (e) {
+      var star = e.target.closest ? e.target.closest(".bv-star") : null;
+      if (star) {
+        var bvId = star.getAttribute("data-id");
+        var bvCu = bvId ? D.timBV(bvId) : null;
+        if (!bvCu) { toast("Không tìm thấy bài viết."); return; }
+        var noiBatMoi = !bvCu.noiBat;
+        var tenBV = star.getAttribute("data-ten") || bvCu.tieuDe || "bài viết";
+        function capNhatDongSaoBV(trangThai) {
+          star.classList.toggle("is-active", trangThai);
+          star.setAttribute("aria-pressed", trangThai ? "true" : "false");
+          var row = star.closest ? star.closest(".row-item") : null;
+          var meta = row ? row.querySelector(".row-main span") : null;
+          if (meta) {
+            meta.textContent = (bvCu.chuyenMuc || "") + " · " + D.dinhDangNgay(bvCu.ngay) + (trangThai ? " · nổi bật" : "");
+          }
+        }
+        capNhatDongSaoBV(noiBatMoi);
+        D.luuBVTrenServer(Object.assign({}, bvCu, { noiBat: noiBatMoi }), false).then(function () {
+          capNhatDongSaoBV(noiBatMoi);
+          toast(noiBatMoi
+            ? "Đã đưa “" + tenBV + "” vào mục nổi bật."
+            : "Đã bỏ “" + tenBV + "” khỏi mục nổi bật.");
+        }).catch(function (err) {
+          capNhatDongSaoBV(!!bvCu.noiBat);
+          toast(err.message || "Không lưu được trạng thái ngôi sao.");
+        });
+        return;
+      }
+      var btn = e.target.closest ? e.target.closest(".bv-del-one") : null;
+      if (!btn) return;
+      var id = btn.getAttribute("data-id");
+      var ten = btn.getAttribute("data-ten") || "bài viết này";
+      hoiXacNhan('Xóa bài viết "' + ten + '"? Hành động này không thể hoàn tác.', "Xóa").then(function (ok) {
+        if (!ok) return;
+        D.xoaBVTrenServer(id).then(function () {
+          sauKhiXoaBV([id]);
+          toast("Đã xóa bài viết.");
+        }).catch(function (err) {
+          toast(err.message || "Không xóa được bài viết.");
+        });
+      });
+    });
+
+    ganSuKien("bvBulkToggle", "click", function () { datCheDoChonBV(true); });
+    ganSuKien("bvHuyChon", "click", function () { datCheDoChonBV(false); });
+
+    ganSuKien("bvChonTatCa", "change", function () {
+      var checked = !!$("bvChonTatCa").checked;
+      document.querySelectorAll("#bvListAdmin .bv-check").forEach(function (cb) {
+        cb.checked = checked;
+        var id = cb.getAttribute("data-id");
+        if (id) bvDaChon[id] = checked;
+      });
+      capNhatBulkBV();
+    });
+
+    ganSuKien("bvXoaNhieu", "click", function () {
+      var ids = Object.keys(bvDaChon).filter(function (k) { return bvDaChon[k]; });
+      if (!ids.length) return;
+      hoiXacNhan("Xóa " + ids.length + " bài viết đã chọn? Hành động này không thể hoàn tác.", "Xóa " + ids.length + " bài viết").then(function (ok) {
+        if (!ok) return;
+        Promise.all(ids.map(function (id) {
+          return D.xoaBVTrenServer(id).then(function () { delete bvDaChon[id]; });
+        })).then(function () {
+          sauKhiXoaBV(ids);
+          toast("Đã xóa " + ids.length + " bài viết.");
+          datCheDoChonBV(false);
+        }).catch(function (err) {
+          var thanhCongBV = ids.filter(function (x) { return !bvDaChon[x]; });
+          if (thanhCongBV.length) sauKhiXoaBV(thanhCongBV);
+          toast(err.message || "Có lỗi khi xóa một số bài viết.");
+        });
+      });
+    });
+  })();
+
   /* ---------- SẢN PHẨM ---------- */
+
+  var spDaChon = {};
+  var spDangChonNhieu = false;
+
+  function datCheDoChonSP(bat) {
+    spDangChonNhieu = !!bat;
+    var listEl = $("spListAdmin");
+    var actions = $("spBulkActions");
+    var toggle = $("spBulkToggle");
+    if (listEl) listEl.classList.toggle("is-selecting", spDangChonNhieu);
+    if (actions) actions.hidden = !spDangChonNhieu;
+    if (toggle) toggle.hidden = spDangChonNhieu;
+    if (!spDangChonNhieu) {
+      spDaChon = {};
+      var all = $("spChonTatCa");
+      if (all) { all.checked = false; all.indeterminate = false; }
+      document.querySelectorAll("#spListAdmin .sp-check").forEach(function (cb) { cb.checked = false; });
+    }
+    capNhatBulkSP();
+  }
+
+  function capNhatBulkSP() {
+    var ids = Object.keys(spDaChon).filter(function (k) { return spDaChon[k]; });
+    var n = ids.length;
+    var bar = $("spBulkBar");
+    var count = $("spBulkCount");
+    var btn = $("spXoaNhieu");
+    var all = $("spChonTatCa");
+    if (count) count.textContent = "Đã chọn " + n;
+    if (btn) btn.disabled = n === 0;
+    if (bar) bar.hidden = !$("spListAdmin") || !$("spListAdmin").querySelector(".row-item");
+    var toggle = $("spBulkToggle");
+    var actions = $("spBulkActions");
+    if (toggle) toggle.hidden = spDangChonNhieu || (bar && bar.hidden);
+    if (actions) actions.hidden = !spDangChonNhieu || (bar && bar.hidden);
+    if (all) {
+      var boxes = document.querySelectorAll("#spListAdmin .row-check");
+      var checked = document.querySelectorAll("#spListAdmin .row-check:checked");
+      all.checked = boxes.length > 0 && checked.length === boxes.length;
+      all.indeterminate = checked.length > 0 && checked.length < boxes.length;
+    }
+  }
+
+  function locSP() {
+    var list = D.laySP();
+    var tuKhoa = $("spSearch") ? $("spSearch").value.trim().toLowerCase() : "";
+    var cat = $("spCatFilter") ? $("spCatFilter").value : "";
+    return list.filter(function (sp) {
+      if (cat && sp.danhMuc !== cat) return false;
+      if (tuKhoa && (sp.ten + " " + sp.gia + " " + sp.danhMuc).toLowerCase().indexOf(tuKhoa) === -1) return false;
+      return true;
+    });
+  }
+
+  // Xóa xong: bỏ đúng các dòng đã xóa khỏi DOM, không dựng lại cả danh sách (tránh giật/load lại ảnh)
+  function sauKhiXoaSP(ids) {
+    var listEl = $("spListAdmin");
+    if (!listEl) return;
+    ids.forEach(function (id) { delete spDaChon[id]; });
+    listEl.querySelectorAll(".row-item").forEach(function (row) {
+      var rid = row.getAttribute("data-id");
+      if (ids.some(function (id) { return String(id) === String(rid); })) row.remove();
+    });
+    if (!listEl.querySelector(".row-item")) {
+      // Trang hiện tại trống: quay về trang có dữ liệu gần nhất bằng render đầy đủ (trường hợp hiếm)
+      var pg0 = chiaTrang(locSP(), spTrang);
+      spTrang = pg0.trang;
+      renderSP();
+      return;
+    }
+    var pg = chiaTrang(locSP(), spTrang);
+    spTrang = pg.trang;
+    // Kéo các dòng đầu trang sau lên lấp chỗ trống (chỉ thêm dòng mới, không dựng lại các dòng cũ)
+    var soDongHienTai = listEl.querySelectorAll(".row-item").length;
+    if (pg.ds.length > soDongHienTai) {
+      var htmlThem = pg.ds.slice(soDongHienTai).map(veDongSP).join("");
+      if (htmlThem) listEl.insertAdjacentHTML("beforeend", htmlThem);
+    }
+    vePhanTrang("spPagination", pg, "sản phẩm");
+    capNhatBulkSP();
+  }
+
+  function veDongSP(sp) {
+    var checked = spDaChon[sp.id] ? " checked" : "";
+    return '<div class="row-item" data-id="' + esc(sp.id) + '">' +
+      '<label class="row-check-wrap"><input type="checkbox" class="row-check sp-check" data-id="' + esc(sp.id) + '"' + checked + '></label>' +
+      '<img class="thumb" src="' + esc(sp.anh) + '" alt="">' +
+      '<div class="row-main">' +
+        "<b>" + esc(sp.ten) + "</b>" +
+        '<span>' + esc(sp.danhMuc) + (sp.nhan ? " · " + esc(sp.nhan) : "") +
+        (sp.noiBat ? " · nổi bật trang chủ" : "") + "</span>" +
+        '<span class="gia">' + esc(sp.gia || "Chưa có giá") + "</span>" +
+      "</div>" +
+      '<div class="row-actions">' +
+        '<button type="button" class="btn-star sp-star' + (sp.noiBat ? " is-active" : "") + '" data-id="' + esc(sp.id) + '" data-ten="' + esc(sp.ten) + '" aria-pressed="' + (sp.noiBat ? "true" : "false") + '" title="Sản phẩm bán chạy" aria-label="Sản phẩm bán chạy">' +
+          '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>' +
+        '</button>' +
+        '<a class="btn btn-small" target="_blank" rel="noopener" href="/page/chitietsp.php?id=' + encodeURIComponent(sp.slug || sp.id) + '">Xem</a>' +
+        '<a class="btn btn-small" href="edit.php?id=' + encodeURIComponent(sp.id) + '">Sửa</a>' +
+        '<button type="button" class="btn-icon-danger sp-del-one" data-id="' + esc(sp.id) + '" data-ten="' + esc(sp.ten) + '" title="Xóa" aria-label="Xóa">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/></svg>' +
+        '</button>' +
+      "</div></div>";
+  }
 
   function renderSP() {
     if (!$("spListAdmin")) return;
@@ -223,29 +713,19 @@
     dienSelectDanhMuc($("spCatFilter"), list, true);
     if ($("spDanhMuc")) dienSelectDanhMuc($("spDanhMuc"), list, false);
 
-    var tuKhoa = $("spSearch").value.trim().toLowerCase();
-    var cat = $("spCatFilter").value;
-    var loc = list.filter(function (sp) {
-      if (cat && sp.danhMuc !== cat) return false;
-      if (tuKhoa && (sp.ten + " " + sp.gia + " " + sp.danhMuc).toLowerCase().indexOf(tuKhoa) === -1) return false;
-      return true;
-    });
+    var loc = locSP();
 
-    $("spListAdmin").innerHTML = loc.length ? loc.map(function (sp) {
-      return '<div class="row-item">' +
-        '<img class="thumb" src="' + esc(sp.anh) + '" alt="">' +
-        '<div class="row-main">' +
-          "<b>" + esc(sp.ten) + "</b>" +
-          '<span>' + esc(sp.danhMuc) + (sp.nhan ? " · " + esc(sp.nhan) : "") +
-          (sp.noiBat ? " · nổi bật trang chủ" : "") + "</span>" +
-          '<span class="gia">' + esc(sp.gia || "Chưa có giá") + "</span>" +
-        "</div>" +
-        '<div class="row-actions">' +
-          '<a class="btn btn-small" target="_blank" rel="noopener" href="/page/chitietsp.php?id=' + encodeURIComponent(sp.slug || sp.id) + '">Xem</a>' +
-          '<a class="btn btn-small" href="edit/?id=' + encodeURIComponent(sp.id) + '">Sửa</a>' +
-          '<a class="btn btn-small btn-danger" href="delete/?id=' + encodeURIComponent(sp.id) + '">Xóa</a>' +
-        "</div></div>";
-    }).join("") : '<p class="empty">Chưa có sản phẩm nào khớp. Bấm “+ Thêm sản phẩm” để tạo.</p>';
+    var pg = chiaTrang(loc, spTrang);
+    spTrang = pg.trang;
+
+    $("spListAdmin").innerHTML = pg.ds.length ? pg.ds.map(veDongSP).join("")
+      : '<p class="empty">Chưa có sản phẩm nào khớp. Bấm “+ Thêm sản phẩm” để tạo.</p>';
+    vePhanTrang("spPagination", pg, "sản phẩm");
+    var bar = $("spBulkBar");
+    if (bar) bar.hidden = pg.ds.length === 0;
+    var listEl = $("spListAdmin");
+    if (listEl) listEl.classList.toggle("is-selecting", spDangChonNhieu);
+    capNhatBulkSP();
   }
 
   function moFormSP(sp) {
@@ -253,8 +733,8 @@
     $("spFormTitle").textContent = sp ? "Sửa sản phẩm" : "Thêm sản phẩm";
     $("spId").value = sp ? sp.id : "";
     $("spTen").value = sp ? sp.ten : "";
-    $("spGia").value = sp ? sp.gia : "";
-    $("spGiaCu").value = sp ? (sp.giaCu || "") : "";
+    $("spGia").value = sp ? dinhDangGiaVN(sp.gia) : "";
+    $("spGiaCu").value = sp ? dinhDangGiaVN(sp.giaCu || "") : "";
     dienSelectDanhMuc($("spDanhMuc"), D.laySP(), false);
     if (sp) {
       $("spDanhMuc").value = sp.danhMuc;
@@ -264,14 +744,15 @@
         $("spDanhMuc").appendChild(o); $("spDanhMuc").value = sp.danhMuc;
       }
     }
-    $("spNhan").value = sp ? (sp.nhan || "") : "";
+    var nhan = sp ? (sp.nhan || "") : "";
+    if ($("spNhanBanChay")) $("spNhanBanChay").checked = nhan.indexOf("Bán chạy") !== -1;
+    if ($("spNhanMoi")) $("spNhanMoi").checked = nhan.indexOf("Mới") !== -1;
     $("spAnhUrl").value = sp ? sp.anh : "";
     $("spAnhFile").value = "";
     capNhatPrevSP();
     $("spMoTa").value = sp ? sp.moTa : "";
     $("spThongSo").value = sp ? (sp.thongSo || []).join("\n") : "";
-    $("spNoiDung").value = sp ? sp.noiDung : "";
-    $("spNoiBat").checked = sp ? !!sp.noiBat : true;
+    datNoiDungEditor(quillSP, "spNoiDung", sp ? sp.noiDung : "");
     baoLoi("spFormError", "");
     $("spForm").hidden = false;
     $("spTen").focus();
@@ -289,17 +770,22 @@
       id: cu ? cu.id : "",
       slug: cu ? (cu.slug || "") : D.slugify(ten),
       ten: ten,
-      gia: $("spGia").value.trim(),
-      giaCu: $("spGiaCu").value.trim(),
+      gia: dinhDangGiaVN($("spGia").value.trim()),
+      giaCu: dinhDangGiaVN($("spGiaCu").value.trim()),
       anh: $("spAnhUrl").value.trim() || "/assets/images/chup-hut-khoi.png",
       anhPhu: cu ? (cu.anhPhu || []) : [],
-      nhan: $("spNhan").value,
+      nhan: (function () {
+        var arr = [];
+        if ($("spNhanBanChay") && $("spNhanBanChay").checked) arr.push("Bán chạy");
+        if ($("spNhanMoi") && $("spNhanMoi").checked) arr.push("Mới");
+        return arr.join(", ");
+      })(),
       danhMuc: $("spDanhMuc").value || "Sản phẩm khác",
-      noiBat: $("spNoiBat").checked,
+      noiBat: cu ? !!cu.noiBat : false,
       macDinh: cu ? !!cu.macDinh : false,
       moTa: $("spMoTa").value.trim(),
       thongSo: $("spThongSo").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean),
-      noiDung: $("spNoiDung").value.trim()
+      noiDung: layNoiDungEditor(quillSP, "spNoiDung")
     };
 
     var nutGui = e.target.querySelector('button[type="submit"]');
@@ -314,35 +800,131 @@
     });
   });
 
-  ganSuKien("spSearch", "input", renderSP);
+  ganSuKien("spSearch", "input", function () {
+    spTrang = 1;
+    renderSP();
+  });
   ganSuKien("spCatFilter", "change", function () {
     // Giữ lựa chọn lọc khi render lại (renderSP đọc lại giá trị select)
+    spTrang = 1;
     renderSP();
   });
 
   /* ---------- BÀI VIẾT ---------- */
 
-  function renderBV() {
-    if (!$("bvListAdmin")) return;
+  var bvDaChon = {};
+  var bvDangChonNhieu = false;
+
+  function datCheDoChonBV(bat) {
+    bvDangChonNhieu = !!bat;
+    var listEl = $("bvListAdmin");
+    var actions = $("bvBulkActions");
+    var toggle = $("bvBulkToggle");
+    if (listEl) listEl.classList.toggle("is-selecting", bvDangChonNhieu);
+    if (actions) actions.hidden = !bvDangChonNhieu;
+    if (toggle) toggle.hidden = bvDangChonNhieu;
+    if (!bvDangChonNhieu) {
+      bvDaChon = {};
+      var all = $("bvChonTatCa");
+      if (all) { all.checked = false; all.indeterminate = false; }
+      document.querySelectorAll("#bvListAdmin .bv-check").forEach(function (cb) { cb.checked = false; });
+    }
+    capNhatBulkBV();
+  }
+
+  function capNhatBulkBV() {
+    var ids = Object.keys(bvDaChon).filter(function (k) { return bvDaChon[k]; });
+    var n = ids.length;
+    var bar = $("bvBulkBar");
+    var count = $("bvBulkCount");
+    var btn = $("bvXoaNhieu");
+    var all = $("bvChonTatCa");
+    if (count) count.textContent = "Đã chọn " + n;
+    if (btn) btn.disabled = n === 0;
+    if (bar) bar.hidden = !$("bvListAdmin") || !$("bvListAdmin").querySelector(".row-item");
+    var toggle = $("bvBulkToggle");
+    var actions = $("bvBulkActions");
+    if (toggle) toggle.hidden = bvDangChonNhieu || (bar && bar.hidden);
+    if (actions) actions.hidden = !bvDangChonNhieu || (bar && bar.hidden);
+    if (all) {
+      var boxes = document.querySelectorAll("#bvListAdmin .row-check");
+      var checked = document.querySelectorAll("#bvListAdmin .row-check:checked");
+      all.checked = boxes.length > 0 && checked.length === boxes.length;
+      all.indeterminate = checked.length > 0 && checked.length < boxes.length;
+    }
+  }
+
+  function locBV() {
     var list = D.layBV();
-    var tuKhoa = $("bvSearch").value.trim().toLowerCase();
-    var loc = list.filter(function (bv) {
+    var tuKhoa = $("bvSearch") ? $("bvSearch").value.trim().toLowerCase() : "";
+    return list.filter(function (bv) {
       return !tuKhoa || (bv.tieuDe + " " + bv.chuyenMuc).toLowerCase().indexOf(tuKhoa) !== -1;
     });
+  }
 
-    $("bvListAdmin").innerHTML = loc.length ? loc.map(function (bv) {
-      return '<div class="row-item">' +
-        '<img class="thumb" src="' + esc(bv.anh) + '" alt="">' +
-        '<div class="row-main">' +
-          "<b>" + esc(bv.tieuDe) + "</b>" +
-          '<span>' + esc(bv.chuyenMuc) + " · " + esc(D.dinhDangNgay(bv.ngay)) + "</span>" +
-        "</div>" +
-        '<div class="row-actions">' +
-          '<a class="btn btn-small" target="_blank" rel="noopener" href="/page/chitietbaiviet.php?id=' + encodeURIComponent(bv.slug || bv.id) + '">Xem</a>' +
-          '<a class="btn btn-small" href="edit/?id=' + encodeURIComponent(bv.id) + '">Sửa</a>' +
-          '<a class="btn btn-small btn-danger" href="delete/?id=' + encodeURIComponent(bv.id) + '">Xóa</a>' +
-        "</div></div>";
-    }).join("") : '<p class="empty">Chưa có bài viết nào. Bấm “+ Viết bài mới” để tạo.</p>';
+  // Xóa xong: bỏ đúng các dòng đã xóa khỏi DOM, không dựng lại cả danh sách (tránh giật/load lại ảnh)
+  function sauKhiXoaBV(ids) {
+    var listEl = $("bvListAdmin");
+    if (!listEl) return;
+    ids.forEach(function (id) { delete bvDaChon[id]; });
+    listEl.querySelectorAll(".row-item").forEach(function (row) {
+      var rid = row.getAttribute("data-id");
+      if (ids.some(function (id) { return String(id) === String(rid); })) row.remove();
+    });
+    if (!listEl.querySelector(".row-item")) {
+      var pg0 = chiaTrang(locBV(), bvTrang);
+      bvTrang = pg0.trang;
+      renderBV();
+      return;
+    }
+    var pg = chiaTrang(locBV(), bvTrang);
+    bvTrang = pg.trang;
+    // Kéo các dòng đầu trang sau lên lấp chỗ trống (chỉ thêm dòng mới, không dựng lại các dòng cũ)
+    var soDongHienTai = listEl.querySelectorAll(".row-item").length;
+    if (pg.ds.length > soDongHienTai) {
+      var htmlThem = pg.ds.slice(soDongHienTai).map(veDongBV).join("");
+      if (htmlThem) listEl.insertAdjacentHTML("beforeend", htmlThem);
+    }
+    vePhanTrang("bvPagination", pg, "bài viết");
+    capNhatBulkBV();
+  }
+
+  function veDongBV(bv) {
+    var checked = bvDaChon[bv.id] ? " checked" : "";
+    return '<div class="row-item" data-id="' + esc(bv.id) + '">' +
+      '<label class="row-check-wrap"><input type="checkbox" class="row-check bv-check" data-id="' + esc(bv.id) + '"' + checked + '></label>' +
+      '<img class="thumb" src="' + esc(bv.anh) + '" alt="">' +
+      '<div class="row-main">' +
+        "<b>" + esc(bv.tieuDe) + "</b>" +
+        '<span>' + esc(bv.chuyenMuc) + " · " + esc(D.dinhDangNgay(bv.ngay)) + (bv.noiBat ? " · nổi bật" : "") + "</span>" +
+      "</div>" +
+      '<div class="row-actions">' +
+        '<button type="button" class="btn-star bv-star' + (bv.noiBat ? " is-active" : "") + '" data-id="' + esc(bv.id) + '" data-ten="' + esc(bv.tieuDe) + '" aria-pressed="' + (bv.noiBat ? "true" : "false") + '" title="Bài viết nổi bật" aria-label="Bài viết nổi bật">' +
+          '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>' +
+        '</button>' +
+        '<a class="btn btn-small" target="_blank" rel="noopener" href="/page/chitietbaiviet.php?id=' + encodeURIComponent(bv.slug || bv.id) + '">Xem</a>' +
+        '<a class="btn btn-small" href="edit.php?id=' + encodeURIComponent(bv.id) + '">Sửa</a>' +
+        '<button type="button" class="btn-icon-danger bv-del-one" data-id="' + esc(bv.id) + '" data-ten="' + esc(bv.tieuDe) + '" title="Xóa" aria-label="Xóa">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/></svg>' +
+        '</button>' +
+      "</div></div>";
+  }
+
+  function renderBV() {
+    if (!$("bvListAdmin")) return;
+    var loc = locBV();
+
+    var pg = chiaTrang(loc, bvTrang);
+    bvTrang = pg.trang;
+
+    $("bvListAdmin").innerHTML = pg.ds.length ? pg.ds.map(veDongBV).join("")
+      : '<p class="empty">Chưa có bài viết nào. Bấm “+ Viết bài mới” để tạo.</p>';
+    vePhanTrang("bvPagination", pg, "bài viết");
+    var bar = $("bvBulkBar");
+    if (bar) bar.hidden = pg.ds.length === 0;
+    var listEl = $("bvListAdmin");
+    if (listEl) listEl.classList.toggle("is-selecting", bvDangChonNhieu);
+    capNhatBulkBV();
   }
 
   function moFormBV(bv) {
@@ -361,7 +943,7 @@
     $("bvAnhFile").value = "";
     capNhatPrevBV();
     $("bvTomTat").value = bv ? bv.tomTat : "";
-    $("bvNoiDung").value = bv ? bv.noiDung : "";
+    datNoiDungEditor(quillBV, "bvNoiDung", bv ? bv.noiDung : "");
     baoLoi("bvFormError", "");
     $("bvForm").hidden = false;
     $("bvTieuDe").focus();
@@ -385,7 +967,8 @@
       tomTat: $("bvTomTat").value.trim(),
       tags: $("bvTags").value.split(",").map(function (x) { return x.trim(); }).filter(Boolean),
       macDinh: cu ? !!cu.macDinh : false,
-      noiDung: $("bvNoiDung").value.trim()
+      noiBat: cu ? !!cu.noiBat : false,
+      noiDung: layNoiDungEditor(quillBV, "bvNoiDung")
     };
 
     var nutGuiB = e.target.querySelector('button[type="submit"]');
@@ -400,7 +983,10 @@
     });
   });
 
-  ganSuKien("bvSearch", "input", renderBV);
+  ganSuKien("bvSearch", "input", function () {
+    bvTrang = 1;
+    renderBV();
+  });
 
   /* ---------- Tổng quan: thẻ chỉ số + danh sách gần đây ---------- */
 
@@ -651,8 +1237,6 @@
     var elWarn = $("dashCanhBao");
     if (elWarn) {
       var chuaGia = sp.filter(function (x) { return !String(x.gia || "").trim(); }).length;
-      var badge = $("thongBaoBadge");
-      if (badge) { badge.hidden = chuaGia === 0; badge.textContent = chuaGia; }
       if (chuaGia > 0) {
         elWarn.hidden = false;
         elWarn.innerHTML = "<strong>Lưu ý:</strong> " + chuaGia +
@@ -864,6 +1448,178 @@
     var duongDan = location.pathname.replace(/\/$/, "");
     var id = new URLSearchParams(location.search).get("id") || "";
 
+    // Trang danh mục: xác nhận trước khi xóa qua hộp thoại chung
+    document.querySelectorAll(".form-xoa-danhmuc").forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ten = form.getAttribute("data-ten") || "danh mục này";
+        hoiXacNhan('Xóa danh mục "' + ten + '"? Hành động này không thể hoàn tác.', "Xóa").then(function (ok) {
+          if (ok) form.submit();
+        });
+      });
+    });
+
+    // Trang danh mục: Thêm/Sửa mở hộp thoại nhập tên + ảnh đại diện
+    (function () {
+      var modal = $("catModal");
+      if (!modal) return;
+      var titleEl = $("catModalTitle"), submitBtn = $("catSubmitBtn");
+      var hanhDongEl = $("catHanhDong"), idEl = $("catId"), tenEl = $("catTen");
+      var urlEl = $("catAnhUrl"), fileEl = $("catFile"), preview = $("catPreview");
+
+      function moModal() {
+        modal.hidden = false;
+        if (tenEl) setTimeout(function () { tenEl.focus(); }, 30);
+      }
+      function dongModal() { modal.hidden = true; }
+      function dienAnh(duongDan) {
+        if (urlEl) urlEl.value = duongDan || "";
+        if (preview) {
+          preview.src = duongDan || "";
+          preview.hidden = !duongDan;
+        }
+      }
+
+      ganSuKien("btnThemDanhMuc", "click", function () {
+        if (hanhDongEl) hanhDongEl.value = "them";
+        if (idEl) idEl.value = "";
+        if (tenEl) tenEl.value = "";
+        if (fileEl) fileEl.value = "";
+        dienAnh("");
+        if (titleEl) titleEl.textContent = "Thêm danh mục";
+        if (submitBtn) submitBtn.textContent = "Thêm danh mục";
+        moModal();
+      });
+
+      document.querySelectorAll(".cat-btn-sua").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var row = btn.closest("tr");
+          if (!row) return;
+          if (hanhDongEl) hanhDongEl.value = "sua";
+          if (idEl) idEl.value = row.getAttribute("data-id") || "";
+          if (tenEl) tenEl.value = row.getAttribute("data-ten") || "";
+          if (fileEl) fileEl.value = "";
+          dienAnh(row.getAttribute("data-anh") || "");
+          if (titleEl) titleEl.textContent = "Sửa danh mục";
+          if (submitBtn) submitBtn.textContent = "Lưu";
+          moModal();
+        });
+      });
+
+      ganSuKien("catCancelBtn", "click", dongModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) dongModal(); });
+      modal.addEventListener("keydown", function (e) { if (e.key === "Escape") dongModal(); });
+
+      if (fileEl) {
+        fileEl.addEventListener("change", function () {
+          if (!fileEl.files || !fileEl.files[0]) return;
+          toast("Đang tải ảnh lên...");
+          taiAnhLenServer(fileEl.files[0]).then(function (d) {
+            dienAnh(d.url || "");
+            toast("Đã tải ảnh lên thư mục uploads.");
+          }).catch(function (err) {
+            toast(err.message || "Không tải được ảnh lên.");
+          });
+        });
+      }
+      if (urlEl) {
+        urlEl.addEventListener("input", function () { dienAnh(urlEl.value.trim()); });
+      }
+    })();
+
+    // Trang banner: Thêm/Sửa mở hộp thoại nhập tiêu đề + ảnh + liên kết
+    (function () {
+      var modal = $("bnModal");
+      if (!modal) return;
+      var titleEl = $("bnModalTitle"), submitBtn = $("bnSubmitBtn");
+      var hanhDongEl = $("bnHanhDong"), idEl = $("bnId"), tenEl = $("bnTieuDe");
+      var urlEl = $("bnUrl"), linkEl = $("bnLienKet"), fileEl = $("bnFile"), preview = $("bnPreview");
+      var viTriEl = $("bnViTri");
+
+      function chuanHoaViTri(v) { return v === "side" ? "side" : "slider"; }
+      function tenViTri(v) {
+        return chuanHoaViTri(v) === "side" ? "3 banner tiếp theo (cột phải)" : "Ảnh slider (banner lớn)";
+      }
+
+      function moModal() {
+        modal.hidden = false;
+        if (tenEl) setTimeout(function () { tenEl.focus(); }, 30);
+      }
+      function dongModal() { modal.hidden = true; }
+      function dienAnh(duongDan) {
+        if (urlEl) urlEl.value = duongDan || "";
+        if (preview) {
+          preview.src = duongDan || "";
+          preview.hidden = !duongDan;
+        }
+      }
+
+      // Mỗi nhóm (slider / 3 banner tiếp theo) có nút thêm riêng,
+      // bấm nút nào thì hộp thoại nắp sẵn vị trí của nhóm đó.
+      document.querySelectorAll(".bn-btn-them").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var viTri = chuanHoaViTri(btn.getAttribute("data-vi-tri") || "slider");
+          if (hanhDongEl) hanhDongEl.value = "them";
+          if (idEl) idEl.value = "";
+          if (viTriEl) viTriEl.value = viTri;
+          if (tenEl) tenEl.value = "";
+          if (linkEl) linkEl.value = "";
+          if (fileEl) fileEl.value = "";
+          dienAnh("");
+          if (titleEl) titleEl.textContent = "Thêm banner — " + tenViTri(viTri);
+          if (submitBtn) submitBtn.textContent = "Thêm banner";
+          moModal();
+        });
+      });
+
+      document.querySelectorAll(".bn-btn-sua").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var row = btn.closest("tr");
+          if (!row) return;
+          if (hanhDongEl) hanhDongEl.value = "sua";
+          if (idEl) idEl.value = row.getAttribute("data-id") || "";
+          if (viTriEl) viTriEl.value = chuanHoaViTri(row.getAttribute("data-vi-tri") || "slider");
+          if (tenEl) tenEl.value = row.getAttribute("data-tieu-de") || "";
+          if (linkEl) linkEl.value = row.getAttribute("data-lien-ket") || "";
+          if (fileEl) fileEl.value = "";
+          dienAnh(row.getAttribute("data-url") || "");
+          if (titleEl) titleEl.textContent = "Sửa banner";
+          if (submitBtn) submitBtn.textContent = "Lưu";
+          moModal();
+        });
+      });
+
+      ganSuKien("bnCancelBtn", "click", dongModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) dongModal(); });
+      modal.addEventListener("keydown", function (e) { if (e.key === "Escape") dongModal(); });
+
+      if (fileEl) {
+        fileEl.addEventListener("change", function () {
+          if (!fileEl.files || !fileEl.files[0]) return;
+          toast("Đang tải ảnh lên...");
+          taiAnhLenServer(fileEl.files[0]).then(function (d) {
+            dienAnh(d.url || "");
+            toast("Đã tải ảnh lên thư mục uploads.");
+          }).catch(function (err) {
+            toast(err.message || "Không tải được ảnh lên.");
+          });
+        });
+      }
+      if (urlEl) {
+        urlEl.addEventListener("input", function () { dienAnh(urlEl.value.trim()); });
+      }
+
+      document.querySelectorAll(".form-xoa-banner").forEach(function (form) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var ten = form.getAttribute("data-ten") || "banner này";
+          hoiXacNhan('Xóa banner "' + ten + '"? Hành động này không thể hoàn tác.', "Xóa").then(function (ok) {
+            if (ok) form.submit();
+          });
+        });
+      });
+    })();
+
     // Ô tìm kiếm trên topbar gửi ?q= sang trang danh sách: áp làm từ khoá lọc ban đầu
     var qTim = new URLSearchParams(location.search).get("q") || "";
     if (qTim && $("spSearch")) { $("spSearch").value = qTim; renderSP(); }
@@ -902,9 +1658,9 @@
       return;
     }
 
-    // Trang thêm/sửa sản phẩm
+    // Trang thêm/sửa sản phẩm (form.php?id=... là sửa, không có id là thêm)
     if ($("spForm")) {
-      if (/\/admin\/product\/edit$/.test(duongDan)) {
+      if (id) {
         var sp = D.timSP(id);
         if (sp) moFormSP(sp);
         else { toast("Không tìm thấy sản phẩm cần sửa."); setTimeout(function () { location.href = "/admin/product/"; }, 600); }
@@ -914,9 +1670,9 @@
       return;
     }
 
-    // Trang thêm/sửa bài viết
+    // Trang thêm/sửa bài viết (form.php?id=... là sửa, không có id là thêm)
     if ($("bvForm")) {
-      if (/\/admin\/news\/edit$/.test(duongDan)) {
+      if (id) {
         var bv = D.timBV(id);
         if (bv) moFormBV(bv);
         else { toast("Không tìm thấy bài viết cần sửa."); setTimeout(function () { location.href = "/admin/news/"; }, 600); }
@@ -924,6 +1680,101 @@
         moFormBV(null);
       }
     }
+  }
+
+  /* ---------- Chuông thông báo khách hàng mới ---------- */
+  function dinhDangThoiGian(s) {
+    var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return "";
+    return m[3] + "/" + m[2] + "/" + m[1] + " " + m[4] + ":" + m[5];
+  }
+
+  function khoiTaoThongBao() {
+    var nut = $("btnThongBao");
+    var panel = $("bellPanel");
+    if (!nut || !panel) return;
+
+    var wrap = $("bellWrap");
+    var badge = $("thongBaoBadge");
+    var list = $("bellList");
+    var dem = $("bellCount");
+    var dangMo = false;
+
+    function dongPanel() {
+      panel.hidden = true;
+      dangMo = false;
+      nut.setAttribute("aria-expanded", "false");
+    }
+
+    function moPanel() {
+      panel.hidden = false;
+      dangMo = true;
+      nut.setAttribute("aria-expanded", "true");
+    }
+
+    nut.addEventListener("click", function (e) {
+      // Khi JS tắt, thẻ <a> vẫn mở thẳng trang khách hàng
+      e.preventDefault();
+      if (dangMo) { dongPanel(); return; }
+      moPanel();
+      taiThongBao();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (dangMo && wrap && !wrap.contains(e.target)) dongPanel();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && dangMo) dongPanel();
+    });
+
+    function veDanhSach(d) {
+      var n = Number(d.soMoi) || 0;
+      if (badge) {
+        badge.hidden = n === 0;
+        badge.textContent = n > 99 ? "99+" : String(n);
+      }
+      if (dem) dem.textContent = n + " chưa liên hệ";
+      if (!list) return;
+
+      var items = d.items || [];
+      list.innerHTML = items.length ? items.map(function (x) {
+        var chu = String(x.ten || "?").trim().charAt(0).toUpperCase();
+        return '<a class="bell-item" href="/admin/contact/?sapXep=trangThai&huong=asc">' +
+          '<span class="bell-ava">' + esc(chu) + "</span>" +
+          '<span class="bell-body">' +
+            '<span class="bell-ten">' + esc(x.ten) + "</span>" +
+            '<span class="bell-noidung">' + esc(x.noi_dung) + "</span>" +
+            '<span class="bell-time">' + esc(dinhDangThoiGian(x.created_at)) + "</span>" +
+          "</span></a>";
+      }).join("") : '<p class="bell-empty">Chưa có khách hàng mới.</p>';
+    }
+
+    var soCu = badge ? (parseInt(badge.textContent, 10) || 0) : 0;
+    var daChayLanDau = false;
+
+    function taiThongBao() {
+      fetch("/api/khachhang.php", { credentials: "same-origin" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (d) {
+          if (!d || typeof d.soMoi === "undefined") return;
+          if (daChayLanDau && d.soMoi > soCu) {
+            toast("Có " + (d.soMoi - soCu) + " khách hàng mới gửi thông tin.");
+            if (badge) {
+              badge.classList.remove("is-pulse");
+              void badge.offsetWidth;
+              badge.classList.add("is-pulse");
+            }
+          }
+          soCu = d.soMoi;
+          daChayLanDau = true;
+          veDanhSach(d);
+        })
+        .catch(function () {});
+    }
+
+    taiThongBao();
+    setInterval(taiThongBao, 45000);
   }
 
   function hienThongBaoTuPhienTruoc() {
@@ -968,6 +1819,7 @@
   Promise.all([layPhien(), duLieuXong]).then(function (res) {
     var me = res[0];
     if (me && me.loggedIn) {
+      khoiTaoThongBao();
       // Đã đăng nhập: tải bản đầy đủ (kèm nội dung dài) rồi mới điền trang
       D.taiTuServer(true).then(function () {
         renderSP(); renderBV(); capNhatThongKe();

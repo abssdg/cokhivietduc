@@ -1,6 +1,7 @@
 (function () {
-  /* ====== CHỈ SỬA PHẦN NÀY KHI ĐỔI DANH MỤC ====== */
-  const CATEGORIES = [
+  /* Danh mục dự phòng khi không tải được DB (danh mục thật nằm ở bảng
+     product_categories, sửa tại /admin/categories/) */
+  const DU_PHONG = [
     {
       ten: "Cột cờ inox", link: "sanpham.php?cat=Cột%20cờ%20inox",
       con: [
@@ -47,7 +48,7 @@
       ]
     }
   ];
-  window.INOX_CATEGORIES = CATEGORIES;
+  window.INOX_CATEGORIES = DU_PHONG;
   /* ================================================ */
 
   const btn = document.querySelector(".category-btn");
@@ -57,7 +58,7 @@
   if (!btn || !bar || bar.querySelector(".cat-menu")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/category-menu.css?v=11", document.currentScript.src).href;
+  const cssUrl = new URL("../css/category-menu.css?v=18", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -65,18 +66,63 @@
     document.head.appendChild(link);
   }
 
+  function escCat(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function laySanPhamTheoTen(ten, gioiHan) {
+    const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
+    return ds.filter(sp => sp.danhMuc === ten).slice(0, gioiHan || 6)
+      .map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
+  }
+
+  function dsConCat(l1) {
+    if (l1.con && l1.con.length) return l1.con;
+    const ds = laySanPhamTheoTen(l1.ten, 8);
+    return ds.length ? ds : [{ ten: "Xem tất cả " + l1.ten.toLowerCase(), link: l1.link }];
+  }
+
+  function layCacDanhMuc() {
+    const chiTiet = (window.InoxData && window.InoxData.layDanhMucChiTiet)
+      ? window.InoxData.layDanhMucChiTiet() : [];
+    if (chiTiet && chiTiet.length) {
+      return chiTiet.map(c => ({
+        ten: c.ten,
+        link: "sanpham.php?cat=" + encodeURIComponent(c.ten),
+        anh: c.anh || "",
+        con: []
+      }));
+    }
+    const tenDM = window.InoxData && window.InoxData.DANH_MUC;
+    if (tenDM && tenDM.length) {
+      return tenDM.map(ten => ({
+        ten: ten,
+        link: "sanpham.php?cat=" + encodeURIComponent(ten),
+        anh: "",
+        con: []
+      }));
+    }
+    return DU_PHONG;
+  }
+
+  function khoiTaoMenu(CATEGORIES) {
   const dsTrai = CATEGORIES.map((c, i) =>
-    `<a href="${c.link}" class="cat-item${i === 0 ? " is-active" : ""}" data-i="${i}">${c.ten}</a>`
+    `<a href="${c.link}" class="cat-item${i === 0 ? " is-active" : ""}" data-i="${i}">${escCat(c.ten)}</a>`
   ).join("");
 
-  const dsPhai = CATEGORIES.map((c, i) => `
+  const dsPhai = CATEGORIES.map((c, i) => {
+    const dsCon = c.con && c.con.length ? c.con : laySanPhamTheoTen(c.ten, 6);
+    return `
     <div class="cat-sub${i === 0 ? " is-active" : ""}" data-i="${i}">
-      <h3>${c.ten}</h3>
+      <h3><a href="${c.link}">${escCat(c.ten)}</a></h3>
       <ul>
-        ${c.con.map(s => `<li><a href="${s.link}">${s.ten}</a></li>`).join("")}
+        ${dsCon.length
+          ? dsCon.map(s => `<li><a href="${s.link}">${escCat(s.ten)}</a></li>`).join("")
+          : `<li><a href="${c.link}">Xem tất cả ${escCat(c.ten.toLowerCase())}</a></li>`}
       </ul>
-    </div>`
-  ).join("");
+    </div>`;
+  }).join("");
 
   bar.insertAdjacentHTML("beforeend", `
     <div class="cat-menu" id="catMenu">
@@ -165,8 +211,8 @@
 
   function veNavCap2() {
     const l1 = CATEGORIES[navI];
-    navPanel.querySelector(".ncp-l2").innerHTML = l1.con.map((s, j) =>
-      `<a href="${s.link}" class="ncp-item${j === navJ ? " is-active" : ""}" data-j="${j}">${s.ten}<span class="ncp-go" aria-hidden="true">›</span></a>`
+    navPanel.querySelector(".ncp-l2").innerHTML = dsConCat(l1).map((s, j) =>
+      `<a href="${s.link}" class="ncp-item${j === navJ ? " is-active" : ""}" data-j="${j}">${escCat(s.ten)}<span class="ncp-go" aria-hidden="true">›</span></a>`
     ).join("");
   }
 
@@ -248,7 +294,7 @@
     navLink.setAttribute("aria-haspopup", "true");
 
     const dsCap1 = CATEGORIES.map((c, i) =>
-      `<a href="${c.link}" class="ncp-item${i === 0 ? " is-active" : ""}" data-i="${i}">${c.ten}<span class="ncp-go" aria-hidden="true">›</span></a>`
+      `<a href="${c.link}" class="ncp-item${i === 0 ? " is-active" : ""}" data-i="${i}">${escCat(c.ten)}<span class="ncp-go" aria-hidden="true">›</span></a>`
     ).join("");
 
     bar.insertAdjacentHTML("beforeend", `
@@ -307,4 +353,51 @@
     clearTimeout(catHoverTimer);
     closeNavCat();
   });
+  } // khoiTaoMenu
+
+  // Dựng menu từ danh mục trong DB. Ưu tiên chờ site-data tải xong
+  // (có cả sản phẩm để hiện ở cột phải); trang không nạp site-data
+  // thì gọi API danh mục trực tiếp, lỗi thì dùng danh sách dự phòng.
+  var daKhoiTaoMenu = false;
+  function khoiTaoMotLan(cats) {
+    if (daKhoiTaoMenu) return;
+    daKhoiTaoMenu = true;
+    window.INOX_CATEGORIES = cats;
+    khoiTaoMenu(cats);
+  }
+
+  function taiDanhMucTuAPI() {
+    fetch("/api/categories.php")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.items) && d.items.length) {
+          khoiTaoMotLan(d.items.map(function (c) {
+            return {
+              ten: c.ten,
+              link: "sanpham.php?cat=" + encodeURIComponent(c.ten),
+              anh: c.anh || "",
+              con: []
+            };
+          }));
+        } else {
+          khoiTaoMotLan(layCacDanhMuc());
+        }
+      })
+      .catch(function () { khoiTaoMotLan(layCacDanhMuc()); });
+  }
+
+  if (window.InoxDataReady) {
+    window.InoxDataReady.then(function () { khoiTaoMotLan(layCacDanhMuc()); });
+  } else {
+    var soLanCho = 0;
+    var choDuLieu = setInterval(function () {
+      if (window.InoxDataReady) {
+        clearInterval(choDuLieu);
+        window.InoxDataReady.then(function () { khoiTaoMotLan(layCacDanhMuc()); });
+      } else if (++soLanCho > 30) {
+        clearInterval(choDuLieu);
+        taiDanhMucTuAPI();
+      }
+    }, 100);
+  }
 })();

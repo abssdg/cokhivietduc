@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="../assets/js/scroll-reveal.js" defer></script>
 <script src="../assets/js/back-to-top.js" defer></script>
 <script src="../assets/js/contact-float.js?v=4" defer></script>
-<script src="../assets/js/category-menu.js?v=14" defer></script>
+<script src="../assets/js/category-menu.js?v=18" defer></script>
 <script src="../assets/js/mobile-bar.js?v=8" defer></script>
 <script src="../assets/js/active-menu.js" defer></script>
 </head>
