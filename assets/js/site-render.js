@@ -4,8 +4,8 @@
    - #spBanChay (trang chủ): sản phẩm "nổi bật"
    - #spList (trang sản phẩm): tất cả, lọc theo ?cat=, nút Xem thêm
    - #tinTrangChu / #tinList: bài viết mới nhất
-   - chitietsp.php?id=...    : chi tiết sản phẩm theo dữ liệu
-   - chitietbaiviet.php?id=...: chi tiết bài viết theo dữ liệu
+   - /san-pham/{slug}     : chi tiết sản phẩm theo dữ liệu
+   - /tin-tuc/{slug}      : chi tiết bài viết theo dữ liệu
    Không có ?id= thì dùng sản phẩm/bài viết mặc định trong dữ liệu mẫu.
    ========================================================= */
 (function () {
@@ -90,7 +90,7 @@
 
   function theSP(sp) {
     var nhan = sp.nhan ? '<span class="nhan">' + esc(sp.nhan) + "</span>" : "";
-    return '<a href="chitietsp.php?id=' + encodeURIComponent(sp.slug || sp.id) + '" class="the">' +
+    return '<a href="' + InoxUrl.sanPham(sp) + '" class="the">' +
       '<div class="anh">' + nhan +
       '<img loading="lazy" decoding="async" src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +
       '<span class="the-cta">Xem &amp; chọn mua</span>' +
@@ -101,7 +101,7 @@
 
   function theBV(bv) {
     var nhan = bv.noiBat ? '<span class="nhan">Nổi bật</span>' : "";
-    return '<article><a href="chitietbaiviet.php?id=' + encodeURIComponent(bv.slug || bv.id) + '">' +
+    return '<article><a href="' + InoxUrl.baiViet(bv) + '">' +
       '<div class="anh">' + nhan + '<img loading="lazy" decoding="async" src="' + esc(bv.anh) + '" alt="' + esc(bv.tieuDe) + '"></div>' +
       '<div class="nd"><time>' + esc(D.dinhDangNgay(bv.ngay)) + "</time>" +
       "<h3>" + esc(bv.tieuDe) + "</h3><p>" + esc(bv.tomTat) + "</p></div>" +
@@ -109,7 +109,7 @@
   }
 
   function param(name) {
-    try { return new URLSearchParams(location.search).get(name); }
+    try { return InoxUrl.tham(name); }
     catch (e) { return null; }
   }
 
@@ -150,7 +150,7 @@
     var listEl = document.getElementById("spList");
     if (!listEl) return;
 
-    var cat = param("cat") || param("danhMuc") || "";
+    var cat = listEl.getAttribute("data-cat") || param("cat") || param("danhMuc") || "";
     var tenHienThi = param("ten") || cat;
     var q = (param("q") || param("tim") || "").trim();
     var list = D.laySP();
@@ -274,7 +274,7 @@
     if (side) {
       var bv = D.layBV().slice(0, 2);
       side.innerHTML = "<h2>Tin tức nổi bật</h2>" + bv.map(function (b) {
-        return '<article class="news-card"><a href="chitietbaiviet.php?id=' + encodeURIComponent(b.slug || b.id) + '">' +
+        return '<article class="news-card"><a href="' + InoxUrl.baiViet(b) + '">' +
           '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="' + esc(b.tieuDe) + '">' +
           '<span class="news-date">' + esc(D.dinhDangNgay(b.ngay)) + "</span>" +
           "<h3>" + esc(b.tieuDe) + "</h3></a></article>";
@@ -351,7 +351,7 @@
     var tags = main.querySelector(".ar-tags");
     if (tags && bv.tags && bv.tags.length) {
       tags.innerHTML = bv.tags.map(function (t) {
-        return '<a href="tintuc.php">' + esc(t) + "</a>";
+        return '<a href="/tin-tuc">' + esc(t) + "</a>";
       }).join("");
     }
 
@@ -363,7 +363,7 @@
       if (!el) return;
       if (!bai) { el.style.display = "none"; return; }
       el.style.display = "";
-      el.href = "chitietbaiviet.php?id=" + encodeURIComponent(bai.slug || bai.id);
+      el.href = InoxUrl.baiViet(bai);
       var nhanEl = el.querySelector("strong");
       if (nhanEl) nhanEl.textContent = bai.tieuDe;
       el.setAttribute("aria-label", nhan + ": " + bai.tieuDe);
@@ -378,7 +378,7 @@
         .sort(function (a, b) { return (b.noiBat ? 1 : 0) - (a.noiBat ? 1 : 0); })
         .slice(0, 2);
       box.innerHTML = "<h2>Tin tức nổi bật</h2>" + khac.map(function (b) {
-        return '<a href="chitietbaiviet.php?id=' + encodeURIComponent(b.slug || b.id) + '" class="ar-related">' +
+        return '<a href="' + InoxUrl.baiViet(b) + '" class="ar-related">' +
           '<img loading="lazy" decoding="async" src="' + esc(b.anh) + '" alt="">' +
           "<div><time" + (b.ngay ? ' datetime="' + esc(b.ngay) + '"' : "") + ">" +
           esc(D.dinhDangNgay(b.ngay)) + "</time><h3>" + esc(b.tieuDe) + "</h3></div></a>";
@@ -411,8 +411,8 @@
 
     document.querySelectorAll(".dm").forEach(function (el) {
       el.innerHTML = cats.map(function (c) {
-        var anh = c.anh || anhTheoMuc[c.ten] || "../assets/images/chup-hut-khoi.png";
-        return '<a href="sanpham.php?cat=' + encodeURIComponent(c.ten) + '">' +
+        var anh = InoxUrl.anh(c.anh || anhTheoMuc[c.ten] || "/assets/images/chup-hut-khoi.png");
+        return '<a href="' + InoxUrl.danhMuc(c.ten) + '">' +
           '<div class="anh icon"><img loading="lazy" decoding="async" src="' + esc(anh) + '" alt=""></div>' +
           esc(c.ten) + "</a>";
       }).join("");
@@ -421,7 +421,7 @@
     var foot = document.getElementById("footerDanhMuc");
     if (foot) {
       foot.innerHTML = cats.map(function (c) {
-        return '<li><a href="sanpham.php?cat=' + encodeURIComponent(c.ten) + '">' + esc(c.ten) + "</a></li>";
+        return '<li><a href="' + InoxUrl.danhMuc(c.ten) + '">' + esc(c.ten) + "</a></li>";
       }).join("");
     }
 

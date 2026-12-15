@@ -1,7 +1,7 @@
 /* =========================================================
    ROUTER NỘI BỘ (SPA-style) — chuyển trang không reload
    ---------------------------------------------------------
-   - Bắt click vào link .html cùng origin -> fetch + thay nội dung
+   - Bắt click vào link trang cùng origin -> fetch + thay nội dung
    - Cập nhật URL bằng History API (pushState / popstate)
    - Tự nạp CSS còn thiếu, gỡ CSS không dùng, chạy lại JS của trang mới
    - Nhớ vị trí cuộn khi Back / Forward
@@ -29,17 +29,18 @@
     catch (e) { return null; }
   }
 
-  // index.html hoặc "/" -> trangchu.html cùng thư mục
+  // /page/index.html -> trang chủ
   function normalize(u) {
     if (!u) return u;
-    var p = u.pathname;
-    if (p === "/" || /\/$/.test(p)) {
-      return new URL("trangchu.php", location.href);
-    }
-    if (/\/index\.html?$/i.test(p)) {
-      return new URL(p.replace(/index\.html?$/i, "trangchu.php"), u.origin);
-    }
+    if (/\/index\.html?$/i.test(u.pathname)) return new URL("/", u.origin);
     return u;
+  }
+
+  // Trang công khai: địa chỉ gọn (không đuôi file), trừ quản trị/API/file tĩnh
+  function laTrang(u) {
+    if (/^\/(admin|api|assets|uploads)(\/|$)/i.test(u.pathname)) return false;
+    var cuoi = u.pathname.split("/").pop();
+    return cuoi.indexOf(".") === -1 || /\.(html?|php)$/i.test(cuoi);
   }
 
   function runCleanups() {
@@ -158,7 +159,7 @@
   function prefetch(href) {
     var u = normalize(resolveUrl(href));
     if (!u || u.origin !== location.origin) return Promise.resolve(null);
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) {
+    if (!laTrang(u)) {
       return Promise.resolve(null);
     }
 
@@ -262,8 +263,7 @@
     if (/^(tel:|mailto:|javascript:)/i.test(href)) return;
     var u = resolveUrl(href);
     if (!u || u.origin !== location.origin) return;
-    if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) return;
+    if (!laTrang(u)) return;
     if (cache[u.href]) return;
     prefetch(u.href);
   }
@@ -288,9 +288,8 @@
     var u = resolveUrl(href);
     if (!u || u.origin !== location.origin) return;
 
-    // Chỉ điều hướng các trang .html hoặc thư mục
-    if (/\/admin\.html$/i.test(u.pathname)) return; // admin tải toàn trang
-    if (!(u.pathname === "/" || /\/$/.test(u.pathname) || /\.(html?|php)$/i.test(u.pathname))) return;
+    // Chỉ điều hướng các trang công khai
+    if (!laTrang(u)) return;
 
     e.preventDefault();
     navigate(u.href);
@@ -325,7 +324,7 @@
       return;
     }
     e.preventDefault();
-    navigate("sanpham.php?q=" + encodeURIComponent(kw));
+    navigate("/san-pham?q=" + encodeURIComponent(kw));
   });
 
   /* ---------- API thủ công ---------- */

@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../api/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
-$id = isset($_GET['id']) ? trim((string)$_GET['id']) : '';
+$id = isset($_GET['id']) ? trim(tham_so($_GET, 'id')) : '';
 $tieuDeTrang = 'Sửa bài viết - Quản trị Inox Việt Đức';
 $mucDangXem = 'news';
 require __DIR__ . '/../includes/header.php';

@@ -6,13 +6,13 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     if (isset($_GET['id'])) {
-        $item = fetch_article($pdo, strval($_GET['id']));
+        $item = fetch_article($pdo, tham_so($_GET, 'id'));
         if ($item === null) {
             json_out(['error' => 'Không tìm thấy bài viết.'], 404);
         }
-        json_out($item);
+        json_out_public($item);
     }
-    json_out(all_articles($pdo, isset($_GET['lite'])));
+    json_out_public(all_articles($pdo, isset($_GET['lite'])));
 }
 
 require_admin();
@@ -56,7 +56,7 @@ if ($method === 'PUT') {
 }
 
 if ($method === 'DELETE') {
-    $key = strval($_GET['id'] ?? '');
+    $key = tham_so($_GET, 'id');
     if ($key === '') {
         $body = body_json();
         $key = strval($body['id'] ?? $body['slug'] ?? '');

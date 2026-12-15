@@ -34,7 +34,7 @@ if (!function_exists('adminMucActive')) {
 <title><?= htmlspecialchars($tieuDeTrang) ?></title>
 <link rel="stylesheet" href="/assets/css/colors.css?v=4">
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/admin.css?v=44">
+<link rel="stylesheet" href="/assets/css/admin.css?v=48">
 </head>
 <body>
 
@@ -105,7 +105,7 @@ elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 11a4 4 0 11-8 0 4 4 0 018 0z"/><circle cx="9" cy="10" r="3"/><path d="M2 20c0-3.3 3.6-6 7-6s7 2.7 7 6"/></svg>
         Khách hàng
       </a>
-      <a class="side-link" href="/page/trangchu.php">
+      <a class="side-link" href="/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11.5L12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>
         Xem trang chủ
       </a>

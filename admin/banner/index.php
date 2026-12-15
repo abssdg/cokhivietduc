@@ -3,90 +3,119 @@ require_once __DIR__ . '/../../api/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
-function bn_redirect($qs)
+require_once __DIR__ . '/chung.php';
+
+/* Icon nhỏ dùng trong trang banner (SVG nội tuyến, không cần thư viện) */
+function bn_icon($ten)
 {
-    header('Location: /admin/banner/' . $qs);
-    exit;
+    $duong = [
+        'len' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+        'xuong' => '<path d="M12 5v14M5 12l7 7 7-7"/>',
+        'sua' => '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+        'xoa' => '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+        'link' => '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        'them' => '<path d="M12 5v14M5 12h14"/>',
+        'mat' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'anh' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    ][$ten] ?? '';
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $duong . '</svg>';
 }
 
-function bn_chuan_hoa_url($url)
+/* Sơ đồ khu banner trên trang chủ: slider bên trái, 3 ô banner phụ bên phải.
+   Giúp admin thấy ngay ảnh nào đang hiện ở đâu. */
+function bn_ve_so_do($slider, $side)
 {
-    $url = trim((string)$url);
-    if (strpos($url, '../assets/') === 0) {
-        $url = '/' . substr($url, 3);
+    $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+    echo '<div class="bn-layout" aria-label="Bố cục banner trên trang chủ">';
+    echo '<div class="bn-layout-main">';
+    if ($slider) {
+        echo '<img src="' . $e($slider[0]['url']) . '" alt="">';
+        echo '<span class="bn-layout-tag">Slider · ' . count($slider) . ' ảnh</span>';
+    } else {
+        echo '<span class="bn-layout-empty">Slider trống</span>';
     }
-    return $url;
+    echo '</div><div class="bn-layout-side">';
+    for ($i = 0; $i < BN_SO_BANNER_PHU; $i++) {
+        $r = $side[$i] ?? null;
+        echo '<div class="bn-layout-cell">' . ($r
+            ? '<img src="' . $e($r['url']) . '" alt=""><span class="bn-layout-tag">Ô ' . ($i + 1) . '</span>'
+            : '<span class="bn-layout-empty">Ô ' . ($i + 1) . ' trống</span>') . '</div>';
+    }
+    echo '</div></div>';
 }
 
-function bn_url_hop_le($url)
-{
-    return url_an_toan($url);
-}
-
-/* Vị trí banner: 'slider' (ảnh lớn) hoặc 'side' (3 banner cột phải).
-   Giá trị khác đều quy về 'slider'. */
-function bn_chuan_hoa_vi_tri($viTri)
-{
-    return trim((string)$viTri) === 'side' ? 'side' : 'slider';
-}
-
-function bn_ten_vi_tri($viTri)
-{
-    return bn_chuan_hoa_vi_tri($viTri) === 'side'
-        ? '3 banner tiếp theo'
-        : 'Ảnh slider';
-}
-
-/* Vẽ tiêu đề + nút thêm + bảng banner của đúng một nhóm.
-   Thứ tự ↑ ↓ chỉ đổi trong nhóm này, không ảnh hưởng nhóm kia. */
+/* Một nhóm banner dạng thẻ: tiêu đề, số lượng, gợi ý kích thước, nút thêm,
+   rồi danh sách banner. Thứ tự ↑ ↓ chỉ đổi trong nhóm này. */
 function bn_ve_bang($rows, $viTri, $tieuDeNhom, $moTaNhom)
 {
     $viTri = bn_chuan_hoa_vi_tri($viTri);
-    echo '<div class="bn-group">';
-    echo '<h3 class="bn-group-title">' . htmlspecialchars($tieuDeNhom) . '</h3>';
-    echo '<p class="hint-inline bn-group-desc">' . htmlspecialchars($moTaNhom) . '</p>';
-    echo '<div class="cat-add-row"><button type="button" class="btn btn-primary btn-small bn-btn-them" data-vi-tri="' . htmlspecialchars($viTri) . '">+ Thêm banner</button></div>';
+    $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+    $laPhu = $viTri === 'side';
+    $demNhan = $laPhu
+        ? min(count($rows), BN_SO_BANNER_PHU) . '/' . BN_SO_BANNER_PHU . ' ô đang dùng'
+        : count($rows) . ' ảnh';
+    $choThem = !$laPhu || count($rows) < BN_SO_BANNER_PHU;
+
+    echo '<section class="bn-group bn-group-' . $viTri . '">';
+    echo '<header class="bn-group-head"><div>'
+        . '<h3 class="bn-group-title">' . $e($tieuDeNhom) . ' <span class="bn-badge">' . $e($demNhan) . '</span></h3>'
+        . '<p class="bn-group-desc">' . $e($moTaNhom) . '</p></div>'
+        . ($choThem ? '<a class="btn btn-primary btn-small" href="/admin/banner/add.php?vi_tri=' . $viTri . '">' . bn_icon('them') . 'Thêm banner</a>' : '')
+        . '</header>';
+    if ($laPhu && count($rows) > BN_SO_BANNER_PHU) {
+        echo '<p class="bn-warn">Có ' . (count($rows) - BN_SO_BANNER_PHU) . ' banner không hiển thị vì trang chủ chỉ có ' . BN_SO_BANNER_PHU . ' ô. Dùng nút ↑ ↓ để đưa banner muốn hiện lên đầu.</p>';
+    }
 
     if (!$rows) {
-        echo '<p class="empty">Chưa có banner nào trong nhóm này.</p>';
-        echo '</div>';
+        echo '<a class="bn-empty" href="/admin/banner/add.php?vi_tri=' . $viTri . '">' . bn_icon('anh')
+            . '<b>Chưa có banner nào</b><span>Bấm để thêm banner đầu tiên cho nhóm này</span></a></section>';
         return;
     }
 
-    echo '<table class="contact-table cat-table">';
-    echo '<thead><tr><th>#</th><th>Ảnh banner</th><th>Tiêu đề</th><th>Liên kết</th><th>Thao tác</th></tr></thead>';
-    echo '<tbody>';
+    $tongSlider = $viTri === 'slider' ? count($rows) : 0;
+    echo '<ol class="bn-list">';
     foreach ($rows as $i => $r) {
-        $tenHienThi = (string)$r['tieu_de'] !== '' ? (string)$r['tieu_de'] : 'Banner ' . ($i + 1);
-        echo '<tr data-id="' . (int)$r['id'] . '"'
-            . ' data-tieu-de="' . htmlspecialchars((string)$r['tieu_de']) . '"'
-            . ' data-url="' . htmlspecialchars((string)$r['url']) . '"'
-            . ' data-lien-ket="' . htmlspecialchars((string)$r['lien_ket']) . '"'
-            . ' data-vi-tri="' . htmlspecialchars(bn_chuan_hoa_vi_tri($r['vi_tri'] ?? $viTri)) . '">';
-        echo '<td>' . ($i + 1) . '</td>';
-        echo '<td><img class="cat-thumb bn-thumb" src="' . htmlspecialchars((string)$r['url']) . '" alt=""></td>';
-        echo '<td><span class="cat-view-ten">' . htmlspecialchars($tenHienThi) . '</span></td>';
-        echo '<td>' . htmlspecialchars((string)$r['lien_ket'] !== '' ? (string)$r['lien_ket'] : '—') . '</td>';
-        echo '<td><span class="cat-row-actions">'
-            . '<form method="post"><input type="hidden" name="hanhDong" value="len"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button type="submit" class="btn btn-small"' . ($i === 0 ? ' disabled' : '') . ' aria-label="Lên trên" title="Lên trên">↑</button></form>'
-            . '<form method="post"><input type="hidden" name="hanhDong" value="xuong"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button type="submit" class="btn btn-small"' . ($i === count($rows) - 1 ? ' disabled' : '') . ' aria-label="Xuống dưới" title="Xuống dưới">↓</button></form>'
-            . '<button type="button" class="btn btn-small bn-btn-sua">Sửa</button>'
-            . '<form method="post" class="form-xoa-banner" data-ten="' . htmlspecialchars($tenHienThi) . '"><input type="hidden" name="hanhDong" value="xoa"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button type="submit" class="btn btn-small btn-danger">Xóa</button></form>'
-            . '</span></td>';
-        echo '</tr>';
+        $id = (int)$r['id'];
+        $coTieuDe = (string)$r['tieu_de'] !== '';
+        $tenHienThi = $coTieuDe ? (string)$r['tieu_de'] : 'Banner ' . ($i + 1);
+        $dangHien = !$laPhu || $i < BN_SO_BANNER_PHU;
+        $laSliderCuoi = $viTri === 'slider' && $tongSlider <= 1;
+        $lienKet = (string)$r['lien_ket'];
+        $suaUrl = '/admin/banner/edit.php?id=' . $id;
+        echo '<li class="bn-item' . ($dangHien ? '' : ' bn-item-an') . '" data-id="' . $id . '">';
+        echo '<span class="bn-pos" title="Vị trí hiển thị">' . ($i + 1) . '</span>';
+        echo '<a class="bn-media" href="' . $suaUrl . '" title="Sửa banner"><img src="' . $e($r['url']) . '" alt="' . $e($tenHienThi) . '" loading="lazy"></a>';
+        echo '<div class="bn-info">';
+        echo '<a class="bn-name" href="' . $suaUrl . '">' . $e($tenHienThi) . '</a>';
+        echo '<div class="bn-meta">'
+            . ($dangHien ? '<span class="bn-status bn-status-on">Đang hiển thị</span>' : '<span class="bn-status bn-status-off">Không hiển thị</span>')
+            . (!$coTieuDe ? '<span class="bn-status bn-status-warn" title="Tiêu đề dùng làm văn bản thay thế (alt) cho ảnh">Thiếu tiêu đề</span>' : '')
+            . '</div>';
+        echo '<div class="bn-link">' . bn_icon('link') . ($lienKet !== ''
+            ? '<a href="' . $e($lienKet) . '" target="_blank" rel="noopener" title="' . $e($lienKet) . '">' . $e(mb_strimwidth($lienKet, 0, 48, '…')) . '</a>'
+            : '<span>Không có liên kết</span>') . '</div>';
+        echo '</div>';
+        echo '<div class="bn-actions">'
+            . '<form method="post"><input type="hidden" name="hanhDong" value="len"><input type="hidden" name="id" value="' . $id . '"><button type="submit" class="btn-icon"' . ($i === 0 ? ' disabled' : '') . ' aria-label="Đưa lên trên" title="Đưa lên trên">' . bn_icon('len') . '</button></form>'
+            . '<form method="post"><input type="hidden" name="hanhDong" value="xuong"><input type="hidden" name="id" value="' . $id . '"><button type="submit" class="btn-icon"' . ($i === count($rows) - 1 ? ' disabled' : '') . ' aria-label="Đưa xuống dưới" title="Đưa xuống dưới">' . bn_icon('xuong') . '</button></form>'
+            . '<a class="btn-icon" href="' . $suaUrl . '" aria-label="Sửa" title="Sửa">' . bn_icon('sua') . '</a>'
+            . '<form method="post" class="form-xoa-banner" data-ten="' . $e($tenHienThi) . '"><input type="hidden" name="hanhDong" value="xoa"><input type="hidden" name="id" value="' . $id . '">'
+            . '<button type="submit" class="btn-icon btn-icon-xoa"' . ($laSliderCuoi ? ' disabled title="Slider cần ít nhất 1 ảnh"' : ' title="Xóa"') . ' aria-label="Xóa">' . bn_icon('xoa') . '</button></form>'
+            . '</div>';
+        echo '</li>';
     }
-    echo '</tbody></table>';
-    echo '</div>';
+    echo '</ol></section>';
 }
 
 // Xử lý thêm/sửa/xóa/sắp xếp TRƯỚC khi xuất HTML (để redirect không bị "headers already sent")
 if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $pdo = db_pdo();
-    $hanhDong = (string)($_POST['hanhDong'] ?? '');
-    $tieuDe = trim((string)($_POST['tieu_de'] ?? ''));
-    $url = bn_chuan_hoa_url($_POST['url'] ?? '');
-    $lienKet = trim((string)($_POST['lien_ket'] ?? ''));
-    $viTri = bn_chuan_hoa_vi_tri($_POST['vi_tri'] ?? 'slider');
+    $hanhDong = tham_so($_POST, 'hanhDong');
+    $tieuDe = trim(tham_so($_POST, 'tieu_de'));
+    $url = bn_chuan_hoa_url(tham_so($_POST, 'url'));
+    $coLienKet = array_key_exists('lien_ket', $_POST);
+    $lienKet = trim(tham_so($_POST, 'lien_ket'));
+    $viTri = bn_chuan_hoa_vi_tri(tham_so($_POST, 'vi_tri', 'slider'));
 
     if ($hanhDong === 'them') {
         if ($url === '') {
@@ -112,11 +141,19 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!bn_url_hop_le($url) || !bn_url_hop_le($lienKet)) {
             bn_redirect('?loi=' . urlencode('Đường dẫn không hợp lệ.'));
         }
-        $stmtCu = $pdo->prepare("SELECT vi_tri FROM site_banners WHERE id = ?");
+        $stmtCu = $pdo->prepare("SELECT vi_tri, lien_ket FROM site_banners WHERE id = ?");
         $stmtCu->execute([$id]);
         $banCu = $stmtCu->fetch();
         if (!$banCu) {
             bn_redirect('?loi=' . urlencode('Không tìm thấy banner cần sửa.'));
+        }
+        if (!$coLienKet) {
+            $lienKet = (string)$banCu['lien_ket']; // form không gửi ô liên kết: giữ nguyên
+        }
+        // Không cho chuyển ảnh slider cuối cùng sang nhóm khác (slider sẽ trống)
+        if (bn_chuan_hoa_vi_tri($banCu['vi_tri'] ?? 'slider') === 'slider' && $viTri !== 'slider'
+            && (int)$pdo->query("SELECT COUNT(*) FROM site_banners WHERE vi_tri = 'slider'")->fetchColumn() <= 1) {
+            bn_redirect('?loi=' . urlencode('Slider cần ít nhất 1 ảnh, không chuyển ảnh này sang nhóm khác được.'));
         }
         if (bn_chuan_hoa_vi_tri($banCu['vi_tri'] ?? 'slider') !== $viTri) {
             // Đổi nhóm: xếp cuối nhóm mới, giữ nguyên thứ tự trong nhóm cũ không đổi
@@ -134,6 +171,13 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if ($hanhDong === 'xoa') {
         $id = (int)($_POST['id'] ?? 0);
+        $stmtXoa = $pdo->prepare("SELECT vi_tri FROM site_banners WHERE id = ?");
+        $stmtXoa->execute([$id]);
+        $viTriXoa = $stmtXoa->fetchColumn();
+        if ($viTriXoa !== false && bn_chuan_hoa_vi_tri($viTriXoa) === 'slider'
+            && (int)$pdo->query("SELECT COUNT(*) FROM site_banners WHERE vi_tri = 'slider'")->fetchColumn() <= 1) {
+            bn_redirect('?loi=' . urlencode('Slider cần ít nhất 1 ảnh. Hãy thêm ảnh khác trước khi xóa ảnh này.'));
+        }
         $pdo->prepare("DELETE FROM site_banners WHERE id = ?")->execute([$id]);
         bn_redirect('?ok=xoa');
     }
@@ -180,8 +224,14 @@ $mucDangXem = 'banner';
 require __DIR__ . '/../includes/header.php';
 ?>
 <?php if ($daDangNhap): ?>
-<section id="tab-banner" class="panel">
-    <h2>Banner trang chủ</h2>
+<section id="tab-banner" class="panel bn-page">
+    <div class="bn-page-head">
+        <div>
+            <h2>Banner trang chủ</h2>
+            <p class="hint-inline">Quản lý ảnh slider và 3 banner phụ ở đầu trang chủ.</p>
+        </div>
+        <a class="btn" href="/" target="_blank" rel="noopener"><?= bn_icon('mat') ?>Xem trang chủ</a>
+    </div>
 
     <?php
   $thongBaoOk = [
@@ -190,63 +240,29 @@ require __DIR__ . '/../includes/header.php';
       'xoa' => 'Đã xóa banner.',
       'thuTu' => 'Đã đổi thứ tự banner.',
   ];
-  $okKey = (string)($_GET['ok'] ?? '');
+  $okKey = tham_so($_GET, 'ok');
   if (isset($thongBaoOk[$okKey])) {
       echo '<p class="cat-success">' . htmlspecialchars($thongBaoOk[$okKey]) . '</p>';
   }
-  if (!empty($_GET['loi'])) {
-      echo '<p class="error">' . htmlspecialchars((string)$_GET['loi']) . '</p>';
-  }
-  ?>
+  bn_hien_loi();
 
-    <?php
   $pdo = db_pdo();
+  $dsSlider = lay_banners($pdo, 'slider');
+  $dsSide = lay_banners($pdo, 'side');
+  bn_ve_so_do($dsSlider, $dsSide);
   bn_ve_bang(
-      lay_banners($pdo, 'slider'),
+      $dsSlider,
       'slider',
-      'Ảnh slider ',
-      'Các ảnh này lần lượt hiện trong slider lớn ở đầu trang chủ.'
+      'Slider chính',
+      'Ảnh lớn bên trái, tự chuyển lần lượt theo thứ tự dưới đây. Kích thước khuyên dùng 1600 × 1000 px (tỉ lệ 8:5).'
   );
   bn_ve_bang(
-      lay_banners($pdo, 'side'),
+      $dsSide,
       'side',
-      '3 banner tiếp theo',
-      'Ba ảnh đầu tiên của nhóm này hiện ở cột ảnh bên phải slider.'
+      'Banner phụ',
+      BN_SO_BANNER_PHU . ' ô xếp dọc ở cột phải, theo thứ tự từ trên xuống. Kích thước khuyên dùng 800 × 330 px.'
   );
   ?>
-
-    <div id="bnModal" class="modal" hidden>
-        <div class="modal-card cat-modal-card">
-            <h3 id="bnModalTitle">Thêm banner</h3>
-            <form method="post" id="bnForm">
-                <input type="hidden" name="hanhDong" id="bnHanhDong" value="them">
-                <input type="hidden" name="id" id="bnId" value="">
-                <label>Vị trí hiển thị *
-                    <select name="vi_tri" id="bnViTri" class="bn-vi-tri">
-                        <option value="slider">Ảnh slider (banner lớn)</option>
-                        <option value="side">3 banner tiếp theo (cột phải)</option>
-                    </select>
-                </label>
-                <label>Tiêu đề
-                    <input type="text" name="tieu_de" id="bnTieuDe" maxlength="150">
-                </label>
-                <label>Ảnh banner *
-                    <span class="cat-modal-imgrow">
-                        <img id="bnPreview" class="cat-thumb" src="" alt="" hidden>
-                        <input type="file" id="bnFile" accept="image/*" aria-label="Chọn ảnh banner">
-                    </span>
-                    <input type="text" name="url" id="bnUrl" maxlength="500" placeholder="/uploads/anh-banner.png">
-                </label>
-                <!-- <label>Liên kết khi bấm vào 
-          <input type="text" name="lien_ket" id="bnLienKet" maxlength="500" placeholder="sanpham.php?cat=...">
-        </label> -->
-                <div class="form-actions">
-                    <button type="submit" id="bnSubmitBtn" class="btn btn-primary">Thêm banner</button>
-                    <button type="button" id="bnCancelBtn" class="btn">Hủy</button>
-                </div>
-            </form>
-        </div>
-    </div>
 </section>
 <?php endif; ?>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

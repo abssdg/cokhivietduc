@@ -3,48 +3,48 @@
      product_categories, sửa tại /admin/categories/) */
   const DU_PHONG = [
     {
-      ten: "Cột cờ inox", link: "sanpham.php?cat=Cột%20cờ%20inox",
+      ten: "Cột cờ inox", link: "/danh-muc/cot-co-inox",
       con: [
-        { ten: "Cột cờ inox 6m",      link: "sanpham.php?q=cao%206m" },
-        { ten: "Cột cờ inox 9m",      link: "sanpham.php?q=cao%209m" },
-        { ten: "Cột cờ inox trụ liền", link: "sanpham.php?q=trụ%20liền" },
-        { ten: "Cột cờ inox ngoài trời", link: "sanpham.php?q=ngoài%20trời" }
+        { ten: "Cột cờ inox 6m",      link: "/san-pham?q=cao%206m" },
+        { ten: "Cột cờ inox 9m",      link: "/san-pham?q=cao%209m" },
+        { ten: "Cột cờ inox trụ liền", link: "/san-pham?q=trụ%20liền" },
+        { ten: "Cột cờ inox ngoài trời", link: "/san-pham?q=ngoài%20trời" }
       ]
     },
     {
-      ten: "Bể tách mỡ", link: "sanpham.php?cat=Bể%20tách%20mỡ",
+      ten: "Bể tách mỡ", link: "/danh-muc/be-tach-mo",
       con: [
-        { ten: "Bể tách mỡ gia đình",    link: "sanpham.php?q=Bể%20tách%20mỡ%20gia%20đình" },
-        { ten: "Bể tách mỡ nhà hàng",    link: "sanpham.php?q=Bể%20tách%20mỡ%20nhà%20hàng" },
-        { ten: "Bể tách mỡ công nghiệp", link: "sanpham.php?q=Bể%20tách%20mỡ%20công%20nghiệp" },
-        { ten: "Bể tách mỡ chung cư",    link: "sanpham.php?q=Bể%20tách%20mỡ%20chung%20cư" }
+        { ten: "Bể tách mỡ gia đình",    link: "/san-pham?q=Bể%20tách%20mỡ%20gia%20đình" },
+        { ten: "Bể tách mỡ nhà hàng",    link: "/san-pham?q=Bể%20tách%20mỡ%20nhà%20hàng" },
+        { ten: "Bể tách mỡ công nghiệp", link: "/san-pham?q=Bể%20tách%20mỡ%20công%20nghiệp" },
+        { ten: "Bể tách mỡ chung cư",    link: "/san-pham?q=Bể%20tách%20mỡ%20chung%20cư" }
       ]
     },
     {
-      ten: "Thoát sàn inox", link: "sanpham.php?cat=Phễu%20thu%20sàn,Hố%20ga%20inox,Nắp%20hố%20ga&ten=Thoát%20sàn%20inox",
+      ten: "Thoát sàn inox", link: "/san-pham?cat=Phễu%20thu%20sàn,Hố%20ga%20inox,Nắp%20hố%20ga&ten=Thoát%20sàn%20inox",
       con: [
-        { ten: "Phễu thu sàn", link: "sanpham.php?cat=Phễu%20thu%20sàn" },
-        { ten: "Thoát sàn nhà vệ sinh",  link: "sanpham.php?q=nhà%20vệ%20sinh" },
-        { ten: "Hố ga inox",             link: "sanpham.php?cat=Hố%20ga%20inox" },
-        { ten: "Nắp hố ga inox",         link: "sanpham.php?cat=Nắp%20hố%20ga" }
+        { ten: "Phễu thu sàn", link: "/danh-muc/pheu-thu-san" },
+        { ten: "Thoát sàn nhà vệ sinh",  link: "/san-pham?q=nhà%20vệ%20sinh" },
+        { ten: "Hố ga inox",             link: "/danh-muc/ho-ga-inox" },
+        { ten: "Nắp hố ga inox",         link: "/danh-muc/nap-ho-ga" }
       ]
     },
     {
-      ten: "Inox dân dụng", link: "sanpham.php?cat=Bàn%20inox,Kệ%20inox,Bồn%20rửa%20inox,Thùng%20rác%20inox&ten=Inox%20dân%20dụng",
+      ten: "Inox dân dụng", link: "/san-pham?cat=Bàn%20inox,Kệ%20inox,Bồn%20rửa%20inox,Thùng%20rác%20inox&ten=Inox%20dân%20dụng",
       con: [
-        { ten: "Bàn inox",       link: "sanpham.php?cat=Bàn%20inox" },
-        { ten: "Kệ inox",        link: "sanpham.php?cat=Kệ%20inox" },
-        { ten: "Bồn rửa inox",   link: "sanpham.php?cat=Bồn%20rửa%20inox" },
-        { ten: "Thùng rác inox", link: "sanpham.php?cat=Thùng%20rác%20inox" }
+        { ten: "Bàn inox",       link: "/danh-muc/ban-inox" },
+        { ten: "Kệ inox",        link: "/danh-muc/ke-inox" },
+        { ten: "Bồn rửa inox",   link: "/danh-muc/bon-rua-inox" },
+        { ten: "Thùng rác inox", link: "/danh-muc/thung-rac-inox" }
       ]
     },
     {
-      ten: "Inox công nghiệp", link: "sanpham.php?cat=Chụp%20hút%20khói,Bếp%20công%20nghiệp,Tủ%20inox,Xe%20đẩy%20inox&ten=Inox%20công%20nghiệp",
+      ten: "Inox công nghiệp", link: "/san-pham?cat=Chụp%20hút%20khói,Bếp%20công%20nghiệp,Tủ%20inox,Xe%20đẩy%20inox&ten=Inox%20công%20nghiệp",
       con: [
-        { ten: "Chụp hút khói", link: "sanpham.php?cat=Chụp%20hút%20khói" },
-        { ten: "Bếp công nghiệp",    link: "sanpham.php?cat=Bếp%20công%20nghiệp" },
-        { ten: "Tủ inox",            link: "sanpham.php?cat=Tủ%20inox" },
-        { ten: "Xe đẩy inox",        link: "sanpham.php?cat=Xe%20đẩy%20inox" }
+        { ten: "Chụp hút khói", link: "/danh-muc/chup-hut-khoi" },
+        { ten: "Bếp công nghiệp",    link: "/danh-muc/bep-cong-nghiep" },
+        { ten: "Tủ inox",            link: "/danh-muc/tu-inox" },
+        { ten: "Xe đẩy inox",        link: "/danh-muc/xe-day-inox" }
       ]
     }
   ];
@@ -74,7 +74,7 @@
   function laySanPhamTheoTen(ten, gioiHan) {
     const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
     return ds.filter(sp => sp.danhMuc === ten).slice(0, gioiHan || 6)
-      .map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
+      .map(sp => ({ ten: sp.ten, link: "/san-pham?q=" + encodeURIComponent(sp.ten) }));
   }
 
   function dsConCat(l1) {
@@ -89,7 +89,7 @@
     if (chiTiet && chiTiet.length) {
       return chiTiet.map(c => ({
         ten: c.ten,
-        link: "sanpham.php?cat=" + encodeURIComponent(c.ten),
+        link: InoxUrl.danhMuc(c.ten),
         anh: c.anh || "",
         con: []
       }));
@@ -98,7 +98,7 @@
     if (tenDM && tenDM.length) {
       return tenDM.map(ten => ({
         ten: ten,
-        link: "sanpham.php?cat=" + encodeURIComponent(ten),
+        link: InoxUrl.danhMuc(ten),
         anh: "",
         con: []
       }));
@@ -206,7 +206,7 @@
     const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
     let loc = ds.filter(sp => sp.danhMuc === l2.ten);
     if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
-    return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
+    return loc.map(sp => ({ ten: sp.ten, link: "/san-pham?q=" + encodeURIComponent(sp.ten) }));
   }
 
   function veNavCap2() {
@@ -374,7 +374,7 @@
           khoiTaoMotLan(d.items.map(function (c) {
             return {
               ten: c.ten,
-              link: "sanpham.php?cat=" + encodeURIComponent(c.ten),
+              link: InoxUrl.danhMuc(c.ten),
               anh: c.anh || "",
               con: []
             };

@@ -103,7 +103,7 @@ return [
       "id" => "cot-co-6m-ngoai-troi",
       "ten" => "Cột cờ inox ngoài trời cao 6m Cơ Khí Việt Đức Hiện Đại",
       "gia" => "300.000 đ",
-      "anh" => "../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-06.png",
+      "anh" => "../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-06.webp",
       "nhan" => "",
       "danhMuc" => "Cột cờ inox",
       "noiBat" => false,

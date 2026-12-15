@@ -5,6 +5,12 @@ $daDangNhap = !empty($_SESSION['admin_id']);
 
 function cat_redirect($qs)
 {
+    // Lỗi được giữ trong session (flash) thay vì đưa nội dung lên URL,
+    // để không ai gửi link kèm câu thông báo tuỳ ý vào trang quản trị.
+    if (strpos($qs, '?loi=') === 0) {
+        $_SESSION['flash_loi'] = urldecode(substr($qs, 5));
+        $qs = '?loi=1';
+    }
     header('Location: /admin/categories/' . $qs);
     exit;
 }
@@ -12,8 +18,8 @@ function cat_redirect($qs)
 // Xử lý thêm/sửa/xóa/sắp xếp TRƯỚC khi xuất HTML (để redirect không bị "headers already sent")
 if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $pdo = db_pdo();
-    $hanhDong = (string)($_POST['hanhDong'] ?? '');
-    $ten = trim((string)($_POST['ten'] ?? ''));
+    $hanhDong = tham_so($_POST, 'hanhDong');
+    $ten = trim(tham_so($_POST, 'ten'));
 
     if ($hanhDong === 'them') {
         if ($ten === '') {
@@ -24,7 +30,7 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($check->fetch()) {
             cat_redirect('?loi=' . urlencode('Danh mục “' . $ten . '” đã tồn tại.'));
         }
-        $anhThem = trim((string)($_POST['anh'] ?? ''));
+        $anhThem = trim(tham_so($_POST, 'anh'));
         if (!url_an_toan($anhThem)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
@@ -36,7 +42,7 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if ($hanhDong === 'anh') {
         $id = (int)($_POST['id'] ?? 0);
-        $anh = trim((string)($_POST['anh'] ?? ''));
+        $anh = trim(tham_so($_POST, 'anh'));
         if (!url_an_toan($anh)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
@@ -53,7 +59,7 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$cu || $ten === '') {
             cat_redirect('?loi=' . urlencode('Không tìm thấy danh mục hoặc tên trống.'));
         }
-        $anhSua = trim((string)($_POST['anh'] ?? $cu['anh'] ?? ''));
+        $anhSua = trim(tham_so($_POST, 'anh', (string)($cu['anh'] ?? '')));
         if (!url_an_toan($anhSua)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
@@ -164,12 +170,13 @@ require __DIR__ . '/../includes/header.php';
       'thuTu' => 'Đã đổi thứ tự danh mục.',
       'noiBat' => 'Đã cập nhật trạng thái nổi bật của danh mục.',
   ];
-  $okKey = (string)($_GET['ok'] ?? '');
+  $okKey = tham_so($_GET, 'ok');
   if (isset($thongBaoOk[$okKey])) {
       echo '<p class="cat-success">' . htmlspecialchars($thongBaoOk[$okKey]) . '</p>';
   }
-  if (!empty($_GET['loi'])) {
-      echo '<p class="error">' . htmlspecialchars((string)$_GET['loi']) . '</p>';
+  if (!empty($_SESSION['flash_loi'])) {
+      echo '<p class="error">' . htmlspecialchars((string)$_SESSION['flash_loi']) . '</p>';
+      unset($_SESSION['flash_loi']);
   }
   ?>
 
@@ -189,7 +196,7 @@ require __DIR__ . '/../includes/header.php';
   <table class="contact-table cat-table">
     <thead>
       <tr>
-        <th>#</th>
+        <th>STT</th>
         <th>Tên danh mục</th>
         <th>Ảnh đại diện</th>
         <th>Thao tác</th>

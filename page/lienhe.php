@@ -1,42 +1,29 @@
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php require_once __DIR__ . '/../includes/seo.php'; ?>
 <?php
-$guiNhanLoi = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $message = trim($_POST['message'] ?? '');
-    if ($name !== '' && $email !== '' && $phone !== '' && $message !== '') {
-        require_once __DIR__ . '/../api/db.php';
-        $pdo = db_pdo();
-        $stmt = $pdo->prepare(
-            "INSERT INTO khachHang (ten, email, sdt, noi_dung) VALUES (?, ?, ?, ?)"
-        );
-        $stmt->execute([$name, $email, $phone, $message]);
-        $guiNhanLoi = 'Đã gửi thông tin. Chúng tôi sẽ phản hồi trong thời gian sớm nhất.';
-    } else {
-        $guiNhanLoi = 'Vui lòng điền đầy đủ các trường bắt buộc.';
-    }
-}
+require_once __DIR__ . '/../includes/form-lien-he.php';
+$guiNhanLoi = lh_xu_ly('day_du');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liên hệ</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
-    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/lienhe.css?v=2">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
-<script src="../assets/js/router.js?v=4" defer></script>
-<script src="../assets/js/scroll-reveal.js" defer></script>
-<script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/contact-float.js?v=4" defer></script>
-<script src="../assets/js/category-menu.js?v=18" defer></script>
-<script src="../assets/js/mobile-bar.js?v=8" defer></script>
-<script src="../assets/js/active-menu.js" defer></script>
+    <?php seo_head(['title' => 'Liên hệ báo giá', 'description' => 'Liên hệ Cơ Khí Inox Việt Đức để được tư vấn và báo giá miễn phí. Hotline 0938 524 622 – 0376 067 091. Địa chỉ: 51/5 Phạm Văn Sáng, Bà Điểm, TP.HCM.', 'path' => '/lien-he', 'jsonld' => [seo_ld_doanh_nghiep()]]); ?>
+    <link rel="stylesheet" href="/assets/css/colors.css">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
+    <link rel="stylesheet" href="/assets/css/footer.css">
+    <link rel="stylesheet" href="/assets/css/lienhe.css?v=2">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+<script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+<script src="/assets/js/scroll-reveal.js" defer></script>
+<script src="/assets/js/back-to-top.js" defer></script>
+<script src="/assets/js/contact-float.js?v=4" defer></script>
+<script src="/assets/js/category-menu.js?v=20" defer></script>
+<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 
 <body>
@@ -134,6 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <textarea id="cpMessage" name="message" rows="5" placeholder="Nhập nội dung cần tư vấn*" required></textarea>
                     </label>
 
+                    <?php lh_truong_an(); ?>
                     <button type="submit">Gửi thông tin</button>
                 </form>
 

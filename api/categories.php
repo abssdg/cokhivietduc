@@ -17,4 +17,4 @@ $items = array_map(function ($r) {
     ];
 }, lay_danh_muc($pdo));
 
-json_out(['items' => $items]);
+json_out_public(['items' => $items]);

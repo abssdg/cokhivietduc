@@ -1,22 +1,25 @@
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php require_once __DIR__ . '/../includes/seo.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hướng dẫn - Inox Việt Đức</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
-    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/info-page.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
+    <?php seo_head(['title' => 'Hướng dẫn mua hàng', 'description' => 'Hướng dẫn đặt hàng, báo giá, thanh toán và nhận hàng sản phẩm inox tại Cơ Khí Inox Việt Đức.', 'path' => '/huong-dan']); ?>
+    <link rel="stylesheet" href="/assets/css/colors.css">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
+    <link rel="stylesheet" href="/assets/css/footer.css">
+    <link rel="stylesheet" href="/assets/css/info-page.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
 
-    <script src="../assets/js/router.js?v=4" defer></script>
-    <script src="../assets/js/category-menu.js?v=18" defer></script>
-    <script src="../assets/js/mobile-bar.js?v=8" defer></script>
-    <script src="../assets/js/back-to-top.js" defer></script>
-    <script src="../assets/js/contact-float.js?v=4" defer></script>
-    <script src="../assets/js/info-page.js" defer></script>
+    <script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+    <script src="/assets/js/category-menu.js?v=20" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
+    <script src="/assets/js/back-to-top.js" defer></script>
+    <script src="/assets/js/contact-float.js?v=4" defer></script>
+    <script src="/assets/js/info-page.js" defer></script>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -25,7 +28,7 @@
         <div class="container">
 
             <nav class="ip-breadcrumb" aria-label="Breadcrumb">
-                <a href="trangchu.php">Trang chủ</a>
+                <a href="/">Trang chủ</a>
                 <span>/</span>
                 <span>Hướng dẫn</span>
             </nav>
@@ -53,11 +56,11 @@
                         <ol class="ip-steps">
                             <li>
                                 <strong>Chọn sản phẩm</strong>
-                                <span>Xem danh mục tại trang <a href="sanpham.php">Sản phẩm</a> hoặc gửi cho chúng tôi hình ảnh, bản vẽ, kích thước bạn cần.</span>
+                                <span>Xem danh mục tại trang <a href="/san-pham">Sản phẩm</a> hoặc gửi cho chúng tôi hình ảnh, bản vẽ, kích thước bạn cần.</span>
                             </li>
                             <li>
                                 <strong>Liên hệ tư vấn</strong>
-                                <span>Gọi hotline <a href="tel:0938524622">0938 524 622</a> hoặc điền phiếu tại mục <a href="lienhe.php">Liên hệ</a>. Chúng tôi phản hồi trong thời gian sớm nhất.</span>
+                                <span>Gọi hotline <a href="tel:0938524622">0938 524 622</a> hoặc điền phiếu tại mục <a href="/lien-he">Liên hệ</a>. Chúng tôi phản hồi trong thời gian sớm nhất.</span>
                             </li>
                             <li>
                                 <strong>Nhận báo giá và xác nhận</strong>
@@ -109,7 +112,7 @@
                             <li>Kiểm tra số lượng, kích thước và bề mặt sản phẩm ngay khi nhận hàng.</li>
                             <li>Nếu phát hiện móp, xước hoặc sai khác so với báo giá, báo ngay cho chúng tôi để được xử lý.</li>
                             <li>Với cột cờ ngoài trời, nên làm sẵn đế bê tông và hố móng đúng kỹ thuật trước khi lắp. Chúng tôi có thể hướng dẫn chi tiết.</li>
-                            <li>Giữ lại hóa đơn hoặc phiếu giao hàng để được hưởng chính sách <a href="chinhsach.php#bao-hanh">bảo hành</a>.</li>
+                            <li>Giữ lại hóa đơn hoặc phiếu giao hàng để được hưởng chính sách <a href="/chinh-sach#bao-hanh">bảo hành</a>.</li>
                         </ul>
                     </section>
 

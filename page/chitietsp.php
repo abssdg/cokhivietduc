@@ -1,173 +1,184 @@
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php
+require_once __DIR__ . '/../includes/form-lien-he.php';
+require_once __DIR__ . '/../includes/seo.php';
+$guiNhanLoi = lh_xu_ly('nhanh');
+
+/* Lấy sản phẩm phía server để Google đọc được nội dung thật
+   (JS site-render.js vẫn điền lại như cũ khi trang chạy). */
+$sp = null;
+$dsBV = [];
+$khongThay = false;
+try {
+    require_once __DIR__ . '/../api/db.php';
+    $pdoTrang = db_pdo(true);
+    $idSP = trim(tham_so($_GET, 'id'));
+    if ($idSP !== '') {
+        $sp = fetch_product($pdoTrang, $idSP);
+        $khongThay = $sp === null;
+    } else {
+        $ds = all_products($pdoTrang, true);
+        foreach ($ds as $x) {
+            if (!empty($x['macDinh'])) { $sp = $x; break; }
+        }
+        if (!$sp && $ds) { $sp = fetch_product_pk($pdoTrang, $ds[0]['id']); }
+        elseif ($sp) { $sp = fetch_product_pk($pdoTrang, $sp['id']); }
+    }
+    $dsBV = array_slice(all_articles($pdoTrang, true), 0, 2);
+} catch (Throwable $e) {
+    error_log('chitietsp: ' . $e->getMessage());
+    http_response_code(503);
+}
+// Mỗi sản phẩm chỉ có một địa chỉ: vào bằng id số thì chuyển sang slug
+if ($sp && $sp['slug'] !== '' && ($_GET['id'] ?? $sp['slug']) !== $sp['slug']
+    && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    url_chuyen_301(url_san_pham($sp));
+}
+if ($khongThay) {
+    http_response_code(404);
+}
+
+$tenSP = $sp ? $sp['ten'] : ($khongThay ? 'Không tìm thấy sản phẩm' : 'Chi tiết sản phẩm');
+$moTaSP = $sp ? ($sp['moTa'] !== '' ? $sp['moTa'] : ($sp['noiDung'] !== '' ? $sp['noiDung'] : $sp['ten'])) : '';
+$anhPhuSP = $sp ? ($sp['anhPhu'] ?: [$sp['anh']]) : [];
+$thongSoSP = $sp && $sp['thongSo'] ? $sp['thongSo'] : ['Liên hệ để biết thông số chi tiết của sản phẩm này.'];
+$duongDanSP = $sp ? url_san_pham($sp) : '/san-pham';
+
+$ldSP = [];
+if ($sp) {
+    $ldSP[] = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $sp['ten'],
+        'image' => array_values(array_map('seo_url', array_unique(array_merge([$sp['anh']], $sp['anhPhu'])))),
+        'description' => seo_mo_ta($moTaSP, 300),
+        'category' => $sp['danhMuc'],
+        'brand' => ['@type' => 'Brand', 'name' => SEO_TEN_SITE],
+        'offers' => seo_gia_so($sp['gia']) ? [
+            '@type' => 'Offer',
+            'price' => seo_gia_so($sp['gia']),
+            'priceCurrency' => 'VND',
+            'availability' => 'https://schema.org/InStock',
+            'url' => seo_url($duongDanSP),
+        ] : null,
+    ]);
+    $ldSP[] = seo_ld_breadcrumb([
+        'Trang chủ' => '/',
+        'Sản phẩm' => '/san-pham',
+        $sp['danhMuc'] => url_danh_muc($sp['danhMuc']),
+        $sp['ten'] => $duongDanSP,
+    ]);
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>chitietsp</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/product-detail.css?v=4">
-    <link rel="stylesheet" href="../assets/css/animation.css">
+    <?php seo_head([
+        'title' => $tenSP,
+        'description' => $moTaSP,
+        'path' => $duongDanSP,
+        'image' => $sp ? $sp['anh'] : null,
+        'type' => 'product',
+        'noindex' => !$sp,
+        'jsonld' => $ldSP,
+    ]); ?>
+    <link rel="stylesheet" href="/assets/css/colors.css">
+    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
+    <link rel="stylesheet" href="/assets/css/footer.css">
+    <link rel="stylesheet" href="/assets/css/product-detail.css?v=4">
+    <link rel="stylesheet" href="/assets/css/animation.css">
 
-    <script src="../assets/js/router.js?v=4" defer></script>
-    <script src="../assets/js/scroll-reveal.js" defer></script>
-    <script src="../assets/js/back-to-top.js" defer></script>
-    <script src="../assets/js/contact-float.js?v=4" defer></script> 
-    <script src="../assets/js/category-menu.js?v=18" defer></script>
-    <script src="../assets/js/active-menu.js" defer></script>
-        <script src="../assets/js/site-data.js?v=13" defer></script>
-    <script src="../assets/js/site-render.js?v=13" defer></script>
-    <script src="../assets/js/product-detail.js" defer></script>
-    <script src="../assets/js/mobile-bar.js?v=8" defer></script>
+    <script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+    <script src="/assets/js/scroll-reveal.js" defer></script>
+    <script src="/assets/js/back-to-top.js" defer></script>
+    <script src="/assets/js/contact-float.js?v=4" defer></script> 
+    <script src="/assets/js/category-menu.js?v=20" defer></script>
+    <script src="/assets/js/active-menu.js?v=2" defer></script>
+        <script src="/assets/js/site-data.js?v=15" defer></script>
+    <script src="/assets/js/site-render.js?v=20" defer></script>
+    <script src="/assets/js/product-detail.js" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container">
 
-    <!-- PRODUCT TOP -->
+    <!-- PRODUCT TOP (render từ server; JS điền lại khi chạy) -->
     <section class="product-top">
 
-        <!-- PRODUCT GALLERY -->
         <div class="product-gallery">
-
             <div class="thumbnail-list">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-02.png" alt="">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-03.png" alt="">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-04.png" alt="">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-05.png" alt="">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc.png" alt="">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-02.png" alt="">
+                <?php foreach ($anhPhuSP as $anh): ?>
+                <img src="<?= seo_e(url_anh($anh)) ?>" alt="<?= seo_e($tenSP) ?>" loading="lazy" decoding="async">
+                <?php endforeach; ?>
             </div>
-
             <div class="main-image">
-                <img src="../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet-06.png" alt="Cột cờ inox ngoài trời">
+                <?php if ($sp): ?>
+                <img src="<?= seo_e(url_anh($sp['anh'])) ?>" alt="<?= seo_e($tenSP) ?>">
+                <?php endif; ?>
             </div>
-
         </div>
 
-        <!-- PRODUCT INFORMATION -->
         <div class="product-info">
+            <h1><?= seo_e($tenSP) ?></h1>
 
-            <h1>
-                Cột cờ inox ngoài trời cao 6m Cơ Khí Việt Đức Hiện Đại
-            </h1>
-
-            <p class="product-description">
-                Cột cờ inox ngoài trời cao 6m của Cơ Khí Việt Đức được sản xuất
-                trên dây chuyền công nghệ hiện đại, bề mặt inox xử lý sáng bóng
-                (Mirror) hoặc bóng mờ (Hairline) sang trọng.
-            </p>
+            <p class="product-description"><?= seo_e($sp ? seo_mo_ta($moTaSP, 300) : ($khongThay ? 'Sản phẩm này không còn hoặc đường dẫn không đúng.' : '')) ?></p>
 
             <div class="product-price">
-                300.000 đ
+                <?= seo_e($sp ? ($sp['gia'] !== '' ? $sp['gia'] : 'Liên hệ đặt hàng') : '') ?>
+                <?php if ($sp && $sp['giaCu'] !== ''): ?> <span class="gia-cu"><?= seo_e($sp['giaCu']) ?></span><?php endif; ?>
             </div>
 
-            <!-- CONSULTATION FORM -->
             <div class="consultation">
                 <h3>Đăng ký nhận thông tin tư vấn</h3>
-
-                <form>
+                <form method="post" action="">
                     <div class="form-row">
-                        <input type="text" placeholder="Họ và tên">
-                        <input type="tel" placeholder="Số điện thoại">
+                        <input type="text" name="name" placeholder="Họ và tên*" aria-label="Họ và tên" required>
+                        <input type="tel" name="phone" placeholder="Số điện thoại*" aria-label="Số điện thoại" pattern="[0-9 +.\-]{9,15}" required>
                     </div>
-
-                    <textarea placeholder="Nội dung"></textarea>
-
-                    <button type="submit">
-                        Gửi thông tin nhận tư vấn
-                    </button>
+                    <input type="hidden" name="dichVu" value="<?= seo_e($sp ? 'Tư vấn: ' . $sp['ten'] : '') ?>">
+                    <textarea name="message" placeholder="Nội dung" aria-label="Nội dung"></textarea>
+                    <?php lh_truong_an(); ?>
+                    <button type="submit">Gửi thông tin nhận tư vấn</button>
                 </form>
+                <?php if ($guiNhanLoi !== ''): ?>
+                <p class="form-thanh-bao"><?= seo_e($guiNhanLoi) ?></p>
+                <?php endif; ?>
             </div>
-
         </div>
 
     </section>
 
-
-    <!-- PRODUCT CONTENT -->
     <section class="product-bottom">
 
-        <!-- LEFT: PRODUCT DETAILS -->
         <div class="product-details">
 
-            <p class="intro-text">
-                Cột cờ inox ngoài trời cao 6m của Cơ Khí Việt Đức được sản xuất
-                trên dây chuyền công nghệ hiện đại, bề mặt inox sáng bóng
-                (Mirror) hoặc bóng mờ (Hairline) sang trọng. Sản phẩm thích hợp
-                để lắp đặt tại các công trình, khu đô thị, sân vận động, đảm bảo
-                độ bền cao trước các điều kiện thời tiết khắc nghiệt.
-            </p>
+            <p class="intro-text"><?= seo_e($sp ? seo_mo_ta($moTaSP, 400) : '') ?></p>
 
             <div class="detail-heading" id="detailToggle" role="button" tabindex="0"
                 aria-expanded="true" aria-controls="detailBody">
                 <span>Nội dung chính</span>
-                <img src="../assets/icons/arrow-up-icon.png" alt="">
+                <img src="/assets/icons/arrow-up-icon.png" alt="">
             </div>
         <div class="detail-collapse" id="detailBody">
           <div class="detail-collapse__inner">
             <div class="detail-content">
-
                 <h3>Thông số</h3>
-
                 <ul>
-                    <li>
-                        Chất liệu: Inox 304 cao cấp (hoặc Inox 201 theo yêu cầu).
-                    </li>
-
-                    <li>
-                        Chiều cao tiêu chuẩn: 6 mét
-                        (Đường kính ống 60mm - 69mm - 63mm).
-                    </li>
-
-                    <li>
-                        Độ dày inox: 1.5mm – 2.0mm.
-                    </li>
-
-                    <li>
-                        Phụ kiện đi kèm: Puli áp inox, dây cáp inox 304 chống đứt,
-                        quả cầu inox đỉnh cột, đế mặt bích và bulong móng.
-                    </li>
-
-                    <li>
-                        Tính năng nổi bật: Cờ bay xoay 360 độ tự do theo hướng gió.
-                    </li>
-
-                    <li>
-                        Bảo hành: 24 tháng cho thân cột, 12 tháng cho phụ kiện.
-                    </li>
+                    <?php foreach ($thongSoSP as $dong): ?>
+                    <li><?= seo_e($dong) ?></li>
+                    <?php endforeach; ?>
                 </ul>
-
             </div>
 
             <div class="product-extra-image">
-                <img src="../assets/images/anh3.png" alt="Hình ảnh cột cờ inox">
-
-                <!-- NỘI DUNG XỔ XUỐNG: thay bằng bài viết thật -->
+                <img src="<?= seo_e($sp ? url_anh($sp['anhPhu'][1] ?? $sp['anh']) : '/assets/images/anh3.webp') ?>" alt="<?= seo_e($tenSP) ?>" loading="lazy" decoding="async">
                 <div class="product-more">
-                    <h3>Giới thiệu chi tiết</h3>
-                    <p>
-                        Cột cờ inox ngoài trời cao 6m được gia công từ inox 304 cao cấp, bề mặt
-                        sáng bóng (Mirror) hoặc bóng mờ (Hairline), phù hợp lắp đặt tại trụ sở,
-                        trường học, khu đô thị và sân vận động.
-                    </p>
-
-                    <h3>Ưu điểm nổi bật</h3>
-                    <ul>
-                        <li>Chống gỉ tốt, bền bỉ trước nắng mưa và thời tiết khắc nghiệt.</li>
-                        <li>Cờ bay xoay 360 độ tự do theo hướng gió nhờ puli và dây cáp inox.</li>
-                        <li>Mối hàn đều, đánh bóng kỹ, ít xuống màu theo thời gian.</li>
-                        <li>Gia công theo chiều cao và đường kính theo yêu cầu công trình.</li>
-                    </ul>
-
-                    <h3>Lắp đặt và bảo quản</h3>
-                    <p>
-                        Làm đế bê tông và hố móng đúng kỹ thuật trước khi lắp để cột đứng vững.
-                        Lau bề mặt định kỳ bằng khăn mềm, tránh dùng chất tẩy chứa clo hoặc miếng cọ thép.
-                        Xem thêm chính sách <a href="chinhsach.php#bao-hanh">bảo hành</a> của chúng tôi.
-                    </p>
+                    <?= $sp ? url_noi_dung(van_ban_sang_html($sp['noiDung'] !== '' ? $sp['noiDung'] : $sp['moTa'])) : '' ?>
                 </div>
 
                 <a href="#" class="more-toggle" aria-expanded="false">
@@ -179,33 +190,15 @@
             </div>
         </div>
 
-
-        <!-- RIGHT: NEWS -->
         <aside class="related-news">
-
             <h2>Tin tức nổi bật</h2>
-
-            <article class="news-card">
-                <img src="../assets/images/huong-dan-thi-cong-do-be-tong-ho-mong-cot-co.png" alt="Thi công cột inox">
-
-                <span class="news-date">29/4/2025</span>
-
-                <h3>
-                    Hướng dẫn thi công đế bê tông hố móng cột cờ inox ngoài trời
-                    đúng kỹ thuật
-                </h3>
-            </article>
-
-            <article class="news-card">
-                <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png" alt="Cột cờ inox">
-
-                <span class="news-date">29/4/2025</span>
-
-                <h3>
-                    So sánh độ bền giữa Cột cờ Inox 304 và Inox 201 ngoài trời
-                </h3>
-            </article>
-
+            <?php foreach ($dsBV as $b): ?>
+            <article class="news-card"><a href="<?= url_bai_viet($b) ?>">
+                <img src="<?= seo_e(url_anh($b['anh'])) ?>" alt="<?= seo_e($b['tieuDe']) ?>" loading="lazy" decoding="async">
+                <span class="news-date"><?= seo_e(seo_ngay($b['ngay'])) ?></span>
+                <h3><?= seo_e($b['tieuDe']) ?></h3>
+            </a></article>
+            <?php endforeach; ?>
         </aside>
 
     </section>

@@ -4,15 +4,18 @@ admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
 // Xử lý cập nhật trạng thái TRƯỚC khi xuất HTML (để redirect không bị "headers already sent")
-if ($daDangNhap && isset($_GET['cap']) && $_GET['cap'] === 'cap'
-    && isset($_GET['id'], $_GET['trangThai'])) {
-    $pdoCap = db_pdo();
-    $upd = $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?");
-    $upd->execute([trim($_GET['trangThai']), (int)$_GET['id']]);
+// Chỉ nhận POST: admin_session() đã kiểm tra nguồn yêu cầu (chống CSRF)
+if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === 'cap') {
+    $trangThai = tham_so($_POST, 'trangThai');
+    if (in_array($trangThai, ['Mới', 'Đã liên hệ'], true)) {
+        $pdoCap = db_pdo();
+        $upd = $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?");
+        $upd->execute([$trangThai, (int)($_POST['id'] ?? 0)]);
+    }
 
-    $trangHienTai = isset($_GET['trang']) ? max(1, (int)$_GET['trang']) : 1;
-    $sapXepHienTai = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
-    $huongHienTai = (isset($_GET['huong']) && strtolower((string)$_GET['huong']) === 'desc') ? 'desc' : 'asc';
+    $trangHienTai = isset($_POST['trang']) ? max(1, (int)$_POST['trang']) : 1;
+    $sapXepHienTai = (isset($_POST['sapXep']) && $_POST['sapXep'] === 'trangThai') ? 'trangThai' : '';
+    $huongHienTai = (isset($_POST['huong']) && strtolower(tham_so($_POST, 'huong')) === 'desc') ? 'desc' : 'asc';
 
     $redirect = '/admin/contact/?trang=' . $trangHienTai;
     if ($sapXepHienTai) {
@@ -39,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
 
   // Sắp xếp theo trạng thái: ?sapXep=trangThai&huong=asc|desc
   $sapXep = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
-  $huong = (isset($_GET['huong']) && strtolower((string)$_GET['huong']) === 'desc') ? 'DESC' : 'ASC';
+  $huong = (isset($_GET['huong']) && strtolower(tham_so($_GET, 'huong')) === 'desc') ? 'DESC' : 'ASC';
   $orderBy = $sapXep === 'trangThai'
       ? "FIELD(trangThai, 'Mới', 'Đã liên hệ') $huong, id ASC"
       : "id ASC";
@@ -67,7 +70,7 @@ require __DIR__ . '/../includes/header.php';
     <table class="contact-table">
       <thead>
         <tr>
-          <th>#</th>
+          <th>STT</th>
           <th>Họ và tên</th>
           <th>Email</th>
           <th>Số điện thoại</th>
@@ -102,7 +105,7 @@ require __DIR__ . '/../includes/header.php';
         <td><?= htmlspecialchars(mb_substr((string)$r['noi_dung'], 0, 120)) ?><?= mb_strlen((string)$r['noi_dung']) > 120 ? '…' : '' ?></td>
         <td><?= htmlspecialchars((string)$r['created_at']) ?></td>
         <td>
-          <form method="get" action="/admin/contact/" class="form-cap">
+          <form method="post" action="/admin/contact/" class="form-cap">
             <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
             <input type="hidden" name="trang" value="<?= (int)$trang ?>">
             <?php if ($sapXep): ?>

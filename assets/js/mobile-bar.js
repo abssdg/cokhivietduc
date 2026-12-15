@@ -3,8 +3,8 @@
   const CONFIG = {
     phone:   "0938524622",
     zalo:    "0938524622",
-    sanpham: "sanpham.php",
-    tuvan:   "lienhe.php"
+    sanpham: "/san-pham",
+    tuvan:   "/lien-he"
   };
   /* ================================================ */
 
@@ -127,7 +127,7 @@
     const ds = (window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [];
     let loc = ds.filter(sp => sp.danhMuc === l2.ten);
     if (!loc.length) loc = ds.filter(sp => sp.danhMuc === l1.ten);
-    return loc.map(sp => ({ ten: sp.ten, link: "sanpham.php?q=" + encodeURIComponent(sp.ten) }));
+    return loc.map(sp => ({ ten: sp.ten, link: "/san-pham?q=" + encodeURIComponent(sp.ten) }));
   }
 
   function muiTenDrill() {

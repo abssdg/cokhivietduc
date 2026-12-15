@@ -1,23 +1,26 @@
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php require_once __DIR__ . '/../includes/seo.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chính sách - Inox Việt Đức</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
-    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/info-page.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
+    <?php seo_head(['title' => 'Chính sách bảo hành, đổi trả & giao hàng', 'description' => 'Chính sách bảo hành, đổi trả, vận chuyển và thanh toán khi mua sản phẩm inox tại Cơ Khí Inox Việt Đức.', 'path' => '/chinh-sach']); ?>
+    <link rel="stylesheet" href="/assets/css/colors.css">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
+    <link rel="stylesheet" href="/assets/css/footer.css">
+    <link rel="stylesheet" href="/assets/css/info-page.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
 
-    <script src="../assets/js/router.js?v=4" defer></script>
-    <script src="../assets/js/category-menu.js?v=18" defer></script>
-    <script src="../assets/js/mobile-bar.js?v=8" defer></script>
-    <script src="../assets/js/back-to-top.js" defer></script>
-    <script src="../assets/js/contact-float.js?v=4" defer></script>
-    <script src="../assets/js/info-page.js" defer></script>
-    <script src="../assets/js/active-menu.js" defer></script>
+    <script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+    <script src="/assets/js/category-menu.js?v=20" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
+    <script src="/assets/js/back-to-top.js" defer></script>
+    <script src="/assets/js/contact-float.js?v=4" defer></script>
+    <script src="/assets/js/info-page.js" defer></script>
+    <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -26,7 +29,7 @@
         <div class="container">
 
             <nav class="ip-breadcrumb" aria-label="Breadcrumb">
-                <a href="trangchu.php">Trang chủ</a>
+                <a href="/">Trang chủ</a>
                 <span>/</span>
                 <span>Chính sách</span>
             </nav>
@@ -111,7 +114,7 @@
                     <div class="ip-cta">
                         <div>
                             <strong>Cần giải đáp thêm về chính sách?</strong>
-                            <span>Xem mục <a href="huongdan.php">Hướng dẫn</a> hoặc liên hệ trực tiếp với chúng tôi.</span>
+                            <span>Xem mục <a href="/huong-dan">Hướng dẫn</a> hoặc liên hệ trực tiếp với chúng tôi.</span>
                         </div>
                         <a href="tel:0938524622" class="btn">0938 524 622</a>
                     </div>

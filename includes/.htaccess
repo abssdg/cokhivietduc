@@ -1,0 +1,2 @@
+# Thư mục chỉ chứa file để include, không cho mở trực tiếp (Apache)
+Require all denied

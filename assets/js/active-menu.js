@@ -1,11 +1,4 @@
 (function () {
-  // Trang con không có mục menu riêng thì sáng mục "cha" của nó
-  const PARENT = {
-    "chitietsp.php":      "sanpham.php",   // chi tiết sản phẩm -> Sản phẩm mới
-    "chitietbaiviet.php": "tintuc.php"     // chi tiết bài viết -> Tin tức
-  };
-  const TRANG_CHU = "trangchu.php";
-
   // Các nhóm link cần đánh dấu (menu chính, Hướng dẫn | Chính sách, menu điện thoại)
   const NHOM = [".nav-menu a", ".top-links a", ".mb-sheet-list a"];
 
@@ -13,15 +6,16 @@
     return raw && !raw.startsWith("#") && !/^(tel|mailto|javascript):/i.test(raw);
   }
 
-  function tenFile(url) {
-    let f = url.pathname.split("/").pop().toLowerCase();
-    if (!f || f === "index.php") f = TRANG_CHU;
-    return f;
+  // Trang con không có mục menu riêng thì sáng mục "cha" của nó
+  function mucCha(url) {
+    const p = url.pathname;
+    if (/^\/(san-pham|san-pham-moi|danh-muc)(\/|$)/.test(p)) return "/san-pham-moi";
+    if (/^\/tin-tuc(\/|$)/.test(p)) return "/tin-tuc";
+    return p;
   }
 
   function danhDau() {
-    const hienTai = tenFile(new URL(location.href));
-    const trang   = PARENT[hienTai] || hienTai;
+    const trang = mucCha(new URL(location.href));
 
     NHOM.forEach(function (sel) {
       const links = Array.from(document.querySelectorAll(sel));
@@ -36,10 +30,10 @@
         const raw = a.getAttribute("href");
         if (!hopLe(raw)) return false;
         const u = new URL(raw, location.href);
-        return u.origin === location.origin && tenFile(u) === trang;
+        return u.origin === location.origin && mucCha(u) === trang;
       });
 
-      // Link có #neo (ví dụ lienhe.php) chỉ sáng khi đúng #neo đang mở
+      // Link có #neo (ví dụ /lien-he) chỉ sáng khi đúng #neo đang mở
       const theoNeo = cung.find(function (a) {
         return location.hash && new URL(a.getAttribute("href"), location.href).hash === location.hash;
       });

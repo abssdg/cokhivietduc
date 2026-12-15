@@ -11,8 +11,11 @@ $data = body_json();
 $current = strval($data['currentPassword'] ?? '');
 $newPass = strval($data['newPassword'] ?? '');
 
-if (strlen($newPass) < 6) {
-    json_out(['error' => 'Mật khẩu mới cần ít nhất 6 ký tự.'], 422);
+if ($newPass === 'admin123') {
+    json_out(['error' => 'Không được dùng lại mật khẩu mặc định.'], 422);
+}
+if (strlen($newPass) < 8) {
+    json_out(['error' => 'Mật khẩu mới cần ít nhất 8 ký tự.'], 422);
 }
 
 $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE id = ?");
@@ -25,5 +28,7 @@ if (!$user || !password_verify($current, $user['password_hash'])) {
 
 $upd = $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?");
 $upd->execute([password_hash($newPass, PASSWORD_DEFAULT), (int)$user['id']]);
+$_SESSION['phai_doi_mk'] = false;
+session_regenerate_id(true);
 
 json_out(['ok' => true]);

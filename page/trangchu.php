@@ -1,50 +1,39 @@
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php require_once __DIR__ . '/../includes/seo.php'; ?>
 <?php
-$guiNhanLoi = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $dichVu = trim($_POST['dichVu'] ?? '');
-    $message = trim($_POST['message'] ?? '');
-    if ($name !== '' && $phone !== '') {
-        require_once __DIR__ . '/../api/db.php';
-        $pdo = db_pdo();
-        $noi = trim(($dichVu !== '' ? $dichVu : '') . (($dichVu !== '' && $message !== '') ? ' — ' : '') . ($message !== '' ? $message : ''));
-        $stmt = $pdo->prepare("INSERT INTO khachHang (ten, email, sdt, noi_dung) VALUES (?, '', ?, ?)");
-        $stmt->execute([$name, $phone, $noi]);
-        $guiNhanLoi = 'Đã gửi thông tin. Chúng tôi sẽ liên hệ lại với bạn sớm nhất.';
-    } else {
-        $guiNhanLoi = 'Vui lòng nhập họ và tên và số điện thoại.';
-    }
-}
+require_once __DIR__ . '/../includes/form-lien-he.php';
+$guiNhanLoi = lh_xu_ly('nhanh');
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Việt Đức – Giao diện trang chủ</title>
+    <?php seo_head(['title' => 'Cơ Khí Inox Việt Đức – Sản xuất & gia công inox theo yêu cầu tại TP.HCM', 'description' => 'Xưởng Cơ Khí Inox Việt Đức sản xuất cột cờ inox, bể tách mỡ, bàn, tủ, kệ, thùng rác, hố ga inox và gia công inox theo yêu cầu tại TP.HCM. Giá tại xưởng, bảo hành dài hạn, giao hàng toàn quốc.', 'path' => '/', 'jsonld' => [seo_ld_doanh_nghiep(), ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => SEO_TEN_SITE, 'url' => seo_goc() . '/', 'potentialAction' => ['@type' => 'SearchAction', 'target' => seo_url('/san-pham') . '?q={search_term_string}', 'query-input' => 'required name=search_term_string']]]]); ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="../assets/css/colors.css">
-<link rel="stylesheet" href="../assets/css/trangchu.css?v=17">
-<link rel="stylesheet" href="../assets/css/menu.css?v=2">
-<link rel="stylesheet" href="../assets/css/footer.css">
-<link rel="stylesheet" href="../assets/css/about.css?v=2">
-<link rel="stylesheet" href="../assets/css/animation.css">
-<link rel="stylesheet" href="../assets/css/responsive.css?v=4"> 
-<link rel="stylesheet" href="../assets/css/slider.css">
-<script src="../assets/js/router.js?v=4" defer></script>
-<script src="../assets/js/scroll-reveal.js" defer></script>
-<script src="../assets/js/contact-float.js?v=4" defer></script>
-<script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/category-menu.js?v=18" defer></script>
-<script src="../assets/js/mobile-bar.js?v=8" defer></script>
-<script src="../assets/js/active-menu.js" defer></script>
-<script src="../assets/js/site-data.js?v=14" defer></script>
-<script src="../assets/js/site-render.js?v=16" defer></script>
-<script src="../assets/js/slider.js" defer></script>
+<link rel="stylesheet" href="/assets/css/colors.css">
+<link rel="stylesheet" href="/assets/css/trangchu.css?v=17">
+<link rel="stylesheet" href="/assets/css/menu.css?v=2">
+<link rel="stylesheet" href="/assets/css/footer.css">
+<link rel="stylesheet" href="/assets/css/about.css?v=2">
+<link rel="stylesheet" href="/assets/css/animation.css">
+<link rel="stylesheet" href="/assets/css/responsive.css?v=4"> 
+<link rel="stylesheet" href="/assets/css/slider.css">
+<script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+<script src="/assets/js/scroll-reveal.js" defer></script>
+<script src="/assets/js/contact-float.js?v=4" defer></script>
+<script src="/assets/js/back-to-top.js" defer></script>
+<script src="/assets/js/category-menu.js?v=20" defer></script>
+<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/active-menu.js?v=2" defer></script>
+<script src="/assets/js/site-data.js?v=15" defer></script>
+<script src="/assets/js/site-render.js?v=20" defer></script>
+<script src="/assets/js/slider.js" defer></script>
 </head>
 <body>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
+    <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0">Cơ Khí Inox Việt Đức – sản xuất và gia công inox theo yêu cầu</h1>
 
 <!-- 1. BANNER: lấy từ DB (quản lí ở /admin/banner/) -->
 <?php
@@ -72,12 +61,12 @@ try {
 }
 if (!$bannersSlider && !$bannersSide) {
     $bannersSlider = [
-        ['tieu_de' => 'Banner 1', 'url' => '/assets/images/anh1.png', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 1', 'url' => '/assets/images/anh1.webp', 'lien_ket' => ''],
     ];
     $bannersSide = [
-        ['tieu_de' => 'Banner 2', 'url' => '/assets/images/anh2.png', 'lien_ket' => ''],
-        ['tieu_de' => 'Banner 3', 'url' => '/assets/images/anh3.png', 'lien_ket' => ''],
-        ['tieu_de' => 'Banner 4', 'url' => '/assets/images/anh4.png', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 2', 'url' => '/assets/images/anh2.webp', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 3', 'url' => '/assets/images/anh3.webp', 'lien_ket' => ''],
+        ['tieu_de' => 'Banner 4', 'url' => '/assets/images/anh4.webp', 'lien_ket' => ''],
     ];
 }
 ?>
@@ -85,16 +74,16 @@ if (!$bannersSlider && !$bannersSide) {
   <div class="anh lon" data-slider>
     <?php foreach ($bannersSlider as $bn): ?>
       <?php if (!empty($bn['lien_ket'])): ?>
-        <a href="<?= htmlspecialchars((string)$bn['lien_ket']) ?>"><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a>
+        <a href="<?= htmlspecialchars(url_lien_ket($bn['lien_ket'])) ?>"><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a>
       <?php else: ?>
-        <img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>">
+        <img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>">
       <?php endif; ?>
     <?php endforeach; ?>
   </div>
   <?php if ($bannersSide): ?>
   <div class="side">
     <?php foreach (array_slice($bannersSide, 0, 3) as $bn): ?>
-      <div class="anh nho"><?php if (!empty($bn['lien_ket'])): ?><a href="<?= htmlspecialchars((string)$bn['lien_ket']) ?>"><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a><?php else: ?><img src="<?= htmlspecialchars((string)$bn['url']) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"><?php endif; ?></div>
+      <div class="anh nho"><?php if (!empty($bn['lien_ket'])): ?><a href="<?= htmlspecialchars(url_lien_ket($bn['lien_ket'])) ?>"><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a><?php else: ?><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"><?php endif; ?></div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
@@ -129,13 +118,13 @@ if (!$bannersSlider && !$bannersSide) {
           Chúng tôi lấy độ bền bỉ của sản phẩm và sự hài lòng của khách hàng 
           làm thước đo giá trị cho từng công trình.</p>
         <div class="ic">
-          <div><div class="anh"><img src="../assets/icons/tieu-chuan-chat-luong.png" alt=""></div>Tiêu chuẩn chất lượng</div>
-          <div><div class="anh"><img src="../assets/icons/giao-hang-mien-phi-2km.png" alt=""></div>Giao hàng miễn phí 2km</div>
-          <div><div class="anh"><img src="../assets/icons/doi-tra-linh-hoat.png" alt=""></div>Đổi trả linh hoạt</div>
-          <div><div class="anh"><img src="../assets/icons/gia-cong-theo-yeu-cau.png" alt=""></div>Gia công theo yêu cầu</div>
+          <div><div class="anh"><img src="/assets/icons/tieu-chuan-chat-luong.png" alt=""></div>Tiêu chuẩn chất lượng</div>
+          <div><div class="anh"><img src="/assets/icons/giao-hang-mien-phi-2km.png" alt=""></div>Giao hàng miễn phí 2km</div>
+          <div><div class="anh"><img src="/assets/icons/doi-tra-linh-hoat.png" alt=""></div>Đổi trả linh hoạt</div>
+          <div><div class="anh"><img src="/assets/icons/gia-cong-theo-yeu-cau.png" alt=""></div>Gia công theo yêu cầu</div>
         </div>
       </div>
-      <div class="anh cuon"><img src="../assets/images/cuon-thep.png" alt="Cuộn th"></div>
+      <div class="anh cuon"><img src="/assets/images/cuon-thep.webp" alt="Cuộn th"></div>
     </div>
   </div>
 </section>
@@ -217,11 +206,11 @@ try {
 }
 if (!$danhMucNoiBat) {
     $danhMucNoiBat = [
-        ['ten' => 'Cột cờ inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
-        ['ten' => 'Bể tách mỡ', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
-        ['ten' => 'Thùng rác inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
-        ['ten' => 'Bàn inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
-        ['ten' => 'Bồn rửa inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.png'],
+        ['ten' => 'Cột cờ inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['ten' => 'Bể tách mỡ', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['ten' => 'Thùng rác inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['ten' => 'Bàn inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['ten' => 'Bồn rửa inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
     ];
 }
 ?>
@@ -241,7 +230,7 @@ if (!$danhMucNoiBat) {
             $clsNb .= ' nb-rong-4';
         }
         ?>
-      <a class="<?= $clsNb ?>" href="sanpham.php?cat=<?= htmlspecialchars(urlencode((string)$catNb['ten'])) ?>"><div class="anh"><img src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
+      <a class="<?= $clsNb ?>" href="<?= url_danh_muc((string)$catNb['ten']) ?>"><div class="anh"><img src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
       <?php endforeach; ?>
     </div>
   </div>
@@ -260,12 +249,12 @@ if (!$danhMucNoiBat) {
             </div>
 
             <div class="partners-list">
-                <img src="../assets/images/clients-and-partners.png" alt="Pulsar">
-                <img src="../assets/images/clients-and-partners.png" alt="Wilmousse">
-                <img src="../assets/images/clients-and-partners.png" alt="MelGeek">
-                <img src="../assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="../assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="../assets/images/clients-and-partners.png" alt="Filco">
+                <img src="/assets/images/clients-and-partners.png" alt="Pulsar">
+                <img src="/assets/images/clients-and-partners.png" alt="Wilmousse">
+                <img src="/assets/images/clients-and-partners.png" alt="MelGeek">
+                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img src="/assets/images/clients-and-partners.png" alt="Filco">
             </div>
         </div>
     </section>
@@ -278,9 +267,9 @@ if (!$danhMucNoiBat) {
     <!-- Bài viết mới nhất: tự điền từ dữ liệu bởi site-render.js -->
     <div class="tin" id="tinTrangChu"></div>
     <div class="giua">
-      <a class="btn" href="tintuc.php">
+      <a class="btn" href="/tin-tuc">
         Xem tất cả bài viết
-        <img class="arrow" src="../assets/icons/arrow-down-icon.png" alt="">
+        <img class="arrow" src="/assets/icons/arrow-down-icon.png" alt="">
       </a>
     </div>
   </div>
@@ -302,6 +291,7 @@ if (!$danhMucNoiBat) {
       <label>Số điện thoại<input type="tel" name="phone" placeholder="Nhập số điện thoại*"></label>
       <label>Nhập dịch vụ hoặc sản phẩm cần báo giá<input type="text" name="dichVu" placeholder="Nhập dịch vụ hoặc sản phẩm cần báo giá"></label>
       <label>Mô tả<textarea rows="3" name="message" placeholder="Nhập mô tả"></textarea></label>
+      <?php lh_truong_an(); ?>
       <button type="submit">Đăng ký nhận thông tin tư vấn</button>
     </form>
     <?php if ($guiNhanLoi !== ''): ?>

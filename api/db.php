@@ -9,11 +9,29 @@
      quản trị, mục Cài đặt).
    ========================================================= */
 
-const DB_HOST = '127.0.0.1';
-const DB_PORT = 3306;
-const DB_NAME = 'cokhivietduc';
-const DB_USER = 'root';
-const DB_PASS = '';
+// Thông số thật đặt trong api/config.php (không đưa lên git, xem
+// api/config.example.php). Thiếu file thì dùng mặc định XAMPP bên dưới.
+if (is_file(__DIR__ . '/config.php')) {
+    require __DIR__ . '/config.php';
+}
+defined('DB_HOST') || define('DB_HOST', '127.0.0.1');
+defined('DB_PORT') || define('DB_PORT', 3306);
+defined('DB_NAME') || define('DB_NAME', 'cokhivietduc');
+defined('DB_USER') || define('DB_USER', 'root');
+defined('DB_PASS') || define('DB_PASS', '');
+
+/* Phiên bản cấu trúc DB. MỖI KHI sửa db_create_tables() (thêm bảng,
+   thêm cột, migrate...) hãy tăng số này để lần request kế tiếp tự
+   chạy lại phần tạo bảng/migrate. */
+const DB_SCHEMA_VERSION = '2026-12-15.1';
+
+/* Đọc một tham số GET/POST dạng chuỗi. Ai gửi mảng (vd ?cat[]=x) thì
+   coi như không gửi, tránh cảnh báo "Array to string conversion". */
+function tham_so(array $nguon, $khoa, $macDinh = '')
+{
+    $v = $nguon[$khoa] ?? null;
+    return is_string($v) || is_int($v) ? (string)$v : (string)$macDinh;
+}
 
 function json_out($data, $status = 200)
 {
@@ -21,6 +39,25 @@ function json_out($data, $status = 200)
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/* Trả JSON công khai (danh sách sản phẩm/bài viết/danh mục) có ETag:
+   trình duyệt gửi lại If-None-Match, dữ liệu không đổi thì trả 304
+   rỗng thay vì tải lại toàn bộ. */
+function json_out_public($data)
+{
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+    $etag = '"' . md5($json) . '"';
+    header('Cache-Control: public, max-age=0, must-revalidate');
+    header('ETag: ' . $etag);
+    $ifNone = trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+    if ($ifNone !== '' && $ifNone === $etag) {
+        http_response_code(304);
+        exit;
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    echo $json;
     exit;
 }
 
@@ -46,6 +83,140 @@ function admin_session()
         session_start();
     }
     kiem_tra_nguon_yeu_cau();
+    bat_buoc_doi_mat_khau();
+}
+
+/* Còn dùng mật khẩu mặc định (admin123) thì chỉ được vào trang Cài đặt
+   để đổi mật khẩu; mọi trang/API quản trị khác bị chặn cho tới khi đổi. */
+function bat_buoc_doi_mat_khau()
+{
+    if (empty($_SESSION['admin_id']) || empty($_SESSION['phai_doi_mk'])) {
+        return;
+    }
+    $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $choPhep = [
+        '/api/change-password.php', '/api/logout.php', '/api/me.php',
+        '/api/login.php', '/admin/settings/index.php',
+    ];
+    if (in_array($script, $choPhep, true)) {
+        return;
+    }
+    if (strpos($script, '/api/') === 0) {
+        json_out(['error' => 'Bạn cần đổi mật khẩu mặc định trước (mục Cài đặt).'], 403);
+    }
+    header('Location: /admin/settings/?doimk=1');
+    exit;
+}
+
+/* Giới hạn số lần thao tác theo khoá (vd 'login:IP') trong một khoảng
+   thời gian — dùng cho chống dò mật khẩu và chống spam form. */
+function gioi_han_vuot(PDO $pdo, $khoa, $toiDa, $giay)
+{
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM rate_limits WHERE khoa = ? AND at > (NOW() - INTERVAL ? SECOND)"
+    );
+    $stmt->execute([$khoa, (int)$giay]);
+    return (int)$stmt->fetchColumn() >= $toiDa;
+}
+
+function gioi_han_ghi(PDO $pdo, $khoa)
+{
+    $pdo->prepare("INSERT INTO rate_limits (khoa) VALUES (?)")->execute([$khoa]);
+    // Dọn bản ghi cũ hơn 1 ngày (thỉnh thoảng)
+    if (random_int(1, 50) === 1) {
+        $pdo->exec("DELETE FROM rate_limits WHERE at < (NOW() - INTERVAL 1 DAY)");
+    }
+}
+
+function gioi_han_xoa(PDO $pdo, $khoa)
+{
+    $pdo->prepare("DELETE FROM rate_limits WHERE khoa = ?")->execute([$khoa]);
+}
+
+function ip_khach()
+{
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+}
+
+/* Lọc HTML nội dung (từ Quill) trước khi lưu: chỉ giữ thẻ/thuộc tính
+   an toàn, bỏ script/iframe lạ/on*=, link javascript:... */
+function loc_html($html)
+{
+    $html = (string)$html;
+    if (trim($html) === '' || !preg_match('/<[a-z!\/]/i', $html)) {
+        return $html; // văn bản thường: JS tự escape khi hiển thị
+    }
+    $theChoPhep = ['p','br','strong','b','em','i','u','s','strike','del','h1','h2','h3','h4','h5','h6',
+        'ul','ol','li','a','img','blockquote','pre','code','span','sub','sup','table','thead','tbody',
+        'tfoot','tr','td','th','caption','figure','figcaption','hr','div','iframe'];
+    $theXoaHan = ['script','style','object','embed','form','input','button','textarea','select',
+        'option','link','meta','base','svg','math','frame','frameset','applet','template','noscript'];
+    $thuocTinh = ['href','src','alt','title','class','target','rel','width','height','colspan',
+        'rowspan','style','allowfullscreen','frameborder','loading'];
+
+    if (!class_exists('DOMDocument')) {
+        return strip_tags($html, '<' . implode('><', array_diff($theChoPhep, ['iframe'])) . '>');
+    }
+    $doc = new DOMDocument();
+    $cu = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="utf-8"?><div>' . $html . '</div>',
+        LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    libxml_use_internal_errors($cu);
+
+    $goc = null;
+    foreach ($doc->childNodes as $n) {
+        if ($n instanceof DOMElement) { $goc = $n; break; }
+    }
+    if (!$goc) {
+        return '';
+    }
+
+    $loc = function (DOMNode $node) use (&$loc, $theChoPhep, $theXoaHan, $thuocTinh) {
+        foreach (iterator_to_array($node->childNodes) as $con) {
+            if ($con instanceof DOMComment) { $node->removeChild($con); continue; }
+            if (!($con instanceof DOMElement)) { continue; }
+            $ten = strtolower($con->nodeName);
+            if (in_array($ten, $theXoaHan, true)) { $node->removeChild($con); continue; }
+            if ($ten === 'iframe') {
+                $src = $con->getAttribute('src');
+                if (!preg_match('#^https://(www\.)?(youtube\.com|youtube-nocookie\.com)/embed/#i', $src)) {
+                    $node->removeChild($con); continue;
+                }
+            }
+            $loc($con);
+            if (!in_array($ten, $theChoPhep, true)) {
+                // Thẻ lạ: bỏ thẻ, giữ nội dung bên trong
+                while ($con->firstChild) { $node->insertBefore($con->firstChild, $con); }
+                $node->removeChild($con);
+                continue;
+            }
+            foreach (iterator_to_array($con->attributes) as $attr) {
+                $an = strtolower($attr->nodeName);
+                $giaTri = trim($attr->nodeValue);
+                // Quill dùng <li data-list="..."> để phân biệt chấm đầu dòng,
+                // đánh số và checklist: giữ lại đúng các giá trị này.
+                if ($an === 'data-list' && $ten === 'li'
+                    && in_array($giaTri, ['bullet', 'ordered', 'checked', 'unchecked'], true)) {
+                    continue;
+                }
+                $bo = !in_array($an, $thuocTinh, true)
+                    || (($an === 'href' || $an === 'src') && !url_an_toan($giaTri))
+                    || ($an === 'style' && preg_match('/expression|javascript|url\s*\(|@import|behavior/i', $giaTri));
+                if ($bo) { $con->removeAttribute($attr->nodeName); }
+            }
+            if ($ten === 'a' && strtolower($con->getAttribute('target')) === '_blank') {
+                $con->setAttribute('rel', 'noopener noreferrer');
+            }
+        }
+    };
+    $loc($goc);
+
+    $ra = '';
+    foreach ($goc->childNodes as $con) {
+        $ra .= $doc->saveHTML($con);
+    }
+    return $ra;
 }
 
 /* Chống CSRF: mọi yêu cầu ghi (POST/PUT/DELETE...) vào khu quản trị
@@ -98,7 +269,10 @@ function require_admin()
     }
 }
 
-function db_pdo()
+/* Mất kết nối: mặc định trả JSON lỗi và dừng (cho API/admin). Trang
+   công khai gọi db_pdo(true) để nhận ngoại lệ và tự xử lý, không đưa
+   JSON thô ra cho khách. */
+function db_pdo($nemLoi = false)
 {
     static $pdo = null;
     if ($pdo !== null) {
@@ -111,35 +285,48 @@ function db_pdo()
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
 
+    $dsnGoc = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT;
     try {
-        $base = new PDO(
-            'mysql:host=' . DB_HOST . ';port=' . DB_PORT,
-            DB_USER,
-            DB_PASS,
-            $options
-        );
-        $base->exec(
-            "CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "`" .
-            " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        );
-
-        $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';port=' . DB_PORT .
-            ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER,
-            DB_PASS,
-            $options
-        );
+        try {
+            $pdo = new PDO($dsnGoc . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, $options);
+        } catch (PDOException $e) {
+            // 1049 = database chưa tồn tại: tạo mới (chỉ xảy ra lần đầu)
+            if ((int)($e->errorInfo[1] ?? 0) !== 1049) {
+                throw $e;
+            }
+            $base = new PDO($dsnGoc, DB_USER, DB_PASS, $options);
+            $base->exec(
+                "CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "`" .
+                " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            );
+            $base = null;
+            $pdo = new PDO($dsnGoc . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, $options);
+        }
     } catch (Throwable $e) {
         error_log('Kết nối MySQL lỗi: ' . $e->getMessage());
-        json_out([
-            'error' => 'Không kết nối được MySQL. Hãy kiểm tra XAMPP đã bật MySQL chưa ' .
-                       '(127.0.0.1:' . DB_PORT . ', user ' . DB_USER . ').',
-        ], 500);
+        if ($nemLoi) {
+            throw new RuntimeException('Không kết nối được cơ sở dữ liệu.');
+        }
+        json_out(['error' => 'Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.'], 500);
     }
 
-    db_create_tables($pdo);
-    db_seed_if_needed($pdo);
+    // Tạo bảng / migrate / nạp dữ liệu mẫu CHỈ khi phiên bản schema
+    // trong DB khác DB_SCHEMA_VERSION — không chạy lại mỗi request.
+    $phienBan = false;
+    try {
+        $phienBan = $pdo->query("SELECT `v` FROM meta WHERE `k` = 'schema_version'")->fetchColumn();
+    } catch (Throwable $e) {
+        $phienBan = false; // chưa có bảng meta
+    }
+    if ((string)$phienBan !== DB_SCHEMA_VERSION) {
+        db_create_tables($pdo);
+        db_seed_if_needed($pdo);
+        db_migrate_webp($pdo);
+        $pdo->prepare(
+            "INSERT INTO meta (`k`, `v`) VALUES ('schema_version', ?)
+             ON DUPLICATE KEY UPDATE `v` = VALUES(`v`)"
+        )->execute([DB_SCHEMA_VERSION]);
+    }
 
     return $pdo;
 }
@@ -195,6 +382,36 @@ function lay_banners(PDO $pdo, $viTri = '')
     )->fetchAll();
 }
 
+/* Ảnh PNG lớn trong assets/images đã có bản .webp nhẹ hơn: đổi đường
+   dẫn đã lưu trong DB sang .webp (file .png gốc vẫn giữ lại). */
+function db_migrate_webp(PDO $pdo)
+{
+    $doi = [];
+    foreach (glob(dirname(__DIR__) . '/assets/images/*.webp') ?: [] as $f) {
+        $ten = basename($f, '.webp');
+        if (is_file(dirname(__DIR__) . '/assets/images/' . $ten . '.png')) {
+            $doi['assets/images/' . $ten . '.png'] = 'assets/images/' . $ten . '.webp';
+        }
+    }
+    if (!$doi) {
+        return;
+    }
+    $cot = [
+        'products' => ['anh', 'anh_phu', 'noi_dung'],
+        'articles' => ['anh', 'noi_dung'],
+        'product_categories' => ['anh'],
+        'site_banners' => ['url'],
+    ];
+    foreach ($cot as $bang => $dsCot) {
+        foreach ($dsCot as $c) {
+            $stmt = $pdo->prepare("UPDATE `$bang` SET `$c` = REPLACE(`$c`, ?, ?) WHERE `$c` LIKE ?");
+            foreach ($doi as $cu => $moi) {
+                $stmt->execute([$cu, $moi, '%' . $cu . '%']);
+            }
+        }
+    }
+}
+
 function db_create_tables(PDO $pdo)
 {
     $pdo->exec(
@@ -248,6 +465,14 @@ function db_create_tables(PDO $pdo)
             username VARCHAR(50) NOT NULL UNIQUE,
             password_hash VARCHAR(255) NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
+    );
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS rate_limits (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            khoa VARCHAR(100) NOT NULL,
+            at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_khoa_at (khoa, at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
     );
     $pdo->exec(
@@ -350,10 +575,10 @@ function db_create_tables(PDO $pdo)
             "INSERT INTO site_banners (tieu_de, url, vi_tri, sort_order) VALUES (?, ?, ?, ?)"
         );
         $macDinhBanner = [
-            ['Banner 1', '/assets/images/anh1.png', 'slider', 10],
-            ['Banner 2', '/assets/images/anh2.png', 'side', 20],
-            ['Banner 3', '/assets/images/anh3.png', 'side', 30],
-            ['Banner 4', '/assets/images/anh4.png', 'side', 40],
+            ['Banner 1', '/assets/images/anh1.webp', 'slider', 10],
+            ['Banner 2', '/assets/images/anh2.webp', 'side', 20],
+            ['Banner 3', '/assets/images/anh3.webp', 'side', 30],
+            ['Banner 4', '/assets/images/anh4.webp', 'side', 40],
         ];
         foreach ($macDinhBanner as $bnMacDinh) {
             $stmtBanner->execute($bnMacDinh);
@@ -490,9 +715,9 @@ function normalize_product($data)
         'danhMuc' => strval($data['danhMuc'] ?? 'Sản phẩm khác'),
         'noiBat' => !empty($data['noiBat']),
         'macDinh' => !empty($data['macDinh']),
-        'moTa' => strval($data['moTa'] ?? ''),
+        'moTa' => loc_html(strval($data['moTa'] ?? '')),
         'thongSo' => array_map('strval', $ts),
-        'noiDung' => strval($data['noiDung'] ?? ''),
+        'noiDung' => loc_html(strval($data['noiDung'] ?? '')),
     ];
 }
 
@@ -510,7 +735,7 @@ function normalize_article($data)
             ? array_map('strval', $data['tags']) : [],
         'macDinh' => !empty($data['macDinh']),
         'noiBat' => !empty($data['noiBat']),
-        'noiDung' => strval($data['noiDung'] ?? ''),
+        'noiDung' => loc_html(strval($data['noiDung'] ?? '')),
     ];
 }
 

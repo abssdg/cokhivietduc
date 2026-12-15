@@ -227,7 +227,10 @@
   function textSangHTML(text) {
     var raw = String(text || "").trim();
     if (!raw) return "";
-    if (/<\/?[a-z][\s\S]*>/i.test(raw)) return raw;
+    if (/<\/?[a-z][\s\S]*>/i.test(raw)) {
+      return raw.replace(/\b(href|src)="(?:\.\.\/|\.\/)?assets\//g, '$1="/assets/')
+        .replace(/\bhref="(?:\.\.\/page\/|page\/)?((?:trangchu|sanpham|tintuc|gioithieu|dichvu|lienhe|huongdan|chinhsach|chitietsp|chitietbaiviet)\.php)/g, 'href="/page/$1');
+    }
     return raw
       .split(/\n\s*\n/)
       .map(function (khoi) { return khoi.trim(); })

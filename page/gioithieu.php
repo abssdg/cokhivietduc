@@ -1,25 +1,27 @@
-
+<?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
+<?php require_once __DIR__ . '/../includes/seo.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giới thiệu - Inox Việt Đức</title>
-    <link rel="stylesheet" href="../assets/css/colors.css">
-    <link rel="stylesheet" href="../assets/css/about.css?v=2">
-    <link rel="stylesheet" href="../assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="../assets/css/footer.css">
-    <link rel="stylesheet" href="../assets/css/trangchu.css?v=14">
-    <link rel="stylesheet" href="../assets/css/animation.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
-<script src="../assets/js/router.js?v=4" defer></script>
-<script src="../assets/js/scroll-reveal.js" defer></script>
-<script src="../assets/js/back-to-top.js" defer></script>
-<script src="../assets/js/contact-float.js?v=4" defer></script> 
-<script src="../assets/js/about.js" defer></script>
-<script src="../assets/js/category-menu.js?v=18" defer></script>
-<script src="../assets/js/mobile-bar.js?v=8" defer></script>
-<script src="../assets/js/active-menu.js" defer></script>
+    <?php seo_head(['title' => 'Giới thiệu', 'description' => 'Giới thiệu Cơ Khí Inox Việt Đức: xưởng sản xuất và gia công inox tại TP.HCM với đội ngũ thợ lành nghề, máy móc hiện đại, nhận đơn hàng theo yêu cầu cho công trình, nhà hàng, bếp công nghiệp.', 'path' => '/gioi-thieu', 'jsonld' => [seo_ld_doanh_nghiep()]]); ?>
+    <link rel="stylesheet" href="/assets/css/colors.css">
+    <link rel="stylesheet" href="/assets/css/about.css?v=2">
+    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
+    <link rel="stylesheet" href="/assets/css/footer.css">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/animation.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+<script src="/assets/js/url.js?v=1" defer></script>
+<script src="/assets/js/router.js?v=5" defer></script>
+<script src="/assets/js/scroll-reveal.js" defer></script>
+<script src="/assets/js/back-to-top.js" defer></script>
+<script src="/assets/js/contact-float.js?v=4" defer></script> 
+<script src="/assets/js/about.js" defer></script>
+<script src="/assets/js/category-menu.js?v=20" defer></script>
+<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 <body>
 
@@ -32,7 +34,7 @@
         <div class="container">
 
             <div class="breadcrumb">
-                <a href="trangchu.php">Trang chủ</a>
+                <a href="/">Trang chủ</a>
                 <span>/</span>
                 <span>Giới thiệu Inox Việt Đức</span>
             </div>
@@ -40,7 +42,7 @@
             <div class="intro-grid">
 
                 <div class="intro-image">
-                    <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png"
+                    <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp"
                          alt="Nhà máy sản xuất Inox Việt Đức">
                 </div>
 
@@ -67,7 +69,7 @@
 
                     <a href="#certificationGrid" class="btn-outline">
                         Hồ sơ năng lực
-                        <img src="../assets/icons/Group 1000006053.png" alt="Mũi tên phải">
+                        <img src="/assets/icons/Group 1000006053.png" alt="Mũi tên phải">
                     </a>
                 </div>
 
@@ -114,7 +116,7 @@
             <div class="intro-more">
                 <button type="button" class="intro-toggle" id="introToggle" aria-expanded="false" aria-controls="introDesc">
                     <span class="toggle-text">Xem tất cả bài viết</span>
-                    <img class="arrow" src="../assets/icons/arrow-down-icon.png" alt="">
+                    <img class="arrow" src="/assets/icons/arrow-down-icon.png" alt="">
                 </button>
             </div>
 
@@ -145,7 +147,7 @@
 
                     <div class="core-card">
                         <div class="core-icon">
-                            <img src="../assets/icons/tieu-chuan-chat-luong.png" alt="Chất lượng hàng đầu">
+                            <img src="/assets/icons/tieu-chuan-chat-luong.png" alt="Chất lượng hàng đầu">
                         </div>
                         <div>
                             <h3>Chất Lượng Hàng Đầu</h3>
@@ -158,7 +160,7 @@
 
                     <div class="core-card">
                         <div class="core-icon">
-                            <img src="../assets/icons/giao-hang-mien-phi-2km.png" alt="Giá gốc tại xưởng">
+                            <img src="/assets/icons/giao-hang-mien-phi-2km.png" alt="Giá gốc tại xưởng">
                         </div>
                         <div>
                             <h3>Giá Gốc Tại Xưởng</h3>
@@ -171,7 +173,7 @@
 
                     <div class="core-card">
                         <div class="core-icon">
-                            <img src="../assets/icons/doi-tra-linh-hoat.png" alt="Tiến độ chính xác">
+                            <img src="/assets/icons/doi-tra-linh-hoat.png" alt="Tiến độ chính xác">
                         </div>
                         <div>
                             <h3>Tiến Độ Chính Xác</h3>
@@ -184,7 +186,7 @@
 
                     <div class="core-card">
                         <div class="core-icon">
-                            <img src="../assets/icons/gia-cong-theo-yeu-cau.png" alt="Tiến độ chính xác">
+                            <img src="/assets/icons/gia-cong-theo-yeu-cau.png" alt="Tiến độ chính xác">
 
                         </div>
                         <div>
@@ -211,7 +213,7 @@
             <div class="vision-grid">
 
                 <div class="vision-image">
-                    <img src="../assets/images/huong-dan-thi-cong-do-be-tong-ho-mong-cot-co.png"
+                    <img src="/assets/images/huong-dan-thi-cong-do-be-tong-ho-mong-cot-co.webp"
                          alt="Sản phẩm inox Việt Đức">
                 </div>
 
@@ -275,7 +277,7 @@
                 </div>
 
                 <div class="mission-image">
-                    <img src="../assets/images/huong-dan-thi-cong-do-be-tong-ho-mong-cot-co.png"
+                    <img src="/assets/images/huong-dan-thi-cong-do-be-tong-ho-mong-cot-co.webp"
                          alt="Quy trình gia công inox">
                 </div>
 
@@ -301,7 +303,7 @@
 
                 <article class="certification-card">
                     <div class="certification-image">
-                        <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png"
+                        <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp"
                              alt="Hồ sơ năng lực sản xuất">
                     </div>
 
@@ -316,7 +318,7 @@
 
                 <article class="certification-card">
                     <div class="certification-image">
-                        <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png"
+                        <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp"
                              alt="Chứng nhận ISO">
                     </div>
 
@@ -331,7 +333,7 @@
 
                 <article class="certification-card">
                     <div class="certification-image">
-                        <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png    "
+                        <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp"
                              alt="Chứng nhận chất lượng inox">
                     </div>
 
@@ -346,7 +348,7 @@
 
                 <article class="certification-card">
                     <div class="certification-image">
-                        <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png"
+                        <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp"
                              alt="Hồ sơ năng lực công nghệ">
                     </div>
 
@@ -379,12 +381,12 @@
             </div>
 
             <div class="partners-list">
-                <img src="../assets/images/clients-and-partners.png" alt="Pulsar">
-                <img src="../assets/images/clients-and-partners.png" alt="Wilmousse">
-                <img src="../assets/images/clients-and-partners.png" alt="MelGeek">
-                <img src="../assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="../assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="../assets/images/clients-and-partners.png" alt="Filco">
+                <img src="/assets/images/clients-and-partners.png" alt="Pulsar">
+                <img src="/assets/images/clients-and-partners.png" alt="Wilmousse">
+                <img src="/assets/images/clients-and-partners.png" alt="MelGeek">
+                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img src="/assets/images/clients-and-partners.png" alt="Filco">
             </div>
 
         </div>
@@ -405,14 +407,14 @@
 
                 <!-- MAP -->
                 <div class="market-map">
-                    <img src="../assets/images/ban-do.png"
+                    <img src="/assets/images/ban-do.png"
                          alt="Bản đồ thị phần Inox Việt Đức">
                 </div>
 
                 <!-- MARKET INFORMATION -->
                 <div class="market-list">
                 <a href="#" class="market-card">
-                    <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png" alt="Tổng kho inox">
+                    <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp" alt="Tổng kho inox">
                     <div>
                         <h3>Tổng kho &amp; Phân phối Inox 304 tại TPHCM &amp; Miền Nam</h3>
                         <p>Cung ứng và phân phối các dòng sản phẩm inox chất lượng, đáp ứng mọi tiêu chuẩn thiết bị công nghiệp và gia công.</p>
@@ -420,7 +422,7 @@
                 </a>
 
                 <a href="#" class="market-card">
-                    <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png" alt="Chi nhánh miền Trung">
+                    <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp" alt="Chi nhánh miền Trung">
                     <div>
                         <h3>Chi nhánh &amp; Đối tác phân phối tại Miền Trung</h3>
                         <p>Cung ứng sản phẩm cơ khí inox, cột cờ ngoài trời và hệ thống thiết bị công nghiệp cho các dự án khách sạn.</p>
@@ -428,7 +430,7 @@
                 </a>
 
                 <a href="#" class="market-card">
-                    <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png" alt="Mạng lưới giao hàng">
+                    <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp" alt="Mạng lưới giao hàng">
                     <div>
                         <h3>Mạng lưới giao hàng &amp; Dự án tại Miền Bắc</h3>
                         <p>Nhận gia công theo yêu cầu và vận chuyển các sản phẩm trực tiếp tới các khu công nghiệp, thiết bị công nghiệp trên toàn quốc.</p>
@@ -436,7 +438,7 @@
                 </a>
 
                 <a href="#" class="market-card">
-                    <img src="../assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.png" alt="Gia công inox">
+                    <img src="/assets/images/so-sanh-do-ben-giua-cot-co-inox-304-va-inox-2.webp" alt="Gia công inox">
                     <div>
                         <h3>Dịch vụ gia công &amp; Đặt hàng theo yêu cầu toàn quốc</h3>
                         <p>Nhận gia công và đặt hàng theo bản vẽ riêng, tư vấn vật liệu phù hợp và giao hàng đúng hẹn trên toàn quốc.</p>

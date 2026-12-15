@@ -1,6 +1,10 @@
 <?php
 require __DIR__ . '/db.php';
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_out(['error' => 'Phương thức không được hỗ trợ.'], 405);
+}
+
 admin_session();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {

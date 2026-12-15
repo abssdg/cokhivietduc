@@ -1,0 +1,13 @@
+# Cấu hình chứa mật khẩu DB
+api/config.php
+
+# Ảnh người dùng tải lên (giữ lại file chặn chạy PHP)
+uploads/*
+!uploads/.htaccess
+!uploads/web.config
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

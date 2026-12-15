@@ -2,7 +2,7 @@
 
 ## Thông số kết nối
 
-Sửa trực tiếp trong `api/db.php` nếu đổi máy:
+Sao chép `api/config.example.php` thành `api/config.php` rồi điền thông số (file này không đưa lên git). Thiếu `config.php` thì dùng mặc định XAMPP:
 
 | Thông số | Giá trị hiện tại |
 |---|---|
@@ -15,8 +15,8 @@ Sửa trực tiếp trong `api/db.php` nếu đổi máy:
 ## Vận hành
 
 1. Bật **MySQL** trong XAMPP Control Panel trước khi mở trang web
-   (trang vẫn hiện dữ liệu mẫu dự phòng nếu MySQL tắt, nhưng admin sẽ
-   không lưu được).
+   (nếu MySQL tắt, trang công khai vẫn mở được nhưng thiếu dữ liệu
+   sản phẩm/bài viết, form liên hệ và trang quản trị không lưu được).
 2. Nếu Herd cũng đang chạy dịch vụ MySQL chiếm cổng 3306, hãy tắt một
    trong hai — cổng 3306 chỉ dùng được cho một tiến trình.
 3. Mở trang web qua địa chỉ Herd hiện tại (`cokhivietduc.test`).
@@ -26,8 +26,8 @@ Sửa trực tiếp trong `api/db.php` nếu đổi máy:
 
 ## Tài khoản quản trị
 
-- Mặc định: `admin` / `admin123` — đổi trong trang quản trị,
-  mục **Cài đặt & dữ liệu → Đổi mật khẩu** (mật khẩu lưu dạng băm
+- Lần đầu đăng nhập bằng mật khẩu mặc định, hệ thống bắt buộc đổi mật khẩu
+  (tối thiểu 8 ký tự) ở mục **Cài đặt** trước khi dùng các chức năng khác (mật khẩu lưu dạng băm
   `password_hash()` trong bảng `admin_users`).
 
 ## API
@@ -44,3 +44,10 @@ Sửa trực tiếp trong `api/db.php` nếu đổi máy:
 | `POST /api/change-password.php` | Đổi mật khẩu (cần đăng nhập) |
 | `POST /api/import.php` | Nhập dữ liệu JSON thay thế toàn bộ (cần đăng nhập) |
 | `POST /api/reset.php` | Khôi phục dữ liệu mẫu (cần đăng nhập) |
+
+## Bảo mật
+
+- Yêu cầu ghi vào khu quản trị phải đến từ chính website (kiểm tra Origin/Referer).
+- Đăng nhập sai quá 5 lần / 15 phút / IP sẽ bị khoá tạm.
+- Form liên hệ: honeypot, tối thiểu 3 giây, tối đa 5 lần / 10 phút / IP.
+- Nội dung HTML (Quill) được lọc phía server trước khi lưu (`loc_html()`).

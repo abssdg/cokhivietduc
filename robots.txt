@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /*?q=
+
+# Khi có tên miền thật, bỏ dấu # và thay TEN-MIEN:
+# Sitemap: https://TEN-MIEN/sitemap.xml

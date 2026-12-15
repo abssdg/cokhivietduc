@@ -1,0 +1,4 @@
+# Chặn truy cập trực tiếp các file nội bộ của API (Apache)
+<FilesMatch "^(db|seed|config|config\.example)\.php$|\.md$">
+    Require all denied
+</FilesMatch>
