@@ -29,9 +29,9 @@
     <div class="container">
         <h2>Dịch vụ</h2>
         <div class="tin">
-        <article><a href="/tin-tuc"><div class="anh"><img src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Sản xuất sản phẩm inox"></div><div class="nd"><time>12/05/2026</time><h3>Sản xuất sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
-        <article><a href="/tin-tuc"><div class="anh"><img src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Thiết kế sản phẩm inox"></div><div class="nd"><time>08/05/2026</time><h3>Thiết kế sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
-        <article><a href="/tin-tuc"><div class="anh"><img src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Gia công sản phẩm inox"></div><div class="nd"><time>12/05/2026</time><h3>Gia công sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
+        <article><a href="/tin-tuc"><div class="anh"><img loading="lazy" decoding="async" src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Sản xuất sản phẩm inox"></div><div class="nd"><time>12/05/2026</time><h3>Sản xuất sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
+        <article><a href="/tin-tuc"><div class="anh"><img loading="lazy" decoding="async" src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Thiết kế sản phẩm inox"></div><div class="nd"><time>08/05/2026</time><h3>Thiết kế sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
+        <article><a href="/tin-tuc"><div class="anh"><img loading="lazy" decoding="async" src="/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png" alt="Gia công sản phẩm inox"></div><div class="nd"><time>12/05/2026</time><h3>Gia công sản phẩm inox</h3><p>Mô tả ngắn nội dung bài viết.</p></div></a></article>
         </div>
     </div>
     </section>

@@ -23,7 +23,7 @@ defined('DB_PASS') || define('DB_PASS', '');
 /* Phiên bản cấu trúc DB. MỖI KHI sửa db_create_tables() (thêm bảng,
    thêm cột, migrate...) hãy tăng số này để lần request kế tiếp tự
    chạy lại phần tạo bảng/migrate. */
-const DB_SCHEMA_VERSION = '2026-12-15.1';
+const DB_SCHEMA_VERSION = '2026-12-15.2';
 
 /* Đọc một tham số GET/POST dạng chuỗi. Ai gửi mảng (vd ?cat[]=x) thì
    coi như không gửi, tránh cảnh báo "Array to string conversion". */
@@ -382,15 +382,66 @@ function lay_banners(PDO $pdo, $viTri = '')
     )->fetchAll();
 }
 
-/* Ảnh PNG lớn trong assets/images đã có bản .webp nhẹ hơn: đổi đường
-   dẫn đã lưu trong DB sang .webp (file .png gốc vẫn giữ lại). */
+/* Tạo bản .webp cho ảnh PNG/JPG (nếu chưa có) bằng GD. Chỉ giữ bản webp
+   khi nó nhẹ hơn rõ rệt; ảnh gốc luôn được giữ lại. Trả về true nếu có
+   bản .webp dùng được. */
+function db_tao_webp($duongDan)
+{
+    $webp = preg_replace('/\.(png|jpe?g)$/i', '.webp', $duongDan);
+    if ($webp === $duongDan) {
+        return false;
+    }
+    if (is_file($webp)) {
+        return true;
+    }
+    if (!function_exists('imagewebp') || filesize($duongDan) < 20 * 1024) {
+        return false; // ảnh nhỏ: đổi định dạng không đáng
+    }
+    $laPng = preg_match('/\.png$/i', $duongDan);
+    if (!$laPng && function_exists('exif_read_data')
+        && (int)((@exif_read_data($duongDan))['Orientation'] ?? 1) !== 1) {
+        return false; // ảnh có cờ xoay EXIF: giữ JPG để trình duyệt tự xoay đúng
+    }
+    $anh = @($laPng ? imagecreatefrompng($duongDan) : imagecreatefromjpeg($duongDan));
+    if (!$anh) {
+        return false;
+    }
+    if ($laPng) {
+        imagepalettetotruecolor($anh);
+        imagealphablending($anh, true);
+        imagesavealpha($anh, true);
+    }
+    // Ảnh quá lớn (ảnh chụp điện thoại) thu về tối đa 1600px như khi tải lên
+    $w = imagesx($anh);
+    $h = imagesy($anh);
+    if (max($w, $h) > 1600) {
+        $tile = 1600 / max($w, $h);
+        $nho = imagescale($anh, (int)round($w * $tile), (int)round($h * $tile), IMG_BICUBIC);
+        if ($nho) {
+            $anh = $nho;
+        }
+    }
+    $ok = @imagewebp($anh, $webp, 85);
+    if (!$ok || !is_file($webp) || filesize($webp) > filesize($duongDan) * 0.8) {
+        @unlink($webp);
+        return false;
+    }
+    return true;
+}
+
+/* Ảnh PNG/JPG lớn trong assets/images và uploads: tạo bản .webp nhẹ hơn
+   rồi đổi đường dẫn đã lưu trong DB sang .webp. Chạy một lần khi đổi
+   DB_SCHEMA_VERSION; file gốc vẫn giữ lại. */
 function db_migrate_webp(PDO $pdo)
 {
+    $goc = dirname(__DIR__);
     $doi = [];
-    foreach (glob(dirname(__DIR__) . '/assets/images/*.webp') ?: [] as $f) {
-        $ten = basename($f, '.webp');
-        if (is_file(dirname(__DIR__) . '/assets/images/' . $ten . '.png')) {
-            $doi['assets/images/' . $ten . '.png'] = 'assets/images/' . $ten . '.webp';
+    foreach (['assets/images', 'uploads'] as $thuMuc) {
+        foreach (glob($goc . '/' . $thuMuc . '/*.{png,jpg,jpeg,PNG,JPG,JPEG}', GLOB_BRACE) ?: [] as $f) {
+            if (db_tao_webp($f)) {
+                $ten = basename($f);
+                $doi[$thuMuc . '/' . $ten] = $thuMuc . '/' . preg_replace('/\.(png|jpe?g)$/i', '.webp', $ten);
+            }
         }
     }
     if (!$doi) {

@@ -22,6 +22,22 @@ require_once __DIR__ . '/includes/url.php';
 $chuoiTruyVan = (string)($_SERVER['QUERY_STRING'] ?? '');
 $duoi = $chuoiTruyVan !== '' ? '?' . $chuoiTruyVan : '';
 
+// Thư mục /page/ cũ (trước có page/index.html): về trang chủ
+if ($duongDan === '/page' || $duongDan === '/page/') {
+    url_chuyen_301('/');
+}
+
+// Địa chỉ .html rất cũ (/page/sanpham.html...): chuyển 301 thẳng tới địa chỉ mới
+if (preg_match('#^/page/([a-z]+)\.html$#', $duongDan, $m)
+    && ($m[1] === 'admin' || $m[1] === 'index' || is_file(__DIR__ . '/page/' . $m[1] . '.php'))) {
+    if ($m[1] === 'admin') {
+        url_chuyen_301('/admin/' . $duoi);
+    }
+    $q = [];
+    parse_str($chuoiTruyVan, $q);
+    url_chuyen_301($m[1] === 'index' ? '/' : url_tu_cu($m[1], $q));
+}
+
 if ($duongDan === '/index.php') {
     url_chuyen_301('/' . $duoi);
 }

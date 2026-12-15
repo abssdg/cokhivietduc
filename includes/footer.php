@@ -26,7 +26,7 @@ try {
       <!-- Thương hiệu -->
       <div class="brand">
         <a class="brand__logo" href="/" aria-label="Inox Việt Đức - Trang chủ">
-          <img src="/assets/images/logo.png" alt="Inox Việt Đức - Bền bỉ theo thời gian">
+          <img loading="lazy" decoding="async" src="/assets/images/logo.png" alt="Inox Việt Đức - Bền bỉ theo thời gian">
         </a>
 
         <div class="brand__info">
@@ -37,7 +37,7 @@ try {
 
         <a class="brand__map" href="https://maps.google.com/?q=51/5+Phạm+Văn+Sáng+Bà+Điểm" target="_blank" rel="noopener">
           <span class="brand__map-icon">
-            <img src="/assets/icons/location.png" alt="">
+            <img loading="lazy" decoding="async" src="/assets/icons/location.png" alt="">
           </span>
           Vị trí cửa hàng
         </a>
@@ -94,12 +94,12 @@ try {
         ©2026 <b>Inox Việt Đức</b>. All Right Reserved. Thiết kế web <b>MIMA</b> · <a href="/admin/">Quản trị</a>
       </p>
       <div class="social">
-        <a href="#" aria-label="Facebook"><img src="/assets/icons/facebook.png" alt=""></a>
-        <a href="#" aria-label="Messenger"><img src="/assets/icons/messenger.png" alt=""></a>
-        <a href="#" aria-label="TikTok"><img src="/assets/icons/tiktok.png" alt=""></a>
-        <a href="#" aria-label="YouTube"><img src="/assets/icons/youtube.png" alt=""></a>
-        <a href="#" aria-label="Zalo"><img src="/assets/icons/zalo.png" alt=""></a>
-        <a href="#" aria-label="Instagram"><img src="/assets/icons/instagram.png" alt=""></a>
+        <a href="#" aria-label="Facebook"><img loading="lazy" decoding="async" src="/assets/icons/facebook.png" alt=""></a>
+        <a href="#" aria-label="Messenger"><img loading="lazy" decoding="async" src="/assets/icons/messenger.png" alt=""></a>
+        <a href="#" aria-label="TikTok"><img loading="lazy" decoding="async" src="/assets/icons/tiktok.png" alt=""></a>
+        <a href="#" aria-label="YouTube"><img loading="lazy" decoding="async" src="/assets/icons/youtube.png" alt=""></a>
+        <a href="#" aria-label="Zalo"><img loading="lazy" decoding="async" src="/assets/icons/zalo.png" alt=""></a>
+        <a href="#" aria-label="Instagram"><img loading="lazy" decoding="async" src="/assets/icons/instagram.png" alt=""></a>
       </div>
     </div>
   </div>

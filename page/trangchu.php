@@ -118,13 +118,13 @@ if (!$bannersSlider && !$bannersSide) {
           Chúng tôi lấy độ bền bỉ của sản phẩm và sự hài lòng của khách hàng 
           làm thước đo giá trị cho từng công trình.</p>
         <div class="ic">
-          <div><div class="anh"><img src="/assets/icons/tieu-chuan-chat-luong.png" alt=""></div>Tiêu chuẩn chất lượng</div>
-          <div><div class="anh"><img src="/assets/icons/giao-hang-mien-phi-2km.png" alt=""></div>Giao hàng miễn phí 2km</div>
-          <div><div class="anh"><img src="/assets/icons/doi-tra-linh-hoat.png" alt=""></div>Đổi trả linh hoạt</div>
-          <div><div class="anh"><img src="/assets/icons/gia-cong-theo-yeu-cau.png" alt=""></div>Gia công theo yêu cầu</div>
+          <div><div class="anh"><img loading="lazy" decoding="async" src="/assets/icons/tieu-chuan-chat-luong.png" alt=""></div>Tiêu chuẩn chất lượng</div>
+          <div><div class="anh"><img loading="lazy" decoding="async" src="/assets/icons/giao-hang-mien-phi-2km.png" alt=""></div>Giao hàng miễn phí 2km</div>
+          <div><div class="anh"><img loading="lazy" decoding="async" src="/assets/icons/doi-tra-linh-hoat.png" alt=""></div>Đổi trả linh hoạt</div>
+          <div><div class="anh"><img loading="lazy" decoding="async" src="/assets/icons/gia-cong-theo-yeu-cau.png" alt=""></div>Gia công theo yêu cầu</div>
         </div>
       </div>
-      <div class="anh cuon"><img src="/assets/images/cuon-thep.webp" alt="Cuộn th"></div>
+      <div class="anh cuon"><img loading="lazy" decoding="async" src="/assets/images/cuon-thep.webp" alt="Cuộn th"></div>
     </div>
   </div>
 </section>
@@ -230,7 +230,7 @@ if (!$danhMucNoiBat) {
             $clsNb .= ' nb-rong-4';
         }
         ?>
-      <a class="<?= $clsNb ?>" href="<?= url_danh_muc((string)$catNb['ten']) ?>"><div class="anh"><img src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
+      <a class="<?= $clsNb ?>" href="<?= url_danh_muc((string)$catNb['ten']) ?>"><div class="anh"><img loading="lazy" decoding="async" src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
       <?php endforeach; ?>
     </div>
   </div>
@@ -249,12 +249,12 @@ if (!$danhMucNoiBat) {
             </div>
 
             <div class="partners-list">
-                <img src="/assets/images/clients-and-partners.png" alt="Pulsar">
-                <img src="/assets/images/clients-and-partners.png" alt="Wilmousse">
-                <img src="/assets/images/clients-and-partners.png" alt="MelGeek">
-                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="/assets/images/clients-and-partners.png" alt="Đối tác">
-                <img src="/assets/images/clients-and-partners.png" alt="Filco">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="Pulsar">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="Wilmousse">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="MelGeek">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="Đối tác">
+                <img loading="lazy" decoding="async" src="/assets/images/clients-and-partners.png" alt="Filco">
             </div>
         </div>
     </section>
@@ -269,7 +269,7 @@ if (!$danhMucNoiBat) {
     <div class="giua">
       <a class="btn" href="/tin-tuc">
         Xem tất cả bài viết
-        <img class="arrow" src="/assets/icons/arrow-down-icon.png" alt="">
+        <img loading="lazy" decoding="async" class="arrow" src="/assets/icons/arrow-down-icon.png" alt="">
       </a>
     </div>
   </div>
