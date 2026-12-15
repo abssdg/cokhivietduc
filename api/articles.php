@@ -39,12 +39,12 @@ if ($method === 'PUT') {
         json_out(['error' => 'Hãy nhập tiêu đề bài viết.'], 422);
     }
     $stmt = $pdo->prepare(
-        "UPDATE articles SET tieu_de = ?, chuyen_muc = ?, ngay = ?, anh = ?,
-            tom_tat = ?, tags = ?, mac_dinh = ?, noi_bat = ?, noi_dung = ?
-         WHERE id = ?"
+        "UPDATE articles SET title = ?, article_category_id = ?, published_date = ?, image_url = ?,
+            summary = ?, tags = ?, is_default = ?, is_featured = ?, content = ?
+         WHERE article_id = ?"
     );
     $stmt->execute([
-        $bv['tieuDe'], $bv['chuyenMuc'],
+        $bv['tieuDe'], db_id_chuyen_muc($pdo, $bv['chuyenMuc']),
         $bv['ngay'] !== '' ? $bv['ngay'] : null,
         $bv['anh'], $bv['tomTat'],
         json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
@@ -66,7 +66,7 @@ if ($method === 'DELETE') {
     }
     $cu = fetch_article($pdo, $key, true);
     if ($cu !== null) {
-        $stmt = $pdo->prepare("DELETE FROM articles WHERE id = ?");
+        $stmt = $pdo->prepare("DELETE FROM articles WHERE article_id = ?");
         $stmt->execute([$cu['id']]);
     }
     json_out(['ok' => true]);

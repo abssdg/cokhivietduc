@@ -63,31 +63,6 @@ body > header {
     display: block;
 }
 
-.logo-icon {
-    font-size: 35px;
-    font-weight: 900;
-    letter-spacing: -5px;
-    color: var(--color-primary);
-    font-style: italic;
-}
-
-.logo-text {
-    display: flex;
-    flex-direction: column;
-}
-
-.logo-text strong {
-    color: var(--text-primary);
-    font-size: 15px;
-    white-space: nowrap;
-}
-
-.logo-text span {
-    font-size: 11px;
-    margin-top: 3px;
-    color: var(--text-secondary);
-}
-
 /* =========================
    SEARCH
 ========================= */

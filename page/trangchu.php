@@ -44,15 +44,7 @@ require_once __DIR__ . '/../api/db.php';
 $bannersSlider = [];
 $bannersSide = [];
 try {
-    $pdoBanner = new PDO(
-        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
+    $pdoBanner = db_pdo(true); // dùng chung kết nối chuẩn: tự chạy migration nếu DB chưa nâng cấp
     $bannersSlider = lay_banners($pdoBanner, 'slider');
     $bannersSide = lay_banners($pdoBanner, 'side');
 } catch (Throwable $e) {
@@ -61,29 +53,29 @@ try {
 }
 if (!$bannersSlider && !$bannersSide) {
     $bannersSlider = [
-        ['tieu_de' => 'Banner 1', 'url' => '/assets/images/anh1.webp', 'lien_ket' => ''],
+        ['title' => 'Banner 1', 'image_url' => '/assets/images/anh1.webp', 'link_url' => ''],
     ];
     $bannersSide = [
-        ['tieu_de' => 'Banner 2', 'url' => '/assets/images/anh2.webp', 'lien_ket' => ''],
-        ['tieu_de' => 'Banner 3', 'url' => '/assets/images/anh3.webp', 'lien_ket' => ''],
-        ['tieu_de' => 'Banner 4', 'url' => '/assets/images/anh4.webp', 'lien_ket' => ''],
+        ['title' => 'Banner 2', 'image_url' => '/assets/images/anh2.webp', 'link_url' => ''],
+        ['title' => 'Banner 3', 'image_url' => '/assets/images/anh3.webp', 'link_url' => ''],
+        ['title' => 'Banner 4', 'image_url' => '/assets/images/anh4.webp', 'link_url' => ''],
     ];
 }
 ?>
 <div class="container banner">
   <div class="anh lon" data-slider>
     <?php foreach ($bannersSlider as $bn): ?>
-      <?php if (!empty($bn['lien_ket'])): ?>
-        <a href="<?= htmlspecialchars(url_lien_ket($bn['lien_ket'])) ?>"><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a>
+      <?php if (!empty($bn['link_url'])): ?>
+        <a href="<?= htmlspecialchars(url_lien_ket($bn['link_url'])) ?>"><img src="<?= htmlspecialchars(db_url_anh($bn['image_url'])) ?>" alt="<?= htmlspecialchars((string)$bn['title']) ?>"></a>
       <?php else: ?>
-        <img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>">
+        <img src="<?= htmlspecialchars(db_url_anh($bn['image_url'])) ?>" alt="<?= htmlspecialchars((string)$bn['title']) ?>">
       <?php endif; ?>
     <?php endforeach; ?>
   </div>
   <?php if ($bannersSide): ?>
   <div class="side">
     <?php foreach (array_slice($bannersSide, 0, 3) as $bn): ?>
-      <div class="anh nho"><?php if (!empty($bn['lien_ket'])): ?><a href="<?= htmlspecialchars(url_lien_ket($bn['lien_ket'])) ?>"><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"></a><?php else: ?><img src="<?= htmlspecialchars(url_anh($bn['url'])) ?>" alt="<?= htmlspecialchars((string)$bn['tieu_de']) ?>"><?php endif; ?></div>
+      <div class="anh nho"><?php if (!empty($bn['link_url'])): ?><a href="<?= htmlspecialchars(url_lien_ket($bn['link_url'])) ?>"><img src="<?= htmlspecialchars(db_url_anh($bn['image_url'])) ?>" alt="<?= htmlspecialchars((string)$bn['title']) ?>"></a><?php else: ?><img src="<?= htmlspecialchars(db_url_anh($bn['image_url'])) ?>" alt="<?= htmlspecialchars((string)$bn['title']) ?>"><?php endif; ?></div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
@@ -136,81 +128,43 @@ if (!$bannersSlider && !$bannersSide) {
 <?php
 $danhMucNoiBat = [];
 try {
-    $pdoNb = new PDO(
-        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
+    $pdoNb = db_pdo(true); // dùng chung kết nối chuẩn: tự chạy migration nếu DB chưa nâng cấp
     $danhMucNoiBat = $pdoNb->query(
-        "SELECT ten, anh FROM product_categories WHERE noi_bat = 1 ORDER BY sort_order ASC, id ASC LIMIT 5"
+        "SELECT product_category_id, name, image_url FROM product_categories
+         WHERE is_featured = 1 ORDER BY sort_order ASC, product_category_id ASC LIMIT 5"
     )->fetchAll();
     if (!$danhMucNoiBat) {
         $danhMucNoiBat = $pdoNb->query(
-            "SELECT ten, anh FROM product_categories ORDER BY sort_order ASC, id ASC LIMIT 5"
+            "SELECT product_category_id, name, image_url FROM product_categories
+             ORDER BY sort_order ASC, product_category_id ASC LIMIT 5"
         )->fetchAll();
     }
+    // Danh mục chưa có ảnh đại diện: lấy ảnh sản phẩm đầu tiên của danh mục
     $stmtAnhSP = $pdoNb->prepare(
-        "SELECT anh FROM products WHERE danh_muc = ? AND anh IS NOT NULL AND anh <> ''
+        "SELECT image_url FROM products
+         WHERE product_category_id = ? AND image_url <> ''
          ORDER BY sort_order ASC, created_at ASC LIMIT 1"
     );
     foreach ($danhMucNoiBat as &$catNb) {
-        $anhNb = trim((string)($catNb['anh'] ?? ''));
+        $anhNb = trim((string)$catNb['image_url']);
         if ($anhNb === '') {
-            $stmtAnhSP->execute([$catNb['ten']]);
+            $stmtAnhSP->execute([$catNb['product_category_id']]);
             $anhNb = trim((string)($stmtAnhSP->fetchColumn() ?: ''));
         }
-        if ($anhNb === '') {
-            $anhNb = '/assets/images/chup-hut-khoi.png';
-        }
-        if (strpos($anhNb, '../assets/') === 0) {
-            $anhNb = '/' . substr($anhNb, 3);
-        }
-        $catNb['anh_hien_thi'] = $anhNb;
+        $catNb['anh_hien_thi'] = $anhNb !== '' ? db_url_anh($anhNb) : '/assets/images/chup-hut-khoi.png';
     }
     unset($catNb);
 } catch (Throwable $e) {
-    // DB chưa có cột noi_bat (chưa chạy migrate): lấy 5 danh mục đầu
+    error_log('Danh mục nổi bật: ' . $e->getMessage());
     $danhMucNoiBat = [];
-    try {
-        $pdoNb2 = new PDO(
-            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER,
-            DB_PASS,
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]
-        );
-        $rowsFb = $pdoNb2->query(
-            "SELECT ten, anh FROM product_categories ORDER BY sort_order ASC, id ASC LIMIT 5"
-        )->fetchAll();
-        foreach ($rowsFb as &$catFb) {
-            $anhFb = trim((string)($catFb['anh'] ?? ''));
-            if ($anhFb === '') {
-                $anhFb = '/assets/images/chup-hut-khoi.png';
-            }
-            if (strpos($anhFb, '../assets/') === 0) {
-                $anhFb = '/' . substr($anhFb, 3);
-            }
-            $catFb['anh_hien_thi'] = $anhFb;
-        }
-        unset($catFb);
-        $danhMucNoiBat = $rowsFb;
-    } catch (Throwable $e2) {
-        $danhMucNoiBat = [];
-    }
 }
 if (!$danhMucNoiBat) {
     $danhMucNoiBat = [
-        ['ten' => 'Cột cờ inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
-        ['ten' => 'Bể tách mỡ', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
-        ['ten' => 'Thùng rác inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
-        ['ten' => 'Bàn inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
-        ['ten' => 'Bồn rửa inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['name' => 'Cột cờ inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['name' => 'Bể tách mỡ', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['name' => 'Thùng rác inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['name' => 'Bàn inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
+        ['name' => 'Bồn rửa inox', 'anh_hien_thi' => '/assets/images/be-tach-mo1.webp'],
     ];
 }
 ?>
@@ -230,7 +184,7 @@ if (!$danhMucNoiBat) {
             $clsNb .= ' nb-rong-4';
         }
         ?>
-      <a class="<?= $clsNb ?>" href="<?= url_danh_muc((string)$catNb['ten']) ?>"><div class="anh"><img loading="lazy" decoding="async" src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['ten']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['ten']) ?></h3></div></a>
+      <a class="<?= $clsNb ?>" href="<?= url_danh_muc((string)$catNb['name']) ?>"><div class="anh"><img loading="lazy" decoding="async" src="<?= htmlspecialchars((string)($catNb['anh_hien_thi'] ?? '')) ?>" alt="<?= htmlspecialchars((string)$catNb['name']) ?>"></div><div class="chu"><h3><?= htmlspecialchars((string)$catNb['name']) ?></h3></div></a>
       <?php endforeach; ?>
     </div>
   </div>

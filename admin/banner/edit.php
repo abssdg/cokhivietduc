@@ -8,10 +8,10 @@ $bn = null;
 $soAnhSlider = 0;
 if ($daDangNhap) {
     $pdo = db_pdo();
-    $stmt = $pdo->prepare("SELECT * FROM site_banners WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT * FROM banners WHERE banner_id = ?");
     $stmt->execute([(int)tham_so($_GET, 'id')]);
     $bn = $stmt->fetch() ?: null;
-    $soAnhSlider = (int)$pdo->query("SELECT COUNT(*) FROM site_banners WHERE vi_tri = 'slider'")->fetchColumn();
+    $soAnhSlider = (int)$pdo->query("SELECT COUNT(*) FROM banners WHERE position = 'slider'")->fetchColumn();
     if (!$bn) {
         http_response_code(404);
     }
@@ -23,7 +23,7 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <?php if ($daDangNhap): ?>
 <section class="panel bn-page">
-    <?php bn_dau_trang('Sửa banner', $bn ? 'Đang ở nhóm: ' . bn_ten_vi_tri($bn['vi_tri'] ?? 'slider') . '.' : 'Không tìm thấy banner.'); ?>
+    <?php bn_dau_trang('Sửa banner', $bn ? 'Đang ở nhóm: ' . bn_ten_vi_tri($bn['position'] ?? 'slider') . '.' : 'Không tìm thấy banner.'); ?>
     <?php bn_hien_loi(); ?>
     <?php if ($bn): ?>
         <?php bn_ve_form($bn, 'slider', $soAnhSlider); ?>

@@ -72,8 +72,9 @@ function lh_xu_ly($kieu)
         } else {
             $noiDung = trim($dichVu . (($dichVu !== '' && $loiNhan !== '') ? ' — ' : '') . $loiNhan);
         }
-        $pdo->prepare("INSERT INTO khachHang (ten, email, sdt, noi_dung) VALUES (?, ?, ?, ?)")
+        $pdo->prepare("INSERT INTO contacts (full_name, email, phone, message) VALUES (?, ?, ?, ?)")
             ->execute([$ten, $email, $sdt, $noiDung]);
+        db_gan_ma($pdo, 'contacts', 'contact_code', 'contact_id', 'C', (int)$pdo->lastInsertId());
         gioi_han_ghi($pdo, $khoa);
     } catch (Throwable $e) {
         error_log('form-lien-he: ' . $e->getMessage());

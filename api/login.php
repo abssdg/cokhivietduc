@@ -30,7 +30,7 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 gioi_han_xoa($pdo, $khoaGioiHan);
 session_regenerate_id(true); // chống session fixation
 $laMacDinh = password_verify('admin123', $user['password_hash']);
-$_SESSION['admin_id'] = (int)$user['id'];
+$_SESSION['admin_id'] = (int)$user['admin_user_id'];
 $_SESSION['admin_user'] = $user['username'];
 $_SESSION['phai_doi_mk'] = $laMacDinh;
 

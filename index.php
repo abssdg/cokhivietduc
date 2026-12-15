@@ -66,8 +66,8 @@ if ($trang !== false) {
     $tenDanhMuc = null;
     try {
         foreach (lay_danh_muc(db_pdo(true)) as $dm) {
-            if (db_slugify($dm['ten']) === $m[1]) {
-                $tenDanhMuc = (string)$dm['ten'];
+            if ($dm['slug'] === $m[1] || db_slugify($dm['name']) === $m[1]) {
+                $tenDanhMuc = (string)$dm['name'];
                 break;
             }
         }

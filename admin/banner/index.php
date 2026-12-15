@@ -29,7 +29,7 @@ function bn_ve_so_do($slider, $side)
     echo '<div class="bn-layout" aria-label="Bố cục banner trên trang chủ">';
     echo '<div class="bn-layout-main">';
     if ($slider) {
-        echo '<img src="' . $e($slider[0]['url']) . '" alt="">';
+        echo '<img src="' . $e(db_url_anh($slider[0]['image_url'])) . '" alt="">';
         echo '<span class="bn-layout-tag">Slider · ' . count($slider) . ' ảnh</span>';
     } else {
         echo '<span class="bn-layout-empty">Slider trống</span>';
@@ -38,7 +38,7 @@ function bn_ve_so_do($slider, $side)
     for ($i = 0; $i < BN_SO_BANNER_PHU; $i++) {
         $r = $side[$i] ?? null;
         echo '<div class="bn-layout-cell">' . ($r
-            ? '<img src="' . $e($r['url']) . '" alt=""><span class="bn-layout-tag">Ô ' . ($i + 1) . '</span>'
+            ? '<img src="' . $e(db_url_anh($r['image_url'])) . '" alt=""><span class="bn-layout-tag">Ô ' . ($i + 1) . '</span>'
             : '<span class="bn-layout-empty">Ô ' . ($i + 1) . ' trống</span>') . '</div>';
     }
     echo '</div></div>';
@@ -75,16 +75,16 @@ function bn_ve_bang($rows, $viTri, $tieuDeNhom, $moTaNhom)
     $tongSlider = $viTri === 'slider' ? count($rows) : 0;
     echo '<ol class="bn-list">';
     foreach ($rows as $i => $r) {
-        $id = (int)$r['id'];
-        $coTieuDe = (string)$r['tieu_de'] !== '';
-        $tenHienThi = $coTieuDe ? (string)$r['tieu_de'] : 'Banner ' . ($i + 1);
+        $id = (int)$r['banner_id'];
+        $coTieuDe = (string)$r['title'] !== '';
+        $tenHienThi = $coTieuDe ? (string)$r['title'] : 'Banner ' . ($i + 1);
         $dangHien = !$laPhu || $i < BN_SO_BANNER_PHU;
         $laSliderCuoi = $viTri === 'slider' && $tongSlider <= 1;
-        $lienKet = (string)$r['lien_ket'];
+        $lienKet = (string)$r['link_url'];
         $suaUrl = '/admin/banner/edit.php?id=' . $id;
         echo '<li class="bn-item' . ($dangHien ? '' : ' bn-item-an') . '" data-id="' . $id . '">';
         echo '<span class="bn-pos" title="Vị trí hiển thị">' . ($i + 1) . '</span>';
-        echo '<a class="bn-media" href="' . $suaUrl . '" title="Sửa banner"><img src="' . $e($r['url']) . '" alt="' . $e($tenHienThi) . '" loading="lazy"></a>';
+        echo '<a class="bn-media" href="' . $suaUrl . '" title="Sửa banner"><img src="' . $e(db_url_anh($r['image_url'])) . '" alt="' . $e($tenHienThi) . '" loading="lazy"></a>';
         echo '<div class="bn-info">';
         echo '<a class="bn-name" href="' . $suaUrl . '">' . $e($tenHienThi) . '</a>';
         echo '<div class="bn-meta">'
@@ -125,11 +125,11 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             bn_redirect('?loi=' . urlencode('Đường dẫn không hợp lệ.'));
         }
         // Xếp cuối đúng nhóm được chọn (slider/side tính riêng)
-        $stmtMax = $pdo->prepare("SELECT COALESCE(MAX(sort_order), 0) FROM site_banners WHERE vi_tri = ?");
+        $stmtMax = $pdo->prepare("SELECT COALESCE(MAX(sort_order), 0) FROM banners WHERE position = ?");
         $stmtMax->execute([$viTri]);
         $max = (int)$stmtMax->fetchColumn();
-        $pdo->prepare("INSERT INTO site_banners (tieu_de, url, lien_ket, vi_tri, sort_order) VALUES (?, ?, ?, ?, ?)")
-            ->execute([$tieuDe, $url, $lienKet, $viTri, $max + 10]);
+        $pdo->prepare("INSERT INTO banners (title, image_url, link_url, position, sort_order) VALUES (?, ?, ?, ?, ?)")
+            ->execute([$tieuDe, db_ten_anh($url, $tieuDe), $lienKet, $viTri, $max + 10]);
         bn_redirect('?ok=them');
     }
 
@@ -141,76 +141,76 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!bn_url_hop_le($url) || !bn_url_hop_le($lienKet)) {
             bn_redirect('?loi=' . urlencode('Đường dẫn không hợp lệ.'));
         }
-        $stmtCu = $pdo->prepare("SELECT vi_tri, lien_ket FROM site_banners WHERE id = ?");
+        $stmtCu = $pdo->prepare("SELECT position, link_url FROM banners WHERE banner_id = ?");
         $stmtCu->execute([$id]);
         $banCu = $stmtCu->fetch();
         if (!$banCu) {
             bn_redirect('?loi=' . urlencode('Không tìm thấy banner cần sửa.'));
         }
         if (!$coLienKet) {
-            $lienKet = (string)$banCu['lien_ket']; // form không gửi ô liên kết: giữ nguyên
+            $lienKet = (string)$banCu['link_url']; // form không gửi ô liên kết: giữ nguyên
         }
         // Không cho chuyển ảnh slider cuối cùng sang nhóm khác (slider sẽ trống)
-        if (bn_chuan_hoa_vi_tri($banCu['vi_tri'] ?? 'slider') === 'slider' && $viTri !== 'slider'
-            && (int)$pdo->query("SELECT COUNT(*) FROM site_banners WHERE vi_tri = 'slider'")->fetchColumn() <= 1) {
+        if (bn_chuan_hoa_vi_tri($banCu['position'] ?? 'slider') === 'slider' && $viTri !== 'slider'
+            && (int)$pdo->query("SELECT COUNT(*) FROM banners WHERE position = 'slider'")->fetchColumn() <= 1) {
             bn_redirect('?loi=' . urlencode('Slider cần ít nhất 1 ảnh, không chuyển ảnh này sang nhóm khác được.'));
         }
-        if (bn_chuan_hoa_vi_tri($banCu['vi_tri'] ?? 'slider') !== $viTri) {
+        if (bn_chuan_hoa_vi_tri($banCu['position'] ?? 'slider') !== $viTri) {
             // Đổi nhóm: xếp cuối nhóm mới, giữ nguyên thứ tự trong nhóm cũ không đổi
-            $stmtMax = $pdo->prepare("SELECT COALESCE(MAX(sort_order), 0) FROM site_banners WHERE vi_tri = ?");
+            $stmtMax = $pdo->prepare("SELECT COALESCE(MAX(sort_order), 0) FROM banners WHERE position = ?");
             $stmtMax->execute([$viTri]);
             $max = (int)$stmtMax->fetchColumn();
-            $pdo->prepare("UPDATE site_banners SET tieu_de = ?, url = ?, lien_ket = ?, vi_tri = ?, sort_order = ? WHERE id = ?")
-                ->execute([$tieuDe, $url, $lienKet, $viTri, $max + 10, $id]);
+            $pdo->prepare("UPDATE banners SET title = ?, image_url = ?, link_url = ?, position = ?, sort_order = ? WHERE banner_id = ?")
+                ->execute([$tieuDe, db_ten_anh($url, $tieuDe), $lienKet, $viTri, $max + 10, $id]);
         } else {
-            $pdo->prepare("UPDATE site_banners SET tieu_de = ?, url = ?, lien_ket = ? WHERE id = ?")
-                ->execute([$tieuDe, $url, $lienKet, $id]);
+            $pdo->prepare("UPDATE banners SET title = ?, image_url = ?, link_url = ? WHERE banner_id = ?")
+                ->execute([$tieuDe, db_ten_anh($url, $tieuDe), $lienKet, $id]);
         }
         bn_redirect('?ok=sua');
     }
 
     if ($hanhDong === 'xoa') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmtXoa = $pdo->prepare("SELECT vi_tri FROM site_banners WHERE id = ?");
+        $stmtXoa = $pdo->prepare("SELECT position FROM banners WHERE banner_id = ?");
         $stmtXoa->execute([$id]);
         $viTriXoa = $stmtXoa->fetchColumn();
         if ($viTriXoa !== false && bn_chuan_hoa_vi_tri($viTriXoa) === 'slider'
-            && (int)$pdo->query("SELECT COUNT(*) FROM site_banners WHERE vi_tri = 'slider'")->fetchColumn() <= 1) {
+            && (int)$pdo->query("SELECT COUNT(*) FROM banners WHERE position = 'slider'")->fetchColumn() <= 1) {
             bn_redirect('?loi=' . urlencode('Slider cần ít nhất 1 ảnh. Hãy thêm ảnh khác trước khi xóa ảnh này.'));
         }
-        $pdo->prepare("DELETE FROM site_banners WHERE id = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM banners WHERE banner_id = ?")->execute([$id]);
         bn_redirect('?ok=xoa');
     }
 
     if ($hanhDong === 'len' || $hanhDong === 'xuong') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("SELECT * FROM site_banners WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT * FROM banners WHERE banner_id = ?");
         $stmt->execute([$id]);
         $cu = $stmt->fetch();
         if ($cu) {
             // Chỉ đổi thứ tự với banner cùng nhóm (slider/side tách riêng)
-            $viTriCu = bn_chuan_hoa_vi_tri($cu['vi_tri'] ?? 'slider');
+            $viTriCu = bn_chuan_hoa_vi_tri($cu['position'] ?? 'slider');
             if ($hanhDong === 'len') {
                 $nb = $pdo->prepare(
-                    "SELECT * FROM site_banners
-                     WHERE vi_tri = ? AND (sort_order < ? OR (sort_order = ? AND id < ?))
-                     ORDER BY sort_order DESC, id DESC LIMIT 1"
+                    "SELECT * FROM banners
+                     WHERE position = ? AND (sort_order < ? OR (sort_order = ? AND banner_id < ?))
+                     ORDER BY sort_order DESC, banner_id DESC LIMIT 1"
                 );
                 $nb->execute([$viTriCu, $cu['sort_order'], $cu['sort_order'], $id]);
             } else {
                 $nb = $pdo->prepare(
-                    "SELECT * FROM site_banners
-                     WHERE vi_tri = ? AND (sort_order > ? OR (sort_order = ? AND id > ?))
-                     ORDER BY sort_order ASC, id ASC LIMIT 1"
+                    "SELECT * FROM banners
+                     WHERE position = ? AND (sort_order > ? OR (sort_order = ? AND banner_id > ?))
+                     ORDER BY sort_order ASC, banner_id ASC LIMIT 1"
                 );
                 $nb->execute([$viTriCu, $cu['sort_order'], $cu['sort_order'], $id]);
             }
             $ke = $nb->fetch();
             if ($ke) {
-                $pdo->prepare("UPDATE site_banners SET sort_order = ? WHERE id = ?")
-                    ->execute([$ke['sort_order'], $cu['id']]);
-                $pdo->prepare("UPDATE site_banners SET sort_order = ? WHERE id = ?")
-                    ->execute([$cu['sort_order'], $ke['id']]);
+                $pdo->prepare("UPDATE banners SET sort_order = ? WHERE banner_id = ?")
+                    ->execute([$ke['sort_order'], $cu['banner_id']]);
+                $pdo->prepare("UPDATE banners SET sort_order = ? WHERE banner_id = ?")
+                    ->execute([$cu['sort_order'], $ke['banner_id']]);
             }
         }
         bn_redirect('?ok=thuTu');

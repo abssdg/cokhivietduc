@@ -18,18 +18,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === '
         $traJson(401, false, 'Phiên đăng nhập đã hết hạn. Vui lòng tải lại trang và đăng nhập.');
     }
     $trangThai = tham_so($_POST, 'trangThai');
-    if (!in_array($trangThai, ['Mới', 'Đã liên hệ'], true)) {
+    if (!in_array($trangThai, CONTACT_STATUSES, true)) {
         $traJson(422, false, 'Trạng thái không hợp lệ.');
     }
     $id = (int)($_POST['id'] ?? 0);
     $pdoCap = db_pdo();
-    $tim = $pdoCap->prepare("SELECT id FROM khachHang WHERE id = ?");
+    $tim = $pdoCap->prepare("SELECT contact_id FROM contacts WHERE contact_id = ?");
     $tim->execute([$id]);
     if (!$tim->fetchColumn()) {
         $traJson(404, false, 'Không tìm thấy khách hàng này (có thể đã bị xóa).');
     }
-    $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?")->execute([$trangThai, $id]);
-    $soMoi = (int)$pdoCap->query("SELECT COUNT(*) FROM khachHang WHERE trangThai = 'Mới'")->fetchColumn();
+    $pdoCap->prepare("UPDATE contacts SET status = ? WHERE contact_id = ?")
+        ->execute([array_search($trangThai, CONTACT_STATUSES, true), $id]);
+    $soMoi = (int)$pdoCap->query("SELECT COUNT(*) FROM contacts WHERE status = 'new'")->fetchColumn();
     $traJson(200, true, 'Đã cập nhật trạng thái: ' . $trangThai . '.', [
         'id' => $id, 'trangThai' => $trangThai, 'soMoi' => $soMoi,
     ]);
@@ -40,10 +41,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === '
 // Chỉ nhận POST: admin_session() đã kiểm tra nguồn yêu cầu (chống CSRF)
 if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === 'cap') {
     $trangThai = tham_so($_POST, 'trangThai');
-    if (in_array($trangThai, ['Mới', 'Đã liên hệ'], true)) {
+    if (in_array($trangThai, CONTACT_STATUSES, true)) {
         $pdoCap = db_pdo();
-        $upd = $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?");
-        $upd->execute([$trangThai, (int)($_POST['id'] ?? 0)]);
+        $upd = $pdoCap->prepare("UPDATE contacts SET status = ? WHERE contact_id = ?");
+        $upd->execute([array_search($trangThai, CONTACT_STATUSES, true), (int)($_POST['id'] ?? 0)]);
     }
 
     $trangHienTai = isset($_POST['trang']) ? max(1, (int)$_POST['trang']) : 1;
@@ -77,8 +78,8 @@ require __DIR__ . '/../includes/header.php';
   $sapXep = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
   $huong = (isset($_GET['huong']) && strtolower(tham_so($_GET, 'huong')) === 'desc') ? 'DESC' : 'ASC';
   $orderBy = $sapXep === 'trangThai'
-      ? "FIELD(trangThai, 'Mới', 'Đã liên hệ') $huong, id ASC"
-      : "id ASC";
+      ? "status $huong, contact_id ASC"   /* ENUM: 'new' < 'contacted' theo thứ tự khai báo */
+      : "contact_id ASC";
   $thamSoSapXep = $sapXep ? '&sapXep=trangThai&huong=' . strtolower($huong) : '';
   $huongMoi = ($sapXep === 'trangThai' && $huong === 'ASC') ? 'desc' : 'asc';
   $urlSapXep = '?trang=1&sapXep=trangThai&huong=' . $huongMoi;
@@ -88,12 +89,12 @@ require __DIR__ . '/../includes/header.php';
           ? 'Đang xếp Mới trước — bấm để đảo thứ tự'
           : 'Đang xếp Đã liên hệ trước — bấm để đảo thứ tự');
 
-  $tong = (int)$pdo->query("SELECT COUNT(*) FROM khachHang")->fetchColumn();
+  $tong = (int)$pdo->query("SELECT COUNT(*) FROM contacts")->fetchColumn();
   $soTrang = max(1, (int)ceil($tong / $soDongMoiTrang));
   $trang = min($trang, $soTrang);
   $offset = ($trang - 1) * $soDongMoiTrang;
   $rows = $pdo->query(
-      "SELECT * FROM khachHang ORDER BY $orderBy LIMIT $soDongMoiTrang OFFSET $offset"
+      "SELECT * FROM contacts ORDER BY $orderBy LIMIT $soDongMoiTrang OFFSET $offset"
   )->fetchAll();
   $tu = $tong ? $offset + 1 : 0;
   $den = min($offset + $soDongMoiTrang, $tong);
@@ -103,7 +104,7 @@ require __DIR__ . '/../includes/header.php';
     <table class="contact-table">
       <thead>
         <tr>
-          <th>STT</th>
+          <th>Mã</th>
           <th>Họ và tên</th>
           <th>Email</th>
           <th>Số điện thoại</th>
@@ -131,15 +132,15 @@ require __DIR__ . '/../includes/header.php';
       <tbody>
       <?php foreach ($rows as $r): ?>
       <tr>
-        <td><?= (int)$r['id'] ?></td>
-        <td><?= htmlspecialchars((string)$r['ten']) ?></td>
+        <td><?= htmlspecialchars((string)$r['contact_code']) ?></td>
+        <td><?= htmlspecialchars((string)$r['full_name']) ?></td>
         <td><?= htmlspecialchars((string)$r['email']) ?></td>
-        <td><?= htmlspecialchars((string)$r['sdt']) ?></td>
-        <td><?= htmlspecialchars(mb_substr((string)$r['noi_dung'], 0, 120)) ?><?= mb_strlen((string)$r['noi_dung']) > 120 ? '…' : '' ?></td>
+        <td><?= htmlspecialchars((string)$r['phone']) ?></td>
+        <td><?= htmlspecialchars(mb_substr((string)$r['message'], 0, 120)) ?><?= mb_strlen((string)$r['message']) > 120 ? '…' : '' ?></td>
         <td><?= htmlspecialchars((string)$r['created_at']) ?></td>
         <td>
           <form method="post" action="/admin/contact/" class="form-cap">
-            <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+            <input type="hidden" name="id" value="<?= (int)$r['contact_id'] ?>">
             <input type="hidden" name="trang" value="<?= (int)$trang ?>">
             <?php if ($sapXep): ?>
               <input type="hidden" name="sapXep" value="trangThai">
@@ -147,8 +148,9 @@ require __DIR__ . '/../includes/header.php';
             <?php endif; ?>
             <input type="hidden" name="cap" value="cap">
             <select name="trangThai" aria-label="Trạng thái khách hàng">
-              <option value="Mới" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Mới' ? 'selected' : '' ?>>Mới</option>
-              <option value="Đã liên hệ" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Đã liên hệ' ? 'selected' : '' ?>>Đã liên hệ</option>
+              <?php foreach (CONTACT_STATUSES as $maTt => $chuTt): ?>
+              <option value="<?= $chuTt ?>" <?= $r['status'] === $maTt ? 'selected' : '' ?>><?= $chuTt ?></option>
+              <?php endforeach; ?>
             </select>
             <noscript><button type="submit">Lưu</button></noscript>
           </form>

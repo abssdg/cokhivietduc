@@ -28,7 +28,7 @@ foreach (['/san-pham' => '0.9', '/san-pham-moi' => '0.7', '/tin-tuc' => '0.8', '
     $them($trang, null, $p);
 }
 foreach (lay_danh_muc($pdo) as $dm) {
-    $them(url_danh_muc($dm['ten']), null, '0.7');
+    $them(url_danh_muc($dm['name']), null, '0.7');
 }
 foreach (all_products($pdo, true) as $sp) {
     $them(url_san_pham($sp), $sp['updatedAt'] ? date('Y-m-d', strtotime($sp['updatedAt'])) : null, '0.8');

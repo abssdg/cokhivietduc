@@ -97,12 +97,6 @@
     margin: 0 0 16px;
 }
 
-.ar-lead {
-    font-size: 18px;
-    line-height: 1.7;
-    color: #1b1b1f;
-}
-
 .ar-body h2 {
     margin: 34px 0 12px;
     font-size: 22px;
@@ -274,36 +268,7 @@
 
 /* Ảnh trong bài */
 
-.ar-fig {
-    margin: 22px 0;
-}
-
-.ar-fig img {
-    width: 100%;
-    height: auto;
-    max-height: 420px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.ar-fig figcaption {
-    margin-top: 8px;
-    color: #6b7280;
-    font-size: 13px;
-    text-align: center;
-}
-
 /* Khung lưu ý */
-
-.ar-note {
-    margin: 20px 0;
-    padding: 16px 18px;
-    border-left: 4px solid var(--color-primary, #d72228);
-    border-radius: 0 10px 10px 0;
-    background: #fff4f4;
-    font-size: 15px;
-    line-height: 1.7;
-}
 
 /* ----- Chân bài: thẻ + chia sẻ ----- */
 
@@ -541,10 +506,6 @@
 
     .ar-body {
         font-size: 15px;
-    }
-
-    .ar-lead {
-        font-size: 16px;
     }
 
     .ar-body h2 {

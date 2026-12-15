@@ -131,7 +131,7 @@ return [
     [
       "id" => "bi-quyet-chon-cot-co",
       "tieuDe" => "Bí quyết chọn cột cờ inox bền đẹp",
-      "chuyenMuc" => "Kiến thức cột cờ",
+      "chuyenMuc" => "Kiến thức cột cờ inox",
       "ngay" => "2026-05-12",
       "anh" => "../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png",
       "tomTat" => "Mô tả ngắn nội dung bài viết.",

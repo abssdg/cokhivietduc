@@ -154,10 +154,10 @@ elseif ($mucDangXem === 'banner') { $tenMucHienThi = 'Banner trang chủ'; }
             <?php if ($thongBaoKhach['items']): ?>
               <?php foreach ($thongBaoKhach['items'] as $kh): ?>
                 <a class="bell-item" href="<?= htmlspecialchars($urlKhachMoi) ?>">
-                  <span class="bell-ava"><?= htmlspecialchars(mb_strtoupper(mb_substr((string)$kh['ten'], 0, 1))) ?></span>
+                  <span class="bell-ava"><?= htmlspecialchars(mb_strtoupper(mb_substr((string)$kh['full_name'], 0, 1))) ?></span>
                   <span class="bell-body">
-                    <span class="bell-ten"><?= htmlspecialchars((string)$kh['ten']) ?></span>
-                    <span class="bell-noidung"><?= htmlspecialchars(mb_substr((string)$kh['noi_dung'], 0, 110)) ?></span>
+                    <span class="bell-ten"><?= htmlspecialchars((string)$kh['full_name']) ?></span>
+                    <span class="bell-noidung"><?= htmlspecialchars(mb_substr((string)$kh['message'], 0, 110)) ?></span>
                     <span class="bell-time"><?= htmlspecialchars(date('d/m/Y H:i', strtotime((string)$kh['created_at']))) ?></span>
                   </span>
                 </a>

@@ -68,7 +68,6 @@ section {
     margin-bottom: 12px;
 }
 
-
 /* =========================
    2. ABOUT INTRO
 ========================= */
@@ -343,7 +342,6 @@ section {
     line-height: 1.5;
 }
 
-
 /* =========================
    4. VISION
 ========================= */
@@ -380,7 +378,6 @@ section {
     font-size: 13px;
     text-align: justify;
 }
-
 
 /* =========================
    5. MISSION
@@ -427,7 +424,6 @@ section {
     height: 100%;
     object-fit: cover;
 }
-
 
 /* =========================
    6. CERTIFICATIONS
@@ -574,7 +570,6 @@ section {
     }
 }
 
-
 /* =========================
    8. MARKET
 ========================= */
@@ -602,33 +597,6 @@ section {
     height: 500px;
     object-fit: contain;
 }
-
-.region-tag {
-    position: absolute;
-    display: inline-block;
-    background: #d71920;
-    color: #fff;
-    padding: 8px 17px;
-    border-radius: 15px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.region-tag.north {
-    top: 8%;
-    right: 10%;
-}
-
-.region-tag.central {
-    top: 42%;
-    left: 0;
-}
-
-.region-tag.south {
-    bottom: 8%;
-    right: 10%;
-}
-
 
 /* =========================
    9. MARKET CARDS
@@ -666,7 +634,6 @@ section {
     color: #666;
     text-align: justify;
 }
-
 
 /* =========================
    10. TABLET
@@ -709,7 +676,6 @@ section {
         height: 90px;
     }
 }
-
 
 /* =========================
    11. MOBILE
@@ -783,7 +749,6 @@ section {
     }
 
 }
-
 
 /* =========================
    12. SMALL MOBILE

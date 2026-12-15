@@ -17,10 +17,10 @@ require __DIR__ . '/../includes/header.php';
           <input type="text" id="spTen" required placeholder="Bàn inox 2 tầng nhà bếp">
         </label>
         <label>Giá (hiển thị nguyên văn)
-          <input type="text" id="spGia" placeholder="3.100.000đ hoặc Liên hệ">
+          <input type="text" id="spGia" placeholder="3.100.000 đ hoặc Liên hệ">
         </label>
         <label>Giá cũ (gạch ngang, để trống nếu không có)
-          <input type="text" id="spGiaCu" placeholder="Ví dụ: 3.400.000đ">
+          <input type="text" id="spGiaCu" placeholder="Ví dụ: 3.400.000 đ">
         </label>
         <label>Danh mục
           <select id="spDanhMuc"></select>

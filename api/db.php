@@ -20,10 +20,19 @@ defined('DB_NAME') || define('DB_NAME', 'cokhivietduc');
 defined('DB_USER') || define('DB_USER', 'root');
 defined('DB_PASS') || define('DB_PASS', '');
 
-/* Phiên bản cấu trúc DB. MỖI KHI sửa db_create_tables() (thêm bảng,
-   thêm cột, migrate...) hãy tăng số này để lần request kế tiếp tự
-   chạy lại phần tạo bảng/migrate. */
-const DB_SCHEMA_VERSION = '2026-12-15.2';
+/* Phiên bản cấu trúc DB. MỖI KHI thêm bước migration (api/migrations.php)
+   hãy tăng số này để lần request kế tiếp tự chạy. */
+const DB_SCHEMA_VERSION = '2026-12-15.7';
+
+require_once __DIR__ . '/migrations.php';
+
+/* Câu SELECT sản phẩm / bài viết kèm tên danh mục */
+const SQL_SAN_PHAM = "SELECT p.*, c.name AS category_name
+    FROM products p
+    JOIN product_categories c ON c.product_category_id = p.product_category_id";
+const SQL_BAI_VIET = "SELECT a.*, c.name AS category_name
+    FROM articles a
+    JOIN article_categories c ON c.article_category_id = a.article_category_id";
 
 /* Đọc một tham số GET/POST dạng chuỗi. Ai gửi mảng (vd ?cat[]=x) thì
    coi như không gửi, tránh cảnh báo "Array to string conversion". */
@@ -113,7 +122,7 @@ function bat_buoc_doi_mat_khau()
 function gioi_han_vuot(PDO $pdo, $khoa, $toiDa, $giay)
 {
     $stmt = $pdo->prepare(
-        "SELECT COUNT(*) FROM rate_limits WHERE khoa = ? AND at > (NOW() - INTERVAL ? SECOND)"
+        "SELECT COUNT(*) FROM rate_limits WHERE rate_key = ? AND created_at > (NOW() - INTERVAL ? SECOND)"
     );
     $stmt->execute([$khoa, (int)$giay]);
     return (int)$stmt->fetchColumn() >= $toiDa;
@@ -121,16 +130,16 @@ function gioi_han_vuot(PDO $pdo, $khoa, $toiDa, $giay)
 
 function gioi_han_ghi(PDO $pdo, $khoa)
 {
-    $pdo->prepare("INSERT INTO rate_limits (khoa) VALUES (?)")->execute([$khoa]);
+    $pdo->prepare("INSERT INTO rate_limits (rate_key) VALUES (?)")->execute([$khoa]);
     // Dọn bản ghi cũ hơn 1 ngày (thỉnh thoảng)
     if (random_int(1, 50) === 1) {
-        $pdo->exec("DELETE FROM rate_limits WHERE at < (NOW() - INTERVAL 1 DAY)");
+        $pdo->exec("DELETE FROM rate_limits WHERE created_at < (NOW() - INTERVAL 1 DAY)");
     }
 }
 
 function gioi_han_xoa(PDO $pdo, $khoa)
 {
-    $pdo->prepare("DELETE FROM rate_limits WHERE khoa = ?")->execute([$khoa]);
+    $pdo->prepare("DELETE FROM rate_limits WHERE rate_key = ?")->execute([$khoa]);
 }
 
 function ip_khach()
@@ -314,17 +323,25 @@ function db_pdo($nemLoi = false)
     // trong DB khác DB_SCHEMA_VERSION — không chạy lại mỗi request.
     $phienBan = false;
     try {
-        $phienBan = $pdo->query("SELECT `v` FROM meta WHERE `k` = 'schema_version'")->fetchColumn();
+        $phienBan = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'schema_version'")->fetchColumn();
     } catch (Throwable $e) {
-        $phienBan = false; // chưa có bảng meta
+        $phienBan = false; // chưa có bảng settings (DB mới hoặc cấu trúc cũ)
     }
     if ((string)$phienBan !== DB_SCHEMA_VERSION) {
-        db_create_tables($pdo);
+        try {
+            db_chay_migration($pdo);
+        } catch (Throwable $e) {
+            error_log('Migration DB lỗi: ' . $e->getMessage());
+            if ($nemLoi) {
+                throw new RuntimeException('Nâng cấp cơ sở dữ liệu thất bại.');
+            }
+            json_out(['error' => 'Nâng cấp cơ sở dữ liệu thất bại. Hãy xem log máy chủ.'], 500);
+        }
         db_seed_if_needed($pdo);
         db_migrate_webp($pdo);
         $pdo->prepare(
-            "INSERT INTO meta (`k`, `v`) VALUES ('schema_version', ?)
-             ON DUPLICATE KEY UPDATE `v` = VALUES(`v`)"
+            "INSERT INTO settings (setting_key, setting_value) VALUES ('schema_version', ?)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"
         )->execute([DB_SCHEMA_VERSION]);
     }
 
@@ -337,15 +354,15 @@ function khachhang_thong_bao($limit = 5)
 {
     $pdo = db_pdo();
     $soMoi = (int)$pdo->query(
-        "SELECT COUNT(*) FROM khachHang WHERE trangThai = 'Mới'"
+        "SELECT COUNT(*) FROM contacts WHERE status = 'new'"
     )->fetchColumn();
 
     $limit = max(1, min(20, (int)$limit));
     $stmt = $pdo->query(
-        "SELECT id, ten, sdt, noi_dung, created_at
-         FROM khachHang
-         WHERE trangThai = 'Mới'
-         ORDER BY created_at DESC, id DESC
+        "SELECT contact_id, contact_code, full_name, phone, message, created_at
+         FROM contacts
+         WHERE status = 'new'
+         ORDER BY created_at DESC, contact_id DESC
          LIMIT $limit"
     );
 
@@ -356,12 +373,13 @@ function khachhang_thong_bao($limit = 5)
 }
 
 /* Danh sách danh mục sản phẩm từ DB (đã sắp xếp theo sort_order).
-   noi_bat = 1 nếu danh mục được chọn vào mục
+   is_featured = 1 nếu danh mục được chọn vào mục
    "Dòng sản phẩm nổi bật" ở trang chủ. */
 function lay_danh_muc(PDO $pdo)
 {
     return $pdo->query(
-        "SELECT id, ten, anh, noi_bat, sort_order FROM product_categories ORDER BY sort_order ASC, id ASC"
+        "SELECT product_category_id, name, slug, image_url, is_featured, sort_order
+         FROM product_categories ORDER BY sort_order ASC, product_category_id ASC"
     )->fetchAll();
 }
 
@@ -369,17 +387,13 @@ function lay_danh_muc(PDO $pdo)
    $viTri = 'slider' | 'side' để lọc từng nhóm; rỗng = lấy tất cả. */
 function lay_banners(PDO $pdo, $viTri = '')
 {
-    if ($viTri === 'slider' || $viTri === 'side') {
-        $stmt = $pdo->prepare(
-            "SELECT id, tieu_de, url, lien_ket, vi_tri, sort_order
-             FROM site_banners WHERE vi_tri = ? ORDER BY sort_order ASC, id ASC"
-        );
+    $cot = "SELECT banner_id, title, image_url, link_url, position, sort_order FROM banners";
+    if (in_array($viTri, BANNER_POSITIONS, true)) {
+        $stmt = $pdo->prepare("$cot WHERE position = ? ORDER BY sort_order ASC, banner_id ASC");
         $stmt->execute([$viTri]);
         return $stmt->fetchAll();
     }
-    return $pdo->query(
-        "SELECT id, tieu_de, url, lien_ket, vi_tri, sort_order FROM site_banners ORDER BY sort_order ASC, id ASC"
-    )->fetchAll();
+    return $pdo->query("$cot ORDER BY sort_order ASC, banner_id ASC")->fetchAll();
 }
 
 /* Tạo bản .webp cho ảnh PNG/JPG (nếu chưa có) bằng GD. Chỉ giữ bản webp
@@ -447,255 +461,32 @@ function db_migrate_webp(PDO $pdo)
     if (!$doi) {
         return;
     }
-    $cot = [
-        'products' => ['anh', 'anh_phu', 'noi_dung'],
-        'articles' => ['anh', 'noi_dung'],
-        'product_categories' => ['anh'],
-        'site_banners' => ['url'],
-    ];
-    foreach ($cot as $bang => $dsCot) {
-        foreach ($dsCot as $c) {
-            $stmt = $pdo->prepare("UPDATE `$bang` SET `$c` = REPLACE(`$c`, ?, ?) WHERE `$c` LIKE ?");
-            foreach ($doi as $cu => $moi) {
-                $stmt->execute([$cu, $moi, '%' . $cu . '%']);
-            }
+    $giuNgay = ', updated_at = updated_at'; // chỉ đổi đuôi ảnh: không tính là sửa nội dung
+    // Nội dung HTML chứa đường dẫn đầy đủ: thay theo đường dẫn
+    foreach (['products' => 'description', 'articles' => 'content'] as $bang => $c) {
+        $stmt = $pdo->prepare("UPDATE `$bang` SET `$c` = REPLACE(`$c`, ?, ?)$giuNgay WHERE `$c` LIKE ?");
+        foreach ($doi as $cu => $moi) {
+            $stmt->execute([$cu, $moi, '%' . $cu . '%']);
         }
     }
-}
-
-function db_create_tables(PDO $pdo)
-{
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS meta (
-            `k` VARCHAR(50) NOT NULL PRIMARY KEY,
-            `v` VARCHAR(255) NOT NULL DEFAULT ''
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS products (
-            id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            slug VARCHAR(191) NOT NULL DEFAULT '' UNIQUE,
-            ten VARCHAR(255) NOT NULL,
-            gia VARCHAR(100) NOT NULL DEFAULT '',
-            gia_cu VARCHAR(100) NOT NULL DEFAULT '',
-            anh LONGTEXT,
-            anh_phu JSON,
-            nhan VARCHAR(50) NOT NULL DEFAULT '',
-            danh_muc VARCHAR(191) NOT NULL DEFAULT 'Sản phẩm khác',
-            noi_bat TINYINT(1) NOT NULL DEFAULT 0,
-            mac_dinh TINYINT(1) NOT NULL DEFAULT 0,
-            mo_ta TEXT,
-            thong_so JSON,
-            noi_dung LONGTEXT,
-            sort_order INT NOT NULL DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS articles (
-            id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            slug VARCHAR(191) NOT NULL DEFAULT '' UNIQUE,
-            tieu_de VARCHAR(255) NOT NULL,
-            chuyen_muc VARCHAR(191) NOT NULL DEFAULT 'Tin tức',
-            ngay DATE NULL,
-            anh LONGTEXT,
-            tom_tat TEXT,
-            tags JSON,
-            mac_dinh TINYINT(1) NOT NULL DEFAULT 0,
-            noi_bat TINYINT(1) NOT NULL DEFAULT 0,
-            noi_dung LONGTEXT,
-            sort_order INT NOT NULL DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS admin_users (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            username VARCHAR(50) NOT NULL UNIQUE,
-            password_hash VARCHAR(255) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS rate_limits (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            khoa VARCHAR(100) NOT NULL,
-            at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            KEY idx_khoa_at (khoa, at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS khachHang (
-            id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            ten VARCHAR(100) NOT NULL,
-            email VARCHAR(150) NOT NULL,
-            sdt VARCHAR(30) NOT NULL,
-            noi_dung TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            trangThai VARCHAR(20) NOT NULL DEFAULT 'Mới'
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    // DB cũ (đã tạo trước) bổ sung cột trangThai nếu thiếu
-    $cols = $pdo->query("SHOW COLUMNS FROM khachHang LIKE 'trangThai'")->fetch();
-    if (!$cols) {
-        $pdo->exec("ALTER TABLE khachHang ADD COLUMN trangThai VARCHAR(20) NOT NULL DEFAULT 'Mới' AFTER created_at");
-    }
-
-    // Danh mục sản phẩm (quản lí ở trang /admin/categories/)
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS product_categories (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            ten VARCHAR(100) NOT NULL UNIQUE,
-            noi_bat TINYINT(1) NOT NULL DEFAULT 0,
-            sort_order INT NOT NULL DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    // Bảng trống thì nạp các danh mục mặc định hiện tại
-    $soDanhMuc = (int)$pdo->query("SELECT COUNT(*) FROM product_categories")->fetchColumn();
-    if ($soDanhMuc === 0) {
-        $macDinh = [
-            'Cột cờ inox', 'Bể tách mỡ', 'Thùng rác inox', 'Bàn inox', 'Bồn rửa inox',
-            'Kệ inox', 'Tủ inox', 'Xe đẩy inox', 'Hố ga inox', 'Nắp hố ga',
-            'Phễu thu sàn', 'Chụp hút khói', 'Bếp công nghiệp',
-            'Gia công theo yêu cầu', 'Phụ kiện inox', 'Sản phẩm khác',
-        ];
-        $stmtThem = $pdo->prepare(
-            "INSERT INTO product_categories (ten, sort_order) VALUES (?, ?)"
-        );
-        foreach ($macDinh as $i => $tenMuc) {
-            $stmtThem->execute([$tenMuc, ($i + 1) * 10]);
+    // Cột ảnh chỉ lưu tên file trong uploads/: thay đúng tên file
+    $tenMoi = [];
+    foreach ($doi as $cu => $moi) {
+        if (strpos($cu, DB_THU_MUC_ANH . '/') === 0) {
+            $tenMoi[basename($cu)] = basename($moi);
         }
     }
-    // DB cũ chưa có cột anh: bổ sung ảnh đại diện danh mục
-    $colsCat = $pdo->query("SHOW COLUMNS FROM product_categories LIKE 'anh'")->fetch();
-    if (!$colsCat) {
-        $pdo->exec("ALTER TABLE product_categories ADD COLUMN anh VARCHAR(500) NOT NULL DEFAULT '' AFTER ten");
-    }
-    // DB cũ chưa có cột noi_bat: bổ sung danh mục nổi bật (trang chủ)
-    $colsCatNb = $pdo->query("SHOW COLUMNS FROM product_categories LIKE 'noi_bat'")->fetch();
-    if (!$colsCatNb) {
-        $pdo->exec("ALTER TABLE product_categories ADD COLUMN noi_bat TINYINT(1) NOT NULL DEFAULT 0 AFTER anh");
-    }
-
-    // DB cũ (tạo từ bản trước) chưa có cột gia_cu: bổ sung nếu thiếu
-    $cols = $pdo->query("SHOW COLUMNS FROM products LIKE 'gia_cu'")->fetch();
-    if (!$cols) {
-        $pdo->exec("ALTER TABLE products ADD COLUMN gia_cu VARCHAR(100) NOT NULL DEFAULT '' AFTER gia");
-    }
-
-    // DB cũ chưa có cột noi_bat cho bài viết (nổi bật): bổ sung nếu thiếu
-    $colsBv = $pdo->query("SHOW COLUMNS FROM articles LIKE 'noi_bat'")->fetch();
-    if (!$colsBv) {
-        $pdo->exec("ALTER TABLE articles ADD COLUMN noi_bat TINYINT(1) NOT NULL DEFAULT 0 AFTER mac_dinh");
-    }
-
-    // Banner trang chủ gồm 2 nhóm riêng, không dùng chung ảnh:
-    // 'slider' = ảnh trong slider lớn, 'side' = 3 banner ở cột phải.
-    // Quản lí ở /admin/banner/.
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS site_banners (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            tieu_de VARCHAR(150) NOT NULL DEFAULT '',
-            url VARCHAR(500) NOT NULL DEFAULT '',
-            lien_ket VARCHAR(500) NOT NULL DEFAULT '',
-            vi_tri VARCHAR(20) NOT NULL DEFAULT 'slider',
-            sort_order INT NOT NULL DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    // DB cũ chưa có cột vi_tri: bổ sung, đồng thời tách các banner cũ
-    // thành 2 nhóm — banner đầu vào slider, các banner còn lại vào
-    // nhóm bên phải — để mỗi ảnh chỉ xuất hiện ở một vị trí.
-    $colsBn = $pdo->query("SHOW COLUMNS FROM site_banners LIKE 'vi_tri'")->fetch();
-    if (!$colsBn) {
-        $pdo->exec("ALTER TABLE site_banners ADD COLUMN vi_tri VARCHAR(20) NOT NULL DEFAULT 'slider' AFTER lien_ket");
-        $idsCu = $pdo->query(
-            "SELECT id FROM site_banners ORDER BY sort_order ASC, id ASC"
-        )->fetchAll(PDO::FETCH_COLUMN);
-        $stmtPhanNhom = $pdo->prepare("UPDATE site_banners SET vi_tri = ? WHERE id = ?");
-        foreach ($idsCu as $idxBn => $idBn) {
-            $stmtPhanNhom->execute([$idxBn === 0 ? 'slider' : 'side', (int)$idBn]);
+    foreach (['products', 'articles', 'product_categories', 'banners'] as $bang) {
+        $stmt = $pdo->prepare("UPDATE `$bang` SET image_url = ?$giuNgay WHERE image_url = ?");
+        foreach ($tenMoi as $cu => $moi) {
+            $stmt->execute([$moi, $cu]);
         }
     }
-    $soBanner = (int)$pdo->query("SELECT COUNT(*) FROM site_banners")->fetchColumn();
-    if ($soBanner === 0) {
-        $stmtBanner = $pdo->prepare(
-            "INSERT INTO site_banners (tieu_de, url, vi_tri, sort_order) VALUES (?, ?, ?, ?)"
-        );
-        $macDinhBanner = [
-            ['Banner 1', '/assets/images/anh1.webp', 'slider', 10],
-            ['Banner 2', '/assets/images/anh2.webp', 'side', 20],
-            ['Banner 3', '/assets/images/anh3.webp', 'side', 30],
-            ['Banner 4', '/assets/images/anh4.webp', 'side', 40],
-        ];
-        foreach ($macDinhBanner as $bnMacDinh) {
-            $stmtBanner->execute($bnMacDinh);
-        }
-    }
-
-    // DB cũ dùng slug làm khoá chính: chuyển sang id số tự tăng,
-    // slug đưa xuống cột riêng (URL chi tiết giữ nguyên dạng cũ).
-    db_migrate_khoa_so($pdo, 'products');
-    db_migrate_khoa_so($pdo, 'articles');
-}
-
-/* Chuyển khoá chính của bảng sang INT AUTO_INCREMENT. Chạy lại
-   nhiều lần vẫn an toàn: đã migrate rồi thì bỏ qua. Slug cũ được
-   chép nguyên sang cột slug trước khi bỏ cột id cũ. */
-function db_migrate_khoa_so(PDO $pdo, $table)
-{
-    $layCot = function () use ($pdo, $table) {
-        $stmt = $pdo->prepare(
-            "SELECT COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?"
-        );
-        $stmt->execute([DB_NAME, $table]);
-        $cot = [];
-        foreach ($stmt->fetchAll() as $r) {
-            $cot[$r['COLUMN_NAME']] = strtolower($r['DATA_TYPE']);
-        }
-        return $cot;
-    };
-
-    $cot = $layCot();
-    $kieuChuoi = ['varchar', 'char', 'text', 'tinytext', 'mediumtext', 'longtext'];
-    if (isset($cot['id']) && in_array($cot['id'], $kieuChuoi, true)) {
-        if (!isset($cot['slug'])) {
-            $pdo->exec("ALTER TABLE `$table` ADD COLUMN slug VARCHAR(191) NOT NULL DEFAULT '' AFTER id");
-        }
-        $cot = $layCot();
-        if (!isset($cot['id_auto'])) {
-            $pdo->exec("ALTER TABLE `$table` ADD COLUMN id_auto INT NOT NULL AUTO_INCREMENT UNIQUE KEY AFTER id");
-        }
-        $pdo->exec("UPDATE `$table` SET slug = id WHERE slug = ''");
-        $pdo->exec("ALTER TABLE `$table` DROP PRIMARY KEY, DROP COLUMN id");
-        $cot = $layCot();
-    }
-    if (!isset($cot['id']) && isset($cot['id_auto'])) {
-        $pdo->exec("ALTER TABLE `$table` CHANGE COLUMN id_auto id INT NOT NULL AUTO_INCREMENT PRIMARY KEY");
-    }
-
-    // Bỏ unique phụ id_auto trùng với khoá chính (còn sót sau migrate)
-    $stmtIdx = $pdo->prepare(
-        "SELECT 1 FROM information_schema.STATISTICS
-         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = 'id_auto' LIMIT 1"
-    );
-    $stmtIdx->execute([DB_NAME, $table]);
-    if ($stmtIdx->fetch()) {
-        $pdo->exec("ALTER TABLE `$table` DROP INDEX id_auto");
-    }
-
-    // Đảm bảo cột slug có unique (bảng mới tạo đã có sẵn)
     $stmt = $pdo->prepare(
-        "SELECT 1 FROM information_schema.STATISTICS
-         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = 'slug' AND NON_UNIQUE = 0 LIMIT 1"
+        "UPDATE products SET gallery_images = REPLACE(gallery_images, ?, ?)$giuNgay WHERE gallery_images LIKE ?"
     );
-    $stmt->execute([DB_NAME, $table]);
-    if (!$stmt->fetch()) {
-        $pdo->exec("ALTER TABLE `$table` ADD UNIQUE KEY `uq_{$table}_slug` (slug)");
+    foreach ($tenMoi as $cu => $moi) {
+        $stmt->execute(['"' . $cu . '"', '"' . $moi . '"', '%"' . $cu . '"%']);
     }
 }
 
@@ -739,6 +530,45 @@ function db_unique_slug(PDO $pdo, $table, $base)
     }
 }
 
+/* id danh mục sản phẩm theo tên; chưa có thì tạo (vd khi nhập dữ liệu
+   từ file JSON có danh mục mới). Tên rỗng -> "Sản phẩm khác". */
+function db_id_danh_muc_sp(PDO $pdo, $ten)
+{
+    $ten = trim((string)$ten);
+    if ($ten === '') {
+        $ten = 'Sản phẩm khác';
+    }
+    $stmt = $pdo->prepare("SELECT product_category_id FROM product_categories WHERE name = ?");
+    $stmt->execute([$ten]);
+    $id = $stmt->fetchColumn();
+    if ($id) {
+        return (int)$id;
+    }
+    $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM product_categories")->fetchColumn();
+    $pdo->prepare("INSERT INTO product_categories (name, slug, sort_order) VALUES (?, ?, ?)")
+        ->execute([$ten, db_slug_rieng($pdo, 'product_categories', 'product_category_id', $ten), $max + 10]);
+    return (int)$pdo->lastInsertId();
+}
+
+/* id chuyên mục bài viết theo tên; chưa có thì tạo. Rỗng -> "Tin tức". */
+function db_id_chuyen_muc(PDO $pdo, $ten)
+{
+    $ten = trim((string)$ten);
+    if ($ten === '') {
+        $ten = 'Tin tức';
+    }
+    $stmt = $pdo->prepare("SELECT article_category_id FROM article_categories WHERE name = ?");
+    $stmt->execute([$ten]);
+    $id = $stmt->fetchColumn();
+    if ($id) {
+        return (int)$id;
+    }
+    $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM article_categories")->fetchColumn();
+    $pdo->prepare("INSERT INTO article_categories (name, slug, sort_order) VALUES (?, ?, ?)")
+        ->execute([$ten, db_slug_rieng($pdo, 'article_categories', 'article_category_id', $ten), $max + 10]);
+    return (int)$pdo->lastInsertId();
+}
+
 /* Chuẩn hoá dữ liệu đầu vào giống chuanHoaSP/chuanHoaBV phía JS */
 function normalize_product($data)
 {
@@ -760,9 +590,14 @@ function normalize_product($data)
         'ten' => trim(strval($data['ten'] ?? '')),
         'gia' => strval($data['gia'] ?? ''),
         'giaCu' => strval($data['giaCu'] ?? ''),
-        'anh' => strval($data['anh'] ?? '../assets/images/chup-hut-khoi.png'),
-        'anhPhu' => $anhPhu,
-        'nhan' => strval($data['nhan'] ?? ''),
+        // Ảnh dán dạng base64 được lưu thành file, DB chỉ giữ đường dẫn
+        // DB chỉ lưu tên file ảnh (ảnh nằm trong uploads/)
+        'anh' => db_ten_anh(strval($data['anh'] ?? '../assets/images/chup-hut-khoi.png'), strval($data['ten'] ?? 'san-pham')),
+        'anhPhu' => array_values(array_filter(array_map(function ($a) use ($data) {
+            return db_ten_anh($a, strval($data['ten'] ?? 'san-pham'));
+        }, $anhPhu), 'strlen')),
+        // Nhãn lưu dạng mã của cột SET: best_seller, new
+        'nhan' => db_chuan_hoa_nhan($data['nhan'] ?? ''),
         'danhMuc' => strval($data['danhMuc'] ?? 'Sản phẩm khác'),
         'noiBat' => !empty($data['noiBat']),
         'macDinh' => !empty($data['macDinh']),
@@ -780,7 +615,7 @@ function normalize_article($data)
         'tieuDe' => trim(strval($data['tieuDe'] ?? '')),
         'chuyenMuc' => strval($data['chuyenMuc'] ?? 'Tin tức'),
         'ngay' => strval($data['ngay'] ?? ''),
-        'anh' => strval($data['anh'] ?? '../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png'),
+        'anh' => db_ten_anh(strval($data['anh'] ?? '../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png'), strval($data['tieuDe'] ?? 'bai-viet')),
         'tomTat' => strval($data['tomTat'] ?? ''),
         'tags' => (isset($data['tags']) && is_array($data['tags']))
             ? array_map('strval', $data['tags']) : [],
@@ -792,25 +627,28 @@ function normalize_article($data)
 
 function product_to_array($row)
 {
-    $anhPhu = json_decode($row['anh_phu'] ?: '[]', true);
-    $thongSo = json_decode($row['thong_so'] ?: '[]', true);
+    $anhPhu = json_decode($row['gallery_images'] ?: '[]', true);
+    $thongSo = json_decode($row['specifications'] ?: '[]', true);
     return [
-        'id' => (int)$row['id'],
-        'slug' => $row['slug'] ?? '',
-        'ten' => $row['ten'],
-        'gia' => $row['gia'],
-        'giaCu' => $row['gia_cu'] ?? '',
-        'anh' => $row['anh'],
-        'anhPhu' => is_array($anhPhu) ? $anhPhu : [],
-        'nhan' => $row['nhan'],
-        'danhMuc' => $row['danh_muc'],
-        'noiBat' => (bool)$row['noi_bat'],
-        'macDinh' => (bool)$row['mac_dinh'],
-        'createdAt' => $row['created_at'] ?? '',
-        'updatedAt' => $row['updated_at'] ?? '',
-        'moTa' => $row['mo_ta'] ?? '',
+        'id' => (int)$row['product_id'],
+        'ma' => (string)$row['product_code'],
+        'slug' => $row['slug'],
+        'ten' => $row['name'],
+        // Giá lưu số nguyên (đồng); hiển thị "10.000 đ", NULL = "Liên hệ"
+        'gia' => $row['price'] === null ? 'Liên hệ' : db_dinh_dang_gia($row['price']),
+        'giaSo' => $row['price'] === null ? null : (int)$row['price'],
+        'giaCu' => $row['old_price'] === null ? '' : db_dinh_dang_gia($row['old_price']),
+        'anh' => db_url_anh($row['image_url']),
+        'anhPhu' => is_array($anhPhu) ? array_map('db_url_anh', $anhPhu) : [],
+        'nhan' => db_nhan_hien_thi($row['labels']),
+        'danhMuc' => $row['category_name'],
+        'noiBat' => (bool)$row['is_featured'],
+        'macDinh' => (bool)$row['is_default'],
+        'createdAt' => $row['created_at'],
+        'updatedAt' => $row['updated_at'],
+        'moTa' => $row['short_description'],
         'thongSo' => is_array($thongSo) ? $thongSo : [],
-        'noiDung' => $row['noi_dung'] ?? '',
+        'noiDung' => $row['description'],
     ];
 }
 
@@ -818,19 +656,20 @@ function article_to_array($row)
 {
     $tags = json_decode($row['tags'] ?: '[]', true);
     return [
-        'id' => (int)$row['id'],
-        'slug' => $row['slug'] ?? '',
-        'tieuDe' => $row['tieu_de'],
-        'chuyenMuc' => $row['chuyen_muc'],
-        'ngay' => $row['ngay'] ?? '',
-        'anh' => $row['anh'],
-        'tomTat' => $row['tom_tat'] ?? '',
+        'id' => (int)$row['article_id'],
+        'ma' => (string)$row['article_code'],
+        'slug' => $row['slug'],
+        'tieuDe' => $row['title'],
+        'chuyenMuc' => $row['category_name'],
+        'ngay' => $row['published_date'] ?? '',
+        'anh' => db_url_anh($row['image_url']),
+        'tomTat' => $row['summary'],
         'tags' => is_array($tags) ? $tags : [],
-        'macDinh' => (bool)$row['mac_dinh'],
-        'noiBat' => (bool)($row['noi_bat'] ?? 0),
-        'createdAt' => $row['created_at'] ?? '',
-        'updatedAt' => $row['updated_at'] ?? '',
-        'noiDung' => $row['noi_dung'] ?? '',
+        'macDinh' => (bool)$row['is_default'],
+        'noiBat' => (bool)$row['is_featured'],
+        'createdAt' => $row['created_at'],
+        'updatedAt' => $row['updated_at'],
+        'noiDung' => $row['content'],
     ];
 }
 
@@ -839,19 +678,23 @@ function insert_product(PDO $pdo, $sp, $order)
     $slug = db_unique_slug($pdo, 'products', ($sp['slug'] ?? '') !== '' ? $sp['slug'] : $sp['ten']);
     $stmt = $pdo->prepare(
         "INSERT INTO products
-            (slug, ten, gia, gia_cu, anh, anh_phu, nhan, danh_muc, noi_bat, mac_dinh, mo_ta, thong_so, noi_dung, sort_order)
+            (product_category_id, slug, name, price, old_price, image_url, gallery_images, labels,
+             is_featured, is_default, short_description, specifications, description, sort_order)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     $stmt->execute([
-        $slug, $sp['ten'], $sp['gia'], $sp['giaCu'] ?? '', $sp['anh'],
+        db_id_danh_muc_sp($pdo, $sp['danhMuc']), $slug, $sp['ten'],
+        db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''), $sp['anh'],
         json_encode($sp['anhPhu'], JSON_UNESCAPED_UNICODE),
-        $sp['nhan'], $sp['danhMuc'],
+        $sp['nhan'],
         $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
         $sp['moTa'],
         json_encode($sp['thongSo'], JSON_UNESCAPED_UNICODE),
         $sp['noiDung'], $order,
     ]);
-    return (int)$pdo->lastInsertId();
+    $id = (int)$pdo->lastInsertId();
+    db_gan_ma($pdo, 'products', 'product_code', 'product_id', 'P', $id);
+    return $id;
 }
 
 function insert_article(PDO $pdo, $bv, $order)
@@ -859,11 +702,12 @@ function insert_article(PDO $pdo, $bv, $order)
     $slug = db_unique_slug($pdo, 'articles', ($bv['slug'] ?? '') !== '' ? $bv['slug'] : $bv['tieuDe']);
     $stmt = $pdo->prepare(
         "INSERT INTO articles
-            (slug, tieu_de, chuyen_muc, ngay, anh, tom_tat, tags, mac_dinh, noi_bat, noi_dung, sort_order)
+            (article_category_id, slug, title, published_date, image_url, summary, tags,
+             is_default, is_featured, content, sort_order)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     $stmt->execute([
-        $slug, $bv['tieuDe'], $bv['chuyenMuc'],
+        db_id_chuyen_muc($pdo, $bv['chuyenMuc']), $slug, $bv['tieuDe'],
         $bv['ngay'] !== '' ? $bv['ngay'] : null,
         $bv['anh'], $bv['tomTat'],
         json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
@@ -871,7 +715,9 @@ function insert_article(PDO $pdo, $bv, $order)
         !empty($bv['noiBat']) ? 1 : 0,
         $bv['noiDung'], $order,
     ]);
-    return (int)$pdo->lastInsertId();
+    $id = (int)$pdo->lastInsertId();
+    db_gan_ma($pdo, 'articles', 'article_code', 'article_id', 'A', $id);
+    return $id;
 }
 
 /* Tìm theo khoá chính số (dùng cho thao tác ghi sau khi thêm/sửa).
@@ -880,7 +726,7 @@ function insert_article(PDO $pdo, $bv, $order)
    $uuTienKhoaChinh=true thì số được hiểu là khoá chính trước. */
 function fetch_product_pk(PDO $pdo, $id)
 {
-    $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
+    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.product_id = ?");
     $stmt->execute([(int)$id]);
     $row = $stmt->fetch();
     return $row ? product_to_array($row) : null;
@@ -892,8 +738,8 @@ function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
     if ($uuTienKhoaChinh && $key !== '' && ctype_digit($key)) {
         return fetch_product_pk($pdo, (int)$key);
     }
-    $stmt = $pdo->prepare("SELECT * FROM products WHERE slug = ?");
-    $stmt->execute([$key]);
+    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.slug = ? OR p.product_code = ?");
+    $stmt->execute([$key, strtoupper($key)]);
     $row = $stmt->fetch();
     if ($row) {
         return product_to_array($row);
@@ -903,7 +749,7 @@ function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
 
 function fetch_article_pk(PDO $pdo, $id)
 {
-    $stmt = $pdo->prepare("SELECT * FROM articles WHERE id = ?");
+    $stmt = $pdo->prepare(SQL_BAI_VIET . " WHERE a.article_id = ?");
     $stmt->execute([(int)$id]);
     $row = $stmt->fetch();
     return $row ? article_to_array($row) : null;
@@ -915,8 +761,8 @@ function fetch_article(PDO $pdo, $key, $uuTienKhoaChinh = false)
     if ($uuTienKhoaChinh && $key !== '' && ctype_digit($key)) {
         return fetch_article_pk($pdo, (int)$key);
     }
-    $stmt = $pdo->prepare("SELECT * FROM articles WHERE slug = ?");
-    $stmt->execute([$key]);
+    $stmt = $pdo->prepare(SQL_BAI_VIET . " WHERE a.slug = ? OR a.article_code = ?");
+    $stmt->execute([$key, strtoupper($key)]);
     $row = $stmt->fetch();
     if ($row) {
         return article_to_array($row);
@@ -926,7 +772,7 @@ function fetch_article(PDO $pdo, $key, $uuTienKhoaChinh = false)
 
 function all_products(PDO $pdo, $lite = false)
 {
-    $rows = $pdo->query("SELECT * FROM products ORDER BY sort_order ASC, created_at ASC")
+    $rows = $pdo->query(SQL_SAN_PHAM . " ORDER BY p.sort_order ASC, p.created_at ASC, p.product_id ASC")
         ->fetchAll();
     $list = array_map('product_to_array', $rows);
     if ($lite) {
@@ -942,7 +788,7 @@ function all_products(PDO $pdo, $lite = false)
 
 function all_articles(PDO $pdo, $lite = false)
 {
-    $rows = $pdo->query("SELECT * FROM articles ORDER BY sort_order ASC, created_at ASC")
+    $rows = $pdo->query(SQL_BAI_VIET . " ORDER BY a.sort_order ASC, a.created_at ASC, a.article_id ASC")
         ->fetchAll();
     $list = array_map('article_to_array', $rows);
     if ($lite) {
@@ -956,7 +802,7 @@ function all_articles(PDO $pdo, $lite = false)
 
 function db_seed_if_needed(PDO $pdo)
 {
-    $found = $pdo->query("SELECT `v` FROM meta WHERE `k` = 'seeded'")->fetch();
+    $found = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'seeded'")->fetch();
     if ($found) {
         return;
     }
@@ -982,7 +828,7 @@ function db_seed_if_needed(PDO $pdo)
             $order++;
         }
 
-        $check = $pdo->prepare("SELECT id FROM admin_users WHERE username = 'admin'");
+        $check = $pdo->prepare("SELECT admin_user_id FROM admin_users WHERE username = 'admin'");
         $check->execute();
         if (!$check->fetch()) {
             $ins = $pdo->prepare(
@@ -991,7 +837,7 @@ function db_seed_if_needed(PDO $pdo)
             $ins->execute([password_hash('admin123', PASSWORD_DEFAULT)]);
         }
 
-        $insMeta = $pdo->prepare("INSERT INTO meta (`k`, `v`) VALUES ('seeded', '1')");
+        $insMeta = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('seeded', '1')");
         $insMeta->execute();
 
         $pdo->commit();

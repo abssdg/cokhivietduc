@@ -21,8 +21,11 @@ Sao chép `api/config.example.php` thành `api/config.php` rồi điền thông 
    trong hai — cổng 3306 chỉ dùng được cho một tiến trình.
 3. Mở trang web qua địa chỉ Herd hiện tại (`cokhivietduc.test`).
    Lần đầu gọi API, hệ thống tự tạo database, các bảng
-   `products`, `articles`, `admin_users`, `meta` và nạp dữ liệu mẫu
-   từ `api/seed.php`.
+   (`products`, `product_categories`, `articles`, `article_categories`,
+   `contacts`, `banners`, `admin_users`, `settings`...) và nạp dữ liệu mẫu
+   từ `api/seed.php`. Cấu trúc bảng nằm ở `api/migrations.php`.
+4. Ảnh: cột ảnh trong DB chỉ lưu **tên file** (vd `cot-co.webp`),
+   file nằm trong thư mục `uploads/`.
 
 ## Tài khoản quản trị
 

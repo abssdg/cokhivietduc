@@ -6,7 +6,7 @@ admin_session();
 
 $row = null;
 if (!empty($_SESSION['admin_id'])) {
-    $stmt = $pdo->prepare("SELECT username, password_hash FROM admin_users WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT username, password_hash FROM admin_users WHERE admin_user_id = ?");
     $stmt->execute([(int)$_SESSION['admin_id']]);
     $row = $stmt->fetch();
     if (!$row) {

@@ -95,13 +95,13 @@ function bn_ve_form($bn, $viTriMacDinh, $soAnhSlider)
     $cu = $_SESSION['bn_nhap_cu'] ?? null;
     unset($_SESSION['bn_nhap_cu']);
     $gt = [
-        'tieu_de' => (string)($cu['tieu_de'] ?? ($bn['tieu_de'] ?? '')),
-        'url' => (string)($cu['url'] ?? ($bn['url'] ?? '')),
-        'lien_ket' => (string)($cu['lien_ket'] ?? ($bn['lien_ket'] ?? '')),
-        'vi_tri' => bn_chuan_hoa_vi_tri($cu['vi_tri'] ?? ($bn['vi_tri'] ?? $viTriMacDinh)),
+        'tieu_de' => (string)($cu['tieu_de'] ?? ($bn['title'] ?? '')),
+        'url' => (string)($cu['url'] ?? db_url_anh($bn['image_url'] ?? '')),
+        'lien_ket' => (string)($cu['lien_ket'] ?? ($bn['link_url'] ?? '')),
+        'vi_tri' => bn_chuan_hoa_vi_tri($cu['vi_tri'] ?? ($bn['position'] ?? $viTriMacDinh)),
     ];
     $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
-    $laSliderCuoi = $laSua && bn_chuan_hoa_vi_tri($bn['vi_tri'] ?? 'slider') === 'slider' && $soAnhSlider <= 1;
+    $laSliderCuoi = $laSua && bn_chuan_hoa_vi_tri($bn['position'] ?? 'slider') === 'slider' && $soAnhSlider <= 1;
     $kt = BN_KICH_THUOC[$gt['vi_tri']];
     $luaChon = [
         'slider' => ['Slider chính', 'Ảnh lớn bên trái, tự chuyển', '1600 × 1000 px'],
@@ -112,7 +112,7 @@ function bn_ve_form($bn, $viTriMacDinh, $soAnhSlider)
           data-kt-slider="<?= implode('x', BN_KICH_THUOC['slider']) ?>" data-kt-side="<?= implode('x', BN_KICH_THUOC['side']) ?>">
         <input type="hidden" name="hanhDong" value="<?= $laSua ? 'sua' : 'them' ?>">
         <input type="hidden" name="quay_lai" value="<?= $laSua ? 'sua' : 'them' ?>">
-        <?php if ($laSua): ?><input type="hidden" name="id" value="<?= (int)$bn['id'] ?>"><?php endif; ?>
+        <?php if ($laSua): ?><input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>"><?php endif; ?>
 
         <div class="bn-editor-grid">
             <div class="bn-card bn-card-media">
@@ -184,7 +184,7 @@ function bn_ve_form($bn, $viTriMacDinh, $soAnhSlider)
         </div>
         <form method="post" action="/admin/banner/" class="form-xoa-banner" data-ten="<?= $e($gt['tieu_de'] !== '' ? $gt['tieu_de'] : 'banner này') ?>">
             <input type="hidden" name="hanhDong" value="xoa">
-            <input type="hidden" name="id" value="<?= (int)$bn['id'] ?>">
+            <input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>">
             <button type="submit" class="btn btn-danger-solid"<?= $laSliderCuoi ? ' disabled' : '' ?>>Xóa banner</button>
         </form>
     </div>

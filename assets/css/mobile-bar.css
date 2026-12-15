@@ -292,109 +292,11 @@
     }
 
     /* Mục Sản phẩm xổ danh mục con trong bảng menu */
-    .mb-sheet-cat > summary,
-    .mb-sheet-cat1 > summary,
-    .mb-sheet-cat2 > summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        list-style: none;
-        cursor: pointer;
-    }
-
-    .mb-sheet-cat summary::-webkit-details-marker,
-    .mb-sheet-cat1 summary::-webkit-details-marker,
-    .mb-sheet-cat2 summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .mb-sheet-cat > summary::after,
-    .mb-sheet-cat1 > summary::after,
-    .mb-sheet-cat2 > summary::after {
-        content: "";
-        flex-shrink: 0;
-        width: 8px;
-        height: 8px;
-        border-right: 2px solid currentColor;
-        border-bottom: 2px solid currentColor;
-        transform: rotate(45deg);
-        transition: transform 0.25s ease;
-    }
-
-    .mb-sheet-cat[open] > summary::after,
-    .mb-sheet-cat1[open] > summary::after,
-    .mb-sheet-cat2[open] > summary::after {
-        transform: rotate(-135deg);
-    }
-
-    .mb-sheet-cat > summary {
-        padding: 14px 4px;
-        border-bottom: 1px solid #f0f0f0;
-        font-size: 15px;
-        font-weight: 600;
-        color: #1b1b1f;
-    }
-
-    .mb-sheet-cat.is-active > summary {
-        color: var(--color-primary, #d72228);
-        border-left: 3px solid var(--color-primary, #d72228);
-        padding-left: 10px;
-    }
-
-    .mb-sheet-cat1 > summary {
-        padding: 12px 6px;
-        border-bottom: 1px solid #f0f0f0;
-        font-size: 14px;
-        font-weight: 700;
-        color: #1b1b1f;
-    }
-
-    .mb-sheet-cat2 > summary {
-        padding: 10px 6px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #333;
-    }
-
-    .mb-sheet-sub,
-    .mb-sheet-sub2,
-    .mb-sheet-sub3 {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .mb-sheet-sub {
-        padding: 2px 0 8px 10px;
-        background: #fafafa;
-    }
-
-    .mb-sheet-sub2 {
-        padding-left: 10px;
-    }
-
-    .mb-sheet-sub3 {
-        padding-left: 12px;
-        background: #fff;
-    }
-
-    .mb-sheet-sub a,
-    .mb-sheet-sub2 > a,
-    .mb-sheet-sub3 a {
-        padding: 10px 6px;
-        border-bottom: 1px solid #f0f0f0;
-        color: var(--color-secondary, #6f7378);
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-    }
+    
 
     /* Nội dung cấp con chỉ hiện khi details đang mở
        (tránh để display:flex đè lên cách ẩn mặc định của details) */
-    .mb-sheet-cat:not([open]) > .mb-sheet-sub,
-    .mb-sheet-cat1:not([open]) > .mb-sheet-sub2,
-    .mb-sheet-cat2:not([open]) > .mb-sheet-sub3 {
-        display: none;
-    }
+    
 
     /* Drill-down danh mục trong bảng menu: hàng bấm mở cấp dưới, nút quay lại */
     .mb-sheet-head[hidden] {

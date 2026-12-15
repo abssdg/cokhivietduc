@@ -5,15 +5,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
 require_once __DIR__ . '/url.php';
 $footerCats = [];
 try {
-    $pdoFooter = new PDO(
-        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
+    $pdoFooter = db_pdo(true); // dùng chung kết nối chuẩn: tự chạy migration nếu DB chưa nâng cấp
     $footerCats = lay_danh_muc($pdoFooter);
 } catch (Throwable $e) {
     $footerCats = [];
@@ -49,7 +41,7 @@ try {
         <ul class="col__list" id="footerDanhMuc">
         <?php if ($footerCats): ?>
           <?php foreach ($footerCats as $mucFooter): ?>
-          <li><a href="<?= url_danh_muc((string)$mucFooter['ten']) ?>"><?= htmlspecialchars((string)$mucFooter['ten']) ?></a></li>
+          <li><a href="<?= url_danh_muc((string)$mucFooter['name']) ?>"><?= htmlspecialchars((string)$mucFooter['name']) ?></a></li>
           <?php endforeach; ?>
         <?php else: ?>
           <li><a href="/san-pham">Cột cờ inox</a></li>
