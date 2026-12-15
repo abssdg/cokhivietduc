@@ -516,3 +516,11 @@
         transition: none;
     }
 }
+
+/* Danh mục chưa có sản phẩm (menu điện thoại) */
+.mb-drill-empty {
+    margin: 0;
+    padding: 14px 4px;
+    color: var(--color-secondary, #6f7378);
+    font-size: 14px;
+}

@@ -23,7 +23,7 @@ $guiNhanLoi = lh_xu_ly('nhanh');
     <?php seo_head($seoSP); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=16">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/animation.css">
     <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
@@ -33,10 +33,10 @@ $guiNhanLoi = lh_xu_ly('nhanh');
 <script src="/assets/js/scroll-reveal.js" defer></script>
 <script src="/assets/js/back-to-top.js" defer></script>
 <script src="/assets/js/contact-float.js?v=4" defer></script> 
-<script src="/assets/js/category-menu.js?v=20" defer></script>
-<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/category-menu.js?v=24" defer></script>
+<script src="/assets/js/mobile-bar.js?v=10" defer></script>
 <script src="/assets/js/site-data.js?v=15" defer></script>
-<script src="/assets/js/site-render.js?v=20" defer></script>
+<script src="/assets/js/site-render.js?v=21" defer></script>
 <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 

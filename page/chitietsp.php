@@ -95,12 +95,12 @@ if ($sp) {
     <script src="/assets/js/scroll-reveal.js" defer></script>
     <script src="/assets/js/back-to-top.js" defer></script>
     <script src="/assets/js/contact-float.js?v=4" defer></script> 
-    <script src="/assets/js/category-menu.js?v=20" defer></script>
+    <script src="/assets/js/category-menu.js?v=24" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
         <script src="/assets/js/site-data.js?v=15" defer></script>
-    <script src="/assets/js/site-render.js?v=20" defer></script>
+    <script src="/assets/js/site-render.js?v=21" defer></script>
     <script src="/assets/js/product-detail.js" defer></script>
-    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=10" defer></script>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>

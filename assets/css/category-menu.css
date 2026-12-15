@@ -44,8 +44,8 @@
     grid-template-columns: 250px 460px;   /* cột trái | cột phải: chỉnh 2 số này */
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
-    height: min(580px, calc(100vh - 130px));
-    max-height: min(580px, calc(100vh - 130px));
+    height: min(544px, calc(100vh - 130px));   /* vừa đủ 16 danh mục, không phải cuộn */
+    max-height: min(544px, calc(100vh - 130px));
     margin: 0;
     padding: 0;
     max-width: none;
@@ -58,28 +58,51 @@
     flex-direction: column;
     background: #f5f5f5;
     overflow-y: auto;
-    scrollbar-width: thin;
     min-height: 0;
 }
 
-.cat-list::-webkit-scrollbar {
-    width: 6px;
+/* Ẩn thanh cuộn nhưng vẫn cuộn được bằng chuột/cảm ứng */
+/* Gợi ý còn danh mục bên dưới (bật bằng class .con-danh-muc từ JS) */
+.cat-inner {
+    position: relative;
 }
 
-.cat-list::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 999px;
+.cat-inner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 250px;   /* bằng cột trái */
+    height: 44px;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23d72228' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 6px / 16px no-repeat,
+        linear-gradient(rgba(245, 245, 245, 0), #f5f5f5 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
 }
 
-.cat-list::-webkit-scrollbar-track {
-    background: transparent;
+.cat-menu.con-danh-muc .cat-inner::after {
+    opacity: 1;
+}
+
+.cat-list,
+.cat-content {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cat-list::-webkit-scrollbar,
+.cat-content::-webkit-scrollbar {
+    display: none;
 }
 
 .cat-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 18px;
+    padding: 7px 18px;
+    line-height: 20px;
     color: #1b1b1f;
     font-size: 14px;
     font-weight: 700;
@@ -338,5 +361,13 @@
     .cat-menu,
     .category-arrow {
         transition: none;
+    }
+}
+
+/* Cửa sổ thấp (laptop 1366×768 sau khi trừ thanh trình duyệt): dòng gọn hơn */
+@media (max-height: 700px) {
+    .cat-item {
+        padding-top: 5px;
+        padding-bottom: 5px;
     }
 }

@@ -89,7 +89,11 @@
   }
 
   function theSP(sp) {
-    var nhan = sp.nhan ? '<span class="nhan">' + esc(sp.nhan) + "</span>" : "";
+    // Admin lưu nhiều nhãn chung một chuỗi ("Bán chạy, Mới"): tách ra mỗi nhãn một khung
+    var dsNhan = String(sp.nhan || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    var nhan = dsNhan.length > 1
+      ? '<span class="nhan-ds">' + dsNhan.map(function (x) { return '<span class="nhan">' + esc(x) + "</span>"; }).join("") + "</span>"
+      : (dsNhan.length ? '<span class="nhan">' + esc(dsNhan[0]) + "</span>" : "");
     return '<a href="' + InoxUrl.sanPham(sp) + '" class="the">' +
       '<div class="anh">' + nhan +
       '<img loading="lazy" decoding="async" src="' + esc(sp.anh) + '" alt="' + esc(sp.ten) + '">' +

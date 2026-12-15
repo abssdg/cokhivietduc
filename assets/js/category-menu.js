@@ -58,7 +58,7 @@
   if (!btn || !bar || bar.querySelector(".cat-menu")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/category-menu.css?v=18", document.currentScript.src).href;
+  const cssUrl = new URL("../css/category-menu.css?v=22", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -135,6 +135,18 @@
   const menu   = bar.querySelector(".cat-menu");
   const items  = menu.querySelectorAll(".cat-item");
   const subs   = menu.querySelectorAll(".cat-sub");
+  const catList = menu.querySelector(".cat-list");
+
+  // Màn hình thấp: danh sách bị cắt mà thanh cuộn đã ẩn -> hiện lớp mờ + mũi tên ở đáy
+  // để người dùng biết còn danh mục bên dưới. Cuộn tới cuối thì ẩn đi.
+  function capNhatGoiYCuon() {
+    const conDuoi = catList.scrollHeight - catList.clientHeight - catList.scrollTop > 2;
+    menu.classList.toggle("con-danh-muc", conDuoi);
+  }
+  catList.addEventListener("scroll", capNhatGoiYCuon, { passive: true });
+  window.addEventListener("resize", function () {
+    if (menu.classList.contains("is-open")) capNhatGoiYCuon();
+  });
 
   btn.setAttribute("aria-haspopup", "true");
   btn.setAttribute("aria-controls", "catMenu");
@@ -150,7 +162,10 @@
     menu.classList.toggle("is-open", open);
     btn.classList.toggle("is-open", open);
     btn.setAttribute("aria-expanded", open);
-    if (open) closeNavCat(); // đóng bảng Sản phẩm nếu đang mở
+    if (open) {
+      closeNavCat(); // đóng bảng Sản phẩm nếu đang mở
+      requestAnimationFrame(capNhatGoiYCuon);
+    }
   }
 
   // Bấm nút danh mục: mở / đóng

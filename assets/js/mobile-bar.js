@@ -12,7 +12,7 @@
   if (document.querySelector(".mobile-bar")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/mobile-bar.css?v=7", document.currentScript.src).href;
+  const cssUrl = new URL("../css/mobile-bar.css?v=8", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -167,6 +167,18 @@
     const esc = window.InoxData ? window.InoxData.esc : function (s) { return String(s); };
     const c = (window.INOX_CATEGORIES || [])[i];
     if (!c) return;
+    // Danh mục không có nhóm con (danh mục lấy từ admin): liệt kê luôn sản phẩm của danh mục, giống menu PC
+    if (!c.con || !c.con.length) {
+      const dsSP = ((window.InoxData && window.InoxData.laySP) ? window.InoxData.laySP() : [])
+        .filter(sp => sp.danhMuc === c.ten);
+      const htmlSP = `<a class="mb-drill-all" href="${c.link}">Xem tất cả ${esc(c.ten.toLowerCase())}</a>` +
+        (dsSP.length
+          ? dsSP.map(sp => `<a class="mb-drill-row" href="/san-pham?q=${encodeURIComponent(sp.ten)}">${esc(sp.ten)}</a>`).join("")
+          : '<p class="mb-drill-empty">Chưa có sản phẩm trong danh mục này.</p>');
+      mocLichSu.push({ tieuDe: c.ten, html: htmlSP, cap1: i });
+      hienCapDanhMuc(c.ten, htmlSP);
+      return;
+    }
     const html = `<a class="mb-drill-all" href="${c.link}">Xem tất cả ${esc(c.ten.toLowerCase())}</a>` +
       c.con.map((s, j) => {
         const cap3 = layCapBaDrill(c, s);

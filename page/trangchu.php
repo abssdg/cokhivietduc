@@ -11,7 +11,7 @@ $guiNhanLoi = lh_xu_ly('nhanh');
     <?php seo_head(['title' => 'Cơ Khí Inox Việt Đức – Sản xuất & gia công inox theo yêu cầu tại TP.HCM', 'description' => 'Xưởng Cơ Khí Inox Việt Đức sản xuất cột cờ inox, bể tách mỡ, bàn, tủ, kệ, thùng rác, hố ga inox và gia công inox theo yêu cầu tại TP.HCM. Giá tại xưởng, bảo hành dài hạn, giao hàng toàn quốc.', 'path' => '/', 'jsonld' => [seo_ld_doanh_nghiep(), ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => SEO_TEN_SITE, 'url' => seo_goc() . '/', 'potentialAction' => ['@type' => 'SearchAction', 'target' => seo_url('/san-pham') . '?q={search_term_string}', 'query-input' => 'required name=search_term_string']]]]); ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/assets/css/colors.css">
-<link rel="stylesheet" href="/assets/css/trangchu.css?v=17">
+<link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
 <link rel="stylesheet" href="/assets/css/menu.css?v=2">
 <link rel="stylesheet" href="/assets/css/footer.css">
 <link rel="stylesheet" href="/assets/css/about.css?v=2">
@@ -23,11 +23,11 @@ $guiNhanLoi = lh_xu_ly('nhanh');
 <script src="/assets/js/scroll-reveal.js" defer></script>
 <script src="/assets/js/contact-float.js?v=4" defer></script>
 <script src="/assets/js/back-to-top.js" defer></script>
-<script src="/assets/js/category-menu.js?v=20" defer></script>
-<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/category-menu.js?v=24" defer></script>
+<script src="/assets/js/mobile-bar.js?v=10" defer></script>
 <script src="/assets/js/active-menu.js?v=2" defer></script>
 <script src="/assets/js/site-data.js?v=15" defer></script>
-<script src="/assets/js/site-render.js?v=20" defer></script>
+<script src="/assets/js/site-render.js?v=21" defer></script>
 <script src="/assets/js/slider.js" defer></script>
 </head>
 <body>

@@ -11,7 +11,7 @@ $guiNhanLoi = lh_xu_ly('day_du');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php seo_head(['title' => 'Liên hệ báo giá', 'description' => 'Liên hệ Cơ Khí Inox Việt Đức để được tư vấn và báo giá miễn phí. Hotline 0938 524 622 – 0376 067 091. Địa chỉ: 51/5 Phạm Văn Sáng, Bà Điểm, TP.HCM.', 'path' => '/lien-he', 'jsonld' => [seo_ld_doanh_nghiep()]]); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/lienhe.css?v=2">
@@ -21,8 +21,8 @@ $guiNhanLoi = lh_xu_ly('day_du');
 <script src="/assets/js/scroll-reveal.js" defer></script>
 <script src="/assets/js/back-to-top.js" defer></script>
 <script src="/assets/js/contact-float.js?v=4" defer></script>
-<script src="/assets/js/category-menu.js?v=20" defer></script>
-<script src="/assets/js/mobile-bar.js?v=9" defer></script>
+<script src="/assets/js/category-menu.js?v=24" defer></script>
+<script src="/assets/js/mobile-bar.js?v=10" defer></script>
 <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 

@@ -88,7 +88,9 @@ function seo_head(array $o)
         echo '<meta property="og:image" content="' . seo_e($anh) . "\">\n";
         echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
     }
-    echo '<link rel="icon" href="/assets/images/logo.png">' . "\n";
+    // Biểu tượng trên thanh tab: tạm để trống (chưa có icon mới).
+    // Khi có icon, đặt file vào assets/images/ rồi thay "data:," bằng đường dẫn file, vd /assets/images/favicon.png
+    echo '<link rel="icon" href="data:,">' . "\n";
     foreach ((array)($o['jsonld'] ?? []) as $ld) {
         echo '<script type="application/ld+json">'
             . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)

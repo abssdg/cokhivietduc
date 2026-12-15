@@ -97,7 +97,7 @@ if ($bv) {
         'jsonld' => $ldBV,
     ]); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=14">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/article-page.css?v=7">
@@ -105,12 +105,12 @@ if ($bv) {
 
     <script src="/assets/js/url.js?v=1" defer></script>
 <script src="/assets/js/router.js?v=5" defer></script>
-    <script src="/assets/js/category-menu.js?v=20" defer></script>
-    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
+    <script src="/assets/js/category-menu.js?v=24" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/back-to-top.js" defer></script>
     <script src="/assets/js/contact-float.js?v=4" defer></script>
         <script src="/assets/js/site-data.js?v=15" defer></script>
-    <script src="/assets/js/site-render.js?v=20" defer></script>
+    <script src="/assets/js/site-render.js?v=21" defer></script>
     <script src="/assets/js/article-page.js" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>

@@ -3,6 +3,39 @@ require_once __DIR__ . '/../../api/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
+// Đổi trạng thái gửi nền từ admin.js (header X-Requested-With: fetch): trả JSON
+// { success, message, data } kèm mã lỗi đúng, để giao diện không báo "đã lưu" khi chưa lưu.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === 'cap'
+    && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+    $traJson = function (int $ma, bool $ok, string $thongBao, ?array $duLieu = null): void {
+        http_response_code($ma);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['success' => $ok, 'message' => $thongBao, 'data' => $duLieu], JSON_UNESCAPED_UNICODE);
+        exit;
+    };
+    if (!$daDangNhap) {
+        $traJson(401, false, 'Phiên đăng nhập đã hết hạn. Vui lòng tải lại trang và đăng nhập.');
+    }
+    $trangThai = tham_so($_POST, 'trangThai');
+    if (!in_array($trangThai, ['Mới', 'Đã liên hệ'], true)) {
+        $traJson(422, false, 'Trạng thái không hợp lệ.');
+    }
+    $id = (int)($_POST['id'] ?? 0);
+    $pdoCap = db_pdo();
+    $tim = $pdoCap->prepare("SELECT id FROM khachHang WHERE id = ?");
+    $tim->execute([$id]);
+    if (!$tim->fetchColumn()) {
+        $traJson(404, false, 'Không tìm thấy khách hàng này (có thể đã bị xóa).');
+    }
+    $pdoCap->prepare("UPDATE khachHang SET trangThai = ? WHERE id = ?")->execute([$trangThai, $id]);
+    $soMoi = (int)$pdoCap->query("SELECT COUNT(*) FROM khachHang WHERE trangThai = 'Mới'")->fetchColumn();
+    $traJson(200, true, 'Đã cập nhật trạng thái: ' . $trangThai . '.', [
+        'id' => $id, 'trangThai' => $trangThai, 'soMoi' => $soMoi,
+    ]);
+}
+
+// Gửi form thường (khi trình duyệt tắt JavaScript): lưu rồi quay lại danh sách.
 // Xử lý cập nhật trạng thái TRƯỚC khi xuất HTML (để redirect không bị "headers already sent")
 // Chỉ nhận POST: admin_session() đã kiểm tra nguồn yêu cầu (chống CSRF)
 if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === 'cap') {
@@ -112,11 +145,12 @@ require __DIR__ . '/../includes/header.php';
               <input type="hidden" name="sapXep" value="trangThai">
               <input type="hidden" name="huong" value="<?= strtolower($huong) ?>">
             <?php endif; ?>
-            <select name="trangThai">
+            <input type="hidden" name="cap" value="cap">
+            <select name="trangThai" aria-label="Trạng thái khách hàng">
               <option value="Mới" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Mới' ? 'selected' : '' ?>>Mới</option>
               <option value="Đã liên hệ" <?= ((string)($r['trangThai'] ?? 'Mới')) === 'Đã liên hệ' ? 'selected' : '' ?>>Đã liên hệ</option>
             </select>
-            <button type="submit" name="cap" value="cap">Cập nhật</button>
+            <noscript><button type="submit">Lưu</button></noscript>
           </form>
         </td>
       </tr>

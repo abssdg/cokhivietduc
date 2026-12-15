@@ -10,14 +10,14 @@ http_response_code(404);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php seo_head(['title' => 'Không tìm thấy trang', 'noindex' => true]); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=16">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
     <script src="/assets/js/url.js?v=1" defer></script>
     <script src="/assets/js/router.js?v=5" defer></script>
-    <script src="/assets/js/category-menu.js?v=20" defer></script>
-    <script src="/assets/js/mobile-bar.js?v=9" defer></script>
+    <script src="/assets/js/category-menu.js?v=24" defer></script>
+    <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 <body>
