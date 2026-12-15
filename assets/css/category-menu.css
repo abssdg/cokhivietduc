@@ -41,11 +41,12 @@
 
 .cat-inner {
     display: grid;
-    grid-template-columns: 250px 460px;   /* cột trái | cột phải: chỉnh 2 số này */
+    grid-template-columns: 420px minmax(0, 460px);   /* cột trái (2 cột danh mục) | cột phải (co lại khi màn hình hẹp) */
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
-    height: min(544px, calc(100vh - 130px));   /* vừa đủ 16 danh mục, không phải cuộn */
-    max-height: min(544px, calc(100vh - 130px));
+    /* Cao theo số danh mục: 16 danh mục chia 2 cột = 8 hàng ≈ 272px (bằng ½ trước đây) */
+    height: auto;
+    max-height: calc(100vh - 130px);
     margin: 0;
     padding: 0;
     max-width: none;
@@ -54,8 +55,13 @@
 /* ----- Cột trái: danh mục ----- */
 
 .cat-list {
-    display: flex;
-    flex-direction: column;
+    position: relative;   /* mốc cho khối trắng trượt .cat-indicator */
+    display: grid;
+    /* Danh mục xếp 2 cột, đi dọc hết cột 1 rồi sang cột 2 (JS đặt --so-hang = nửa số danh mục) */
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--so-hang, 8), auto);
+    grid-auto-flow: column;
+    align-content: start;
     background: #f5f5f5;
     overflow-y: auto;
     min-height: 0;
@@ -72,7 +78,7 @@
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 250px;   /* bằng cột trái */
+    width: 420px;   /* bằng cột trái */
     height: 44px;
     background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23d72228' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 6px / 16px no-repeat,
@@ -106,7 +112,10 @@
     color: #1b1b1f;
     font-size: 14px;
     font-weight: 700;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.22s ease;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
 }
 
 /* Mũi tên > bên phải */
@@ -117,6 +126,47 @@
     border-top: 2px solid currentColor;
     border-right: 2px solid currentColor;
     transform: rotate(45deg);
+    transition: transform 0.28s cubic-bezier(.22, 1, .36, 1);
+}
+
+.cat-item-ten {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-item::after {
+    flex: 0 0 auto;
+}
+
+.cat-item.is-active::after {
+    transform: translateX(3px) rotate(45deg);
+}
+
+/* Khối nền trắng trượt mềm tới mục đang chọn (JS thêm vào .cat-list) */
+.cat-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    background: #fff;
+    box-shadow: inset 3px 0 0 var(--color-primary, #d72228);
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.3s cubic-bezier(.22, 1, .36, 1), height 0.3s cubic-bezier(.22, 1, .36, 1),
+        width 0.3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.cat-indicator.no-anim {
+    transition: none;
+}
+
+.cat-list.has-indicator .cat-item {
+    position: relative;   /* nằm trên khối trắng */
+}
+
+.cat-list.has-indicator .cat-item.is-active {
+    background: transparent;
 }
 
 .cat-item.is-active {
@@ -127,9 +177,10 @@
 /* ----- Cột phải: mục con ----- */
 
 .cat-content {
-    padding: 24px 30px;
+    padding: 20px 26px;
     overflow-y: auto;
     min-height: 0;
+    contain: size;   /* chiều cao khung do cột danh mục quyết định, cột phải không kéo dài khung */
 }
 
 .cat-sub {
@@ -138,10 +189,27 @@
 
 .cat-sub.is-active {
     display: block;
+    animation: catSubVao 0.3s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Nội dung cột phải hiện dần, các mục con nối tiếp nhau rất nhẹ */
+.cat-sub.is-active li {
+    animation: catSubVao 0.34s cubic-bezier(.22, 1, .36, 1) both;
+}
+.cat-sub.is-active li:nth-child(2) { animation-delay: 25ms; }
+.cat-sub.is-active li:nth-child(3) { animation-delay: 50ms; }
+.cat-sub.is-active li:nth-child(4) { animation-delay: 75ms; }
+.cat-sub.is-active li:nth-child(5) { animation-delay: 100ms; }
+.cat-sub.is-active li:nth-child(6) { animation-delay: 125ms; }
+.cat-sub.is-active li:nth-child(n+7) { animation-delay: 150ms; }
+
+@keyframes catSubVao {
+    from { opacity: 0; transform: translateX(12px); }
+    to   { opacity: 1; transform: none; }
 }
 
 .cat-sub h3 {
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     color: #000;
     font-size: 18px;
     font-weight: 700;
@@ -150,7 +218,7 @@
 .cat-sub ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px 30px;
+    gap: 14px 26px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -359,8 +427,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     .cat-menu,
-    .category-arrow {
+    .category-arrow,
+    .cat-indicator,
+    .cat-item::after {
         transition: none;
+    }
+    .cat-sub.is-active,
+    .cat-sub.is-active li {
+        animation: none;
     }
 }
 

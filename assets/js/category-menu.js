@@ -58,7 +58,7 @@
   if (!btn || !bar || bar.querySelector(".cat-menu")) return;
 
   // Tự nạp CSS, đường dẫn tính theo vị trí file JS này
-  const cssUrl = new URL("../css/category-menu.css?v=22", document.currentScript.src).href;
+  const cssUrl = new URL("../css/category-menu.css?v=25", document.currentScript.src).href;
   if (!document.querySelector('link[href="' + cssUrl + '"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -108,7 +108,7 @@
 
   function khoiTaoMenu(CATEGORIES) {
   const dsTrai = CATEGORIES.map((c, i) =>
-    `<a href="${c.link}" class="cat-item${i === 0 ? " is-active" : ""}" data-i="${i}">${escCat(c.ten)}</a>`
+    `<a href="${c.link}" class="cat-item${i === 0 ? " is-active" : ""}" data-i="${i}" title="${escCat(c.ten)}"><span class="cat-item-ten">${escCat(c.ten)}</span></a>`
   ).join("");
 
   const dsPhai = CATEGORIES.map((c, i) => {
@@ -152,9 +152,32 @@
   btn.setAttribute("aria-controls", "catMenu");
   btn.setAttribute("aria-expanded", "false");
 
+  // Khối nền trắng trượt theo mục đang chọn (thay cho việc đổi nền tức thì)
+  // 2 cột danh mục: số hàng = nửa số danh mục (làm tròn lên)
+  catList.style.setProperty("--so-hang", Math.max(1, Math.ceil(items.length / 2)));
+  catList.insertAdjacentHTML("afterbegin", '<span class="cat-indicator" aria-hidden="true"></span>');
+  catList.classList.add("has-indicator");
+  const indicator = catList.querySelector(".cat-indicator");
+  let dangChon = -1;
+
+  function datIndicator(el, khongHieuUng) {
+    if (!el) return;
+    if (khongHieuUng) indicator.classList.add("no-anim");
+    indicator.style.height = el.offsetHeight + "px";
+    indicator.style.width = el.offsetWidth + "px";
+    indicator.style.transform = "translate(" + el.offsetLeft + "px, " + el.offsetTop + "px)";
+    if (khongHieuUng) {
+      void indicator.offsetWidth; // áp vị trí ngay rồi mới bật lại hiệu ứng
+      indicator.classList.remove("no-anim");
+    }
+  }
+
   function setActive(i) {
+    if (i === dangChon) return; // không chạy lại hiệu ứng khi rê trong cùng một mục
+    dangChon = i;
     items.forEach((el, k) => el.classList.toggle("is-active", k === i));
     subs.forEach((el, k)  => el.classList.toggle("is-active", k === i));
+    datIndicator(items[i]);
   }
 
   function toggle(mo) {
@@ -164,7 +187,10 @@
     btn.setAttribute("aria-expanded", open);
     if (open) {
       closeNavCat(); // đóng bảng Sản phẩm nếu đang mở
-      requestAnimationFrame(capNhatGoiYCuon);
+      requestAnimationFrame(function () {
+        capNhatGoiYCuon();
+        datIndicator(items[dangChon >= 0 ? dangChon : 0], true); // đặt đúng chỗ, không trượt khi vừa mở
+      });
     }
   }
 
@@ -174,15 +200,22 @@
     toggle();
   });
 
-  // Rê chuột vào mục nào thì hiện mục con của nó (chờ một nhịp ngắn
-  // rồi mới chuyển, tránh chớp loạn khi lia chuột ngang qua các mục)
-  let catHoverTimer = null;
+  // Rê chuột vào mục nào thì hiện mục con của nó.
+  // Rê lên/xuống: chuyển gần như ngay (60ms). Đang kéo chuột chéo sang cột phải
+  // (đi ngang qua mục khác): chờ lâu hơn để không đổi mất mục đang xem.
+  let catHoverTimer = null, chuotX = 0, chuotY = 0, huongX = 0, huongY = 0;
+  catList.addEventListener("mousemove", function (e) {
+    huongX = e.clientX - chuotX; huongY = e.clientY - chuotY;
+    chuotX = e.clientX; chuotY = e.clientY;
+  }, { passive: true });
+
   items.forEach(function (el) {
     const i = Number(el.dataset.i);
 
     el.addEventListener("mouseenter", function () {
       clearTimeout(catHoverTimer);
-      catHoverTimer = setTimeout(() => setActive(i), 180);
+      const diSangPhai = huongX > 0 && Math.abs(huongY) < huongX * 2;
+      catHoverTimer = setTimeout(() => setActive(i), diSangPhai ? 200 : 60);
     });
     el.addEventListener("mouseleave", () => clearTimeout(catHoverTimer));
     el.addEventListener("focus",      () => setActive(i));

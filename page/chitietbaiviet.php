@@ -105,7 +105,7 @@ if ($bv) {
 
     <script src="/assets/js/url.js?v=1" defer></script>
 <script src="/assets/js/router.js?v=5" defer></script>
-    <script src="/assets/js/category-menu.js?v=24" defer></script>
+    <script src="/assets/js/category-menu.js?v=27" defer></script>
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/back-to-top.js" defer></script>
     <script src="/assets/js/contact-float.js?v=4" defer></script>

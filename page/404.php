@@ -16,7 +16,7 @@ http_response_code(404);
     <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
     <script src="/assets/js/url.js?v=1" defer></script>
     <script src="/assets/js/router.js?v=5" defer></script>
-    <script src="/assets/js/category-menu.js?v=24" defer></script>
+    <script src="/assets/js/category-menu.js?v=27" defer></script>
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
