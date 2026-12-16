@@ -26,7 +26,7 @@ if ($muc !== '' && is_file(__DIR__ . '/../../assets/js/admin/' . $muc . '.js')) 
     $dsJs[] = $muc;
 }
 foreach ($dsJs as $js): ?>
-<script src="/assets/js/admin/<?= htmlspecialchars($js) ?>.js?v=49" defer></script>
+<script src="/assets/js/admin/<?= htmlspecialchars($js) ?>.js?v=50" defer></script>
 <?php endforeach; ?>
 </body>
 </html>

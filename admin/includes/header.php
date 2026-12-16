@@ -34,7 +34,7 @@ if (!function_exists('adminMucActive')) {
 <title><?= htmlspecialchars($tieuDeTrang) ?></title>
 <link rel="stylesheet" href="/assets/css/colors.css?v=4">
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/admin.css?v=49">
+<link rel="stylesheet" href="/assets/css/admin.css?v=50">
 </head>
 <body>
 

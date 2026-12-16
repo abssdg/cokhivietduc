@@ -253,9 +253,9 @@
 
     var thumbs = document.querySelector(".thumbnail-list");
     if (thumbs) {
-      var anhPhu = (sp.anhPhu && sp.anhPhu.length) ? sp.anhPhu : [sp.anh];
-      thumbs.innerHTML = anhPhu.map(function (src) {
-        return '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(sp.ten) + '">';
+      var dsAnh = [sp.anh].concat(sp.anhPhu || []).filter(function (src, i, a) { return a.indexOf(src) === i; });
+      thumbs.innerHTML = dsAnh.map(function (src, i) {
+        return '<img' + (i ? "" : ' class="active"') + ' loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(sp.ten) + '">';
       }).join("");
     }
 
@@ -500,4 +500,13 @@
   } else {
     chayKhiDuLieuXong();
   }
+
+  /* Bấm ảnh nhỏ -> đổi ảnh lớn */
+  document.addEventListener("click", function (e) {
+    var nho = e.target.closest(".thumbnail-list img");
+    var lon = document.querySelector(".main-image img");
+    if (!nho || !lon) return;
+    lon.src = nho.getAttribute("src");
+    nho.parentNode.querySelectorAll("img").forEach(function (x) { x.classList.toggle("active", x === nho); });
+  });
 })();

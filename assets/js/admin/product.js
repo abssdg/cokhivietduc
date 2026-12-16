@@ -14,6 +14,7 @@
   var datNoiDungEditor = A.datNoiDungEditor;
   var layNoiDungEditor = A.layNoiDungEditor;
   var ganAnh = A.ganAnh;
+  var taiAnhLenServer = A.taiAnhLenServer;
   var timTheoKhoaLocal = A.timTheoKhoaLocal;
   var chiaTrang = A.chiaTrang;
   var vePhanTrang = A.vePhanTrang;
@@ -301,6 +302,63 @@
     capNhatBulkSP();
   }
 
+  /* ---------- Ảnh phụ (bảng Galery) ---------- */
+
+  var spAnhPhu = [];
+  var spDangTaiAnhPhu = 0;
+
+  function veAnhPhu() {
+    var box = $("spAnhPhuList");
+    if (!box) return;
+    box.innerHTML = spAnhPhu.map(function (url, i) {
+      var so = i + 1;
+      return '<div class="gallery-item">' +
+        '<img src="' + esc(url) + '" alt="Ảnh phụ ' + so + '">' +
+        '<div class="gallery-btns">' +
+          '<button type="button" data-viec="truoc" data-i="' + i + '" aria-label="Đưa ảnh ' + so + ' lên trước"' + (i ? "" : " disabled") + '>‹</button>' +
+          '<button type="button" data-viec="xoa" data-i="' + i + '" aria-label="Bỏ ảnh ' + so + '">×</button>' +
+          '<button type="button" data-viec="sau" data-i="' + i + '" aria-label="Đưa ảnh ' + so + ' ra sau"' + (i < spAnhPhu.length - 1 ? "" : " disabled") + '>›</button>' +
+        "</div></div>";
+    }).join("");
+  }
+
+  ganSuKien("spAnhPhuList", "click", function (e) {
+    var nut = e.target.closest("button[data-viec]");
+    if (!nut) return;
+    var i = Number(nut.getAttribute("data-i"));
+    var viec = nut.getAttribute("data-viec");
+    if (viec === "xoa") spAnhPhu.splice(i, 1);
+    else {
+      var j = viec === "truoc" ? i - 1 : i + 1;
+      if (j < 0 || j >= spAnhPhu.length) return;
+      var tam = spAnhPhu[i]; spAnhPhu[i] = spAnhPhu[j]; spAnhPhu[j] = tam;
+    }
+    veAnhPhu();
+  });
+
+  // Tải lần lượt từng file để giữ đúng thứ tự đã chọn
+  ganSuKien("spAnhPhuFile", "change", function () {
+    var input = $("spAnhPhuFile");
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    input.value = "";
+    spDangTaiAnhPhu++;
+    toast("Đang tải " + files.length + " ảnh lên...");
+    var loi = [];
+    files.reduce(function (truoc, file) {
+      return truoc.then(function () {
+        return taiAnhLenServer(file, $("spTen").value).then(function (d) {
+          if (d.url && spAnhPhu.indexOf(d.url) === -1) { spAnhPhu.push(d.url); veAnhPhu(); }
+        }).catch(function (err) {
+          loi.push(file.name + ": " + (err.message || "không tải được"));
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      spDangTaiAnhPhu--;
+      toast(loi.length ? loi.join("; ") : "Đã tải ảnh phụ. Bấm Lưu sản phẩm để giữ lại.");
+    });
+  });
+
   function moFormSP(sp) {
     if (!$("spForm")) return;
     $("spFormTitle").textContent = sp ? "Sửa sản phẩm" : "Thêm sản phẩm";
@@ -323,6 +381,8 @@
     $("spAnhUrl").value = sp ? sp.anh : "";
     $("spAnhFile").value = "";
     capNhatPrevSP();
+    spAnhPhu = sp ? (sp.anhPhu || []).slice() : [];
+    veAnhPhu();
     $("spMoTa").value = sp ? sp.moTa : "";
     $("spThongSo").value = sp ? (sp.thongSo || []).join("\n") : "";
     datNoiDungEditor(quillSP, "spNoiDung", sp ? sp.noiDung : "");
@@ -335,6 +395,7 @@
     e.preventDefault();
     var ten = $("spTen").value.trim();
     if (!ten) { baoLoi("spFormError", "Hãy nhập tên sản phẩm."); return; }
+    if (spDangTaiAnhPhu) { baoLoi("spFormError", "Ảnh phụ đang tải lên, chờ một chút rồi bấm Lưu."); return; }
 
     var list = D.laySP();
     var cu = timTheoKhoaLocal(list, $("spId").value);
@@ -346,7 +407,7 @@
       gia: dinhDangGiaVN($("spGia").value.trim()),
       giaCu: dinhDangGiaVN($("spGiaCu").value.trim()),
       anh: $("spAnhUrl").value.trim() || "/assets/images/chup-hut-khoi.png",
-      anhPhu: cu ? (cu.anhPhu || []) : [],
+      anhPhu: spAnhPhu.slice(),
       nhan: (function () {
         var arr = [];
         if ($("spNhanBanChay") && $("spNhanBanChay").checked) arr.push("Bán chạy");

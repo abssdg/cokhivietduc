@@ -123,6 +123,18 @@ label.check input { width: 17px; height: 17px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row input[type="file"] { flex: 0 1 260px; }
 .row input[type="text"] { flex: 1 1 260px; }
+.gallery-edit { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.gallery-item { width: 96px; }
+.gallery-item img {
+  width: 96px; height: 96px; object-fit: cover;
+  border: 1px solid var(--border-color); border-radius: 10px;
+}
+.gallery-btns { display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; }
+.gallery-btns button {
+  flex: 1; padding: 2px 0; cursor: pointer; font-size: 16px; line-height: 1.4;
+  border: 1px solid var(--border-color); border-radius: 6px; background: var(--color-white);
+}
+.gallery-btns button:disabled { opacity: .35; cursor: default; }
 .preview {
   margin-top: 10px;
   max-height: 180px;

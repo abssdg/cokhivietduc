@@ -40,6 +40,11 @@ require __DIR__ . '/../includes/header.php';
             </span>
             <img id="spAnhPreview" class="preview" alt="Xem trước ảnh sản phẩm" hidden>
         </label>
+        <div class="field">
+            <span class="field-label">Ảnh phụ (chọn được nhiều ảnh)</span>
+            <input type="file" id="spAnhPhuFile" accept="image/*" multiple>
+            <div class="gallery-edit" id="spAnhPhuList"></div>
+        </div>
         <label>Mô tả ngắn
             <textarea id="spMoTa" rows="2"></textarea>
         </label>

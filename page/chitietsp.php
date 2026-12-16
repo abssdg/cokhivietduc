@@ -40,7 +40,8 @@ if ($khongThay) {
 
 $tenSP = $sp ? $sp['ten'] : ($khongThay ? 'Không tìm thấy sản phẩm' : 'Chi tiết sản phẩm');
 $moTaSP = $sp ? ($sp['moTa'] !== '' ? $sp['moTa'] : ($sp['noiDung'] !== '' ? $sp['noiDung'] : $sp['ten'])) : '';
-$anhPhuSP = $sp ? ($sp['anhPhu'] ?: [$sp['anh']]) : [];
+// Cột ảnh nhỏ: ảnh chính đứng đầu, rồi tới ảnh phụ
+$anhPhuSP = $sp ? array_values(array_unique(array_merge([$sp['anh']], $sp['anhPhu']))) : [];
 $thongSoSP = $sp && $sp['thongSo'] ? $sp['thongSo'] : ['Liên hệ để biết thông số chi tiết của sản phẩm này.'];
 $duongDanSP = $sp ? url_san_pham($sp) : '/san-pham';
 
@@ -98,7 +99,7 @@ if ($sp) {
     <script src="/assets/js/category-menu.js?v=27" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
         <script src="/assets/js/site-data.js?v=16" defer></script>
-    <script src="/assets/js/site-render.js?v=21" defer></script>
+    <script src="/assets/js/site-render.js?v=22" defer></script>
     <script src="/assets/js/product-detail.js" defer></script>
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
 </head>
@@ -112,8 +113,8 @@ if ($sp) {
 
         <div class="product-gallery">
             <div class="thumbnail-list">
-                <?php foreach ($anhPhuSP as $anh): ?>
-                <img src="<?= seo_e(url_anh($anh)) ?>" alt="<?= seo_e($tenSP) ?>" loading="lazy" decoding="async">
+                <?php foreach ($anhPhuSP as $i => $anh): ?>
+                <img<?= $i === 0 ? ' class="active"' : '' ?> src="<?= seo_e(url_anh($anh)) ?>" alt="<?= seo_e($tenSP) ?>" loading="lazy" decoding="async">
                 <?php endforeach; ?>
             </div>
             <div class="main-image">
