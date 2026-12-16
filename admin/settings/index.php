@@ -31,7 +31,6 @@ require __DIR__ . '/../includes/header.php';
         <button type="button" id="btnExport" class="btn btn-primary">Xuất JSON dự phòng</button>
         <label class="btn" for="fileImport">Nhập JSON từ file</label>
         <input type="file" id="fileImport" accept="application/json,.json" hidden>
-        <button type="button" id="btnReset" class="btn btn-danger">Khôi phục dữ liệu mẫu</button>
       </div>
       <p class="hint-inline">Nhập JSON sẽ thay thế toàn bộ sản phẩm &amp; bài viết hiện tại trong MySQL.</p>
     </div>

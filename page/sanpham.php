@@ -35,7 +35,7 @@ $guiNhanLoi = lh_xu_ly('nhanh');
 <script src="/assets/js/contact-float.js?v=4" defer></script> 
 <script src="/assets/js/category-menu.js?v=27" defer></script>
 <script src="/assets/js/mobile-bar.js?v=10" defer></script>
-<script src="/assets/js/site-data.js?v=15" defer></script>
+<script src="/assets/js/site-data.js?v=16" defer></script>
 <script src="/assets/js/site-render.js?v=21" defer></script>
 <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>

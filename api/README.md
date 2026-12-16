@@ -22,8 +22,7 @@ Sao chép `api/config.example.php` thành `api/config.php` rồi điền thông 
 3. Mở trang web qua địa chỉ Herd hiện tại (`cokhivietduc.test`).
    Lần đầu gọi API, hệ thống tự tạo database, các bảng
    (`products`, `product_categories`, `articles`, `article_categories`,
-   `contacts`, `banners`, `admin_users`, `settings`...) và nạp dữ liệu mẫu
-   từ `database/seed.php`. Cấu trúc bảng nằm ở `database/migrations.php`.
+   `contacts`, `banners`, `admin_users`, `settings`...) và tạo tài khoản admin. Cấu trúc bảng nằm ở `database/migrations.php`.
 4. Ảnh: cột ảnh trong DB chỉ lưu **tên file** (vd `cot-co.webp`),
    file nằm trong thư mục `uploads/`.
 
@@ -46,7 +45,6 @@ Sao chép `api/config.example.php` thành `api/config.php` rồi điền thông 
 | `POST /api/logout.php` | Đăng xuất |
 | `POST /api/change-password.php` | Đổi mật khẩu (cần đăng nhập) |
 | `POST /api/import.php` | Nhập dữ liệu JSON thay thế toàn bộ (cần đăng nhập) |
-| `POST /api/reset.php` | Khôi phục dữ liệu mẫu (cần đăng nhập) |
 
 ## Bảo mật
 

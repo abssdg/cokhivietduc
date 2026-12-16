@@ -279,7 +279,6 @@
        lưu thật xuống MySQL dùng các hàm *TrenServer bên dưới. */
     luuSP: function (list) { datSP(list || []); return true; },
     luuBV: function (list) { datBV(list || []); return true; },
-    khoiPhucMau: function () { datSP([]); datBV([]); return true; },
 
     /* ---- Lưu thật vào MySQL qua API (admin dùng) ---- */
     luuSPTrenServer: function (sp, laThemMoi) {
@@ -322,13 +321,6 @@
         sanPham: v.sanPham.map(chuanHoaSP).filter(Boolean),
         baiViet: v.baiViet.map(chuanHoaBV).filter(Boolean)
       }).then(function (data) {
-        datSP(data.sanPham || []);
-        datBV(data.baiViet || []);
-        return data;
-      });
-    },
-    khoiPhucMauTrenServer: function () {
-      return guiJson("POST", "/api/reset.php", {}).then(function (data) {
         datSP(data.sanPham || []);
         datBV(data.baiViet || []);
         return data;

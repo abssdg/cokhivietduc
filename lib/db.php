@@ -7,7 +7,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
    ---------------------------------------------------------
    - Mặc định XAMPP: 127.0.0.1:3306, user "root", không mật khẩu.
    - Database "cokhivietduc" và các bảng được tự tạo khi chạy
-     lần đầu; dữ liệu mẫu lấy từ database/seed.php.
+     lần đầu (chưa có sản phẩm, bài viết).
    - Tài khoản admin mặc định: admin / admin123 (đổi trong trang
      quản trị, mục Cài đặt).
    ========================================================= */
@@ -79,7 +79,7 @@ function db_pdo($nemLoi = false)
         json_out(['error' => 'Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.'], 500);
     }
 
-    // Tạo bảng / migrate / nạp dữ liệu mẫu CHỈ khi phiên bản schema
+    // Tạo bảng / migrate / tạo tài khoản admin CHỈ khi phiên bản schema
     // trong DB khác DB_SCHEMA_VERSION — không chạy lại mỗi request.
     $phienBan = false;
     try {
@@ -97,7 +97,7 @@ function db_pdo($nemLoi = false)
             }
             json_out(['error' => 'Nâng cấp cơ sở dữ liệu thất bại. Hãy xem log máy chủ.'], 500);
         }
-        db_seed_if_needed($pdo);
+        db_khoi_tao_lan_dau($pdo);
         $pdo->prepare(
             "INSERT INTO settings (setting_key, setting_value) VALUES ('schema_version', ?)
              ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"
@@ -107,34 +107,17 @@ function db_pdo($nemLoi = false)
     return $pdo;
 }
 
-function db_seed_if_needed(PDO $pdo)
+/* Lần chạy đầu: tạo tài khoản admin mặc định. Cờ 'seeded' trong settings
+   đánh dấu đã làm (giữ tên cũ để DB đang chạy không làm lại). */
+function db_khoi_tao_lan_dau(PDO $pdo)
 {
     $found = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'seeded'")->fetch();
     if ($found) {
         return;
     }
 
-    $seed = require __DIR__ . '/../database/seed.php';
-
     $pdo->beginTransaction();
     try {
-        $order = 0;
-        foreach ($seed['products'] as $spRaw) {
-            $sp = normalize_product($spRaw);
-            if ($sp['ten'] !== '') {
-                insert_product($pdo, $sp, $order);
-            }
-            $order++;
-        }
-        $order = 0;
-        foreach ($seed['articles'] as $bvRaw) {
-            $bv = normalize_article($bvRaw);
-            if ($bv['tieuDe'] !== '') {
-                insert_article($pdo, $bv, $order);
-            }
-            $order++;
-        }
-
         $check = $pdo->prepare("SELECT id FROM User WHERE username = 'admin'");
         $check->execute();
         if (!$check->fetch()) {
@@ -150,7 +133,7 @@ function db_seed_if_needed(PDO $pdo)
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
-        error_log('Seed dữ liệu lỗi: ' . $e->getMessage());
-        json_out(['error' => 'Khởi tạo dữ liệu mẫu thất bại. Hãy xem log máy chủ.'], 500);
+        error_log('Khởi tạo tài khoản admin lỗi: ' . $e->getMessage());
+        json_out(['error' => 'Khởi tạo tài khoản quản trị thất bại. Hãy xem log máy chủ.'], 500);
     }
 }

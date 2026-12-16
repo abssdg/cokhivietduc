@@ -109,7 +109,7 @@ if ($bv) {
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/back-to-top.js" defer></script>
     <script src="/assets/js/contact-float.js?v=4" defer></script>
-        <script src="/assets/js/site-data.js?v=15" defer></script>
+        <script src="/assets/js/site-data.js?v=16" defer></script>
     <script src="/assets/js/site-render.js?v=21" defer></script>
     <script src="/assets/js/article-page.js" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>

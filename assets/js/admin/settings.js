@@ -62,14 +62,4 @@
     reader.readAsText(f);
   });
 
-  ganSuKien("btnReset", "click", function () {
-    hoiXacNhan("Khôi phục toàn bộ sản phẩm & bài viết trong MySQL về dữ liệu mẫu? Dữ liệu đang sửa sẽ bị thay thế.", "Khôi phục").then(function (ok) {
-      if (!ok) return;
-      return D.khoiPhucMauTrenServer().then(function () {
-        toast("Đã khôi phục dữ liệu mẫu trong MySQL.");
-      }).catch(function (err) {
-        toast(err.message || "Không khôi phục được dữ liệu mẫu.");
-      });
-    });
-  });
 })();
