@@ -4,7 +4,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
 
 require_once __DIR__ . '/../../lib/db.php';
 
-// Số banner phụ thực sự hiển thị trên trang chủ (xem page/trangchu.php)
+// Số banner phụ thực sự hiển thị trên trang chủ (xem page/home.php)
 const BN_SO_BANNER_PHU = 3;
 
 function bn_redirect($qs)

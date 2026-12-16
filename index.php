@@ -28,8 +28,8 @@ if ($duongDan === '/page' || $duongDan === '/page/') {
 }
 
 // Địa chỉ .html rất cũ (/page/sanpham.html...): chuyển 301 thẳng tới địa chỉ mới
-if (preg_match('#^/page/([a-z]+)\.html$#', $duongDan, $m)
-    && ($m[1] === 'admin' || $m[1] === 'index' || is_file(__DIR__ . '/page/' . $m[1] . '.php'))) {
+if (preg_match('#^/page/([a-z]+)\.(?:html|php)$#', $duongDan, $m)
+    && ($m[1] === 'admin' || $m[1] === 'index' || isset(TRANG_FILE[$m[1]]))) {
     if ($m[1] === 'admin') {
         url_chuyen_301('/admin/' . $duoi);
     }
@@ -52,16 +52,16 @@ if ($duongDan === '/') {
 }
 
 if ($trang !== false) {
-    require __DIR__ . '/page/' . $trang . '.php';
+    require __DIR__ . '/page/' . TRANG_FILE[$trang] . '.php';
 } elseif ($duongDan === '/san-pham-moi') {
     $_GET['moi'] = '1';
-    require __DIR__ . '/page/sanpham.php';
+    require __DIR__ . '/page/products.php';
 } elseif (preg_match('#^/san-pham/([A-Za-z0-9_-]+)$#', $duongDan, $m)) {
     $_GET['id'] = $m[1];
-    require __DIR__ . '/page/chitietsp.php';
+    require __DIR__ . '/page/product-detail.php';
 } elseif (preg_match('#^/tin-tuc/([A-Za-z0-9_-]+)$#', $duongDan, $m)) {
     $_GET['id'] = $m[1];
-    require __DIR__ . '/page/chitietbaiviet.php';
+    require __DIR__ . '/page/article-detail.php';
 } elseif (preg_match('#^/danh-muc/([a-z0-9-]+)$#', $duongDan, $m)) {
     $tenDanhMuc = null;
     try {
@@ -80,7 +80,7 @@ if ($trang !== false) {
         require __DIR__ . '/page/404.php';
     } else {
         $_GET['cat'] = $tenDanhMuc;
-        require __DIR__ . '/page/sanpham.php';
+        require __DIR__ . '/page/products.php';
     }
 } elseif ($duongDan === '/sitemap.xml') {
     require __DIR__ . '/sitemap.php';

@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../lib/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
-require_once __DIR__ . '/chung.php';
+require_once __DIR__ . '/common.php';
 
 $viTriMacDinh = bn_chuan_hoa_vi_tri(tham_so($_GET, 'vi_tri', 'slider'));
 $tieuDeTrang = 'Thêm banner - Quản trị Inox Việt Đức';

@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php seo_head(['title' => 'Tin tức & kiến thức inox', 'description' => 'Tin tức, kinh nghiệm chọn mua và hướng dẫn thi công cột cờ inox, bể tách mỡ, thiết bị inox công nghiệp từ xưởng Cơ Khí Inox Việt Đức.', 'path' => '/tin-tuc']); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
+    <link rel="stylesheet" href="/assets/css/home.css?v=20">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/animation.css">

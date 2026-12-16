@@ -12,7 +12,7 @@ if ($seoQ !== '') {
 }
 ?>
 <?php
-require_once __DIR__ . '/../includes/form-lien-he.php';
+require_once __DIR__ . '/../includes/contact-form.php';
 $guiNhanLoi = lh_xu_ly('nhanh');
 ?>
 <!DOCTYPE html>
@@ -23,7 +23,7 @@ $guiNhanLoi = lh_xu_ly('nhanh');
     <?php seo_head($seoSP); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
+    <link rel="stylesheet" href="/assets/css/home.css?v=20">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/animation.css">
     <link rel="stylesheet" href="/assets/css/responsive.css?v=5">

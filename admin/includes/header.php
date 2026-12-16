@@ -36,7 +36,7 @@ if (!function_exists('adminMucActive')) {
     <link rel="stylesheet" href="/assets/css/colors.css?v=4">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
     <!-- CSS quản trị: giữ đúng thứ tự, file sau ghi đè file trước -->
-    <?php foreach (['nen', 'soan-thao', 'khung', 'tong-quan', 'danh-sach', 'hieu-ung', 'banner'] as $tenCss): ?>
+    <?php foreach (['base', 'editor', 'layout', 'dashboard', 'list', 'animation', 'banner'] as $tenCss): ?>
     <link rel="stylesheet" href="/assets/css/admin/<?= $tenCss ?>.css?v=51">
     <?php endforeach; ?>
 </head>

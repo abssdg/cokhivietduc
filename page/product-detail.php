@@ -1,6 +1,6 @@
 <?php require_once __DIR__ . '/../includes/url.php'; url_chuyen_huong_cu(); ?>
 <?php
-require_once __DIR__ . '/../includes/form-lien-he.php';
+require_once __DIR__ . '/../includes/contact-form.php';
 require_once __DIR__ . '/../includes/seo.php';
 $guiNhanLoi = lh_xu_ly('nhanh');
 

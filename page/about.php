@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/assets/css/about.css?v=2">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
+    <link rel="stylesheet" href="/assets/css/home.css?v=20">
     <link rel="stylesheet" href="/assets/css/animation.css">
     <link rel="stylesheet" href="/assets/css/responsive.css?v=5">
 <script src="/assets/js/url.js?v=1" defer></script>

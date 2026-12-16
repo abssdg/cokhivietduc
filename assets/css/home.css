@@ -803,7 +803,7 @@ h2 {
 
 
 /* ≤1240px: lưới sản phẩm bớt cột, thẻ giãn đầy cột
-   (đặt trong trangchu.css — file đã có ?v= — để không phụ thuộc responsive.css) */
+   (đặt trong home.css — file đã có ?v= — để không phụ thuộc responsive.css) */
 @media (max-width: 1240px) {
     .sp {
         grid-template-columns: repeat(4, minmax(0, 1fr));

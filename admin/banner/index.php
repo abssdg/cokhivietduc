@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../lib/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
-require_once __DIR__ . '/chung.php';
+require_once __DIR__ . '/common.php';
 
 /* Icon nhỏ dùng trong trang banner (SVG nội tuyến, không cần thư viện) */
 function bn_icon($ten)

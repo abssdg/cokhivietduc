@@ -1,7 +1,7 @@
 <?php
 /* =========================================================
    THÔNG BÁO KHÁCH HÀNG MỚI (chuông trên header quản trị)
-   GET /api/khachhang.php
+   GET /api/notifications.php
    Trả về số khách hàng đang ở trạng thái "Mới" và 5 thông
    tin mới nhất để hiển thị trong bảng thông báo.
    ========================================================= */

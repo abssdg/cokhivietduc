@@ -497,7 +497,7 @@
     var daChayLanDau = false;
 
     function taiThongBao() {
-      fetch("/api/khachhang.php", { credentials: "same-origin" })
+      fetch("/api/notifications.php", { credentials: "same-origin" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (d) {
           if (!d || typeof d.soMoi === "undefined") return;

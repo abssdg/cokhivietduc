@@ -16,6 +16,20 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
 
 require_once __DIR__ . '/../lib/db.php';
 
+/* Khoá trang (dùng trong địa chỉ cũ) -> tên file trong /page/ */
+const TRANG_FILE = [
+    'trangchu' => 'home',
+    'sanpham' => 'products',
+    'chitietsp' => 'product-detail',
+    'tintuc' => 'news',
+    'chitietbaiviet' => 'article-detail',
+    'gioithieu' => 'about',
+    'dichvu' => 'services',
+    'lienhe' => 'contact',
+    'huongdan' => 'guide',
+    'chinhsach' => 'policy',
+];
+
 const URL_TRANG = [
     'trangchu' => '/',
     'index' => '/',
@@ -113,7 +127,7 @@ function url_chuyen_huong_cu()
         return;
     }
     $duongDan = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-    if (preg_match('#^/page/([a-z]+)\.php$#', $duongDan, $m)) {
-        url_chuyen_301(url_tu_cu($m[1], $_GET));
+    if (preg_match('#^/page/([a-z-]+)\.php$#', $duongDan, $m)) {
+        url_chuyen_301(url_tu_cu(array_search($m[1], TRANG_FILE, true) ?: $m[1], $_GET));
     }
 }

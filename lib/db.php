@@ -29,13 +29,13 @@ const DB_SCHEMA_VERSION = '2026-12-16.8';
 
 require_once __DIR__ . '/../database/migrations.php';
 require_once __DIR__ . '/http.php';
-require_once __DIR__ . '/baomat.php';
+require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/slug.php';
-require_once __DIR__ . '/anh.php';
-require_once __DIR__ . '/gia.php';
-require_once __DIR__ . '/sanpham.php';
-require_once __DIR__ . '/baiviet.php';
-require_once __DIR__ . '/lienhe.php';
+require_once __DIR__ . '/image.php';
+require_once __DIR__ . '/price.php';
+require_once __DIR__ . '/product.php';
+require_once __DIR__ . '/article.php';
+require_once __DIR__ . '/contact.php';
 require_once __DIR__ . '/banner.php';
 
 /* Mất kết nối: mặc định trả JSON lỗi và dừng (cho API/admin). Trang
