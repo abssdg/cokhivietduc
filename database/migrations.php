@@ -1,4 +1,6 @@
 <?php
+// Chỉ dùng để include: mở thẳng file này trên trình duyệt thì báo 404
+if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 /* =========================================================
    CẤU TRÚC CƠ SỞ DỮ LIỆU + MIGRATION
    ---------------------------------------------------------

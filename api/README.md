@@ -23,7 +23,7 @@ Sao chép `api/config.example.php` thành `api/config.php` rồi điền thông 
    Lần đầu gọi API, hệ thống tự tạo database, các bảng
    (`products`, `product_categories`, `articles`, `article_categories`,
    `contacts`, `banners`, `admin_users`, `settings`...) và nạp dữ liệu mẫu
-   từ `api/seed.php`. Cấu trúc bảng nằm ở `api/migrations.php`.
+   từ `database/seed.php`. Cấu trúc bảng nằm ở `database/migrations.php`.
 4. Ảnh: cột ảnh trong DB chỉ lưu **tên file** (vd `cot-co.webp`),
    file nằm trong thư mục `uploads/`.
 

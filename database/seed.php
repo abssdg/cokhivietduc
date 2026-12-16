@@ -1,4 +1,6 @@
 <?php
+// Chỉ dùng để include: mở thẳng file này trên trình duyệt thì báo 404
+if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 // Dữ liệu mẫu khởi tạo (sinh từ SP_MAU/BV_MAU trong assets/js/site-data.js).
 // Chỉ dùng khi tạo bảng lần đầu hoặc khôi phục dữ liệu mẫu trong admin.
 return [

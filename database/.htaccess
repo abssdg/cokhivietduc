@@ -1,0 +1,2 @@
+# Không cho tải file trong thư mục này từ trình duyệt (Apache)
+Require all denied

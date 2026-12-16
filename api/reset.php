@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_admin();
 $pdo = db_pdo();
-$seed = require __DIR__ . '/seed.php';
+$seed = require __DIR__ . '/../database/seed.php';
 
 $pdo->beginTransaction();
 try {

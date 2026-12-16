@@ -7,7 +7,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
    ---------------------------------------------------------
    - Mặc định XAMPP: 127.0.0.1:3306, user "root", không mật khẩu.
    - Database "cokhivietduc" và các bảng được tự tạo khi chạy
-     lần đầu; dữ liệu mẫu lấy từ api/seed.php.
+     lần đầu; dữ liệu mẫu lấy từ database/seed.php.
    - Tài khoản admin mặc định: admin / admin123 (đổi trong trang
      quản trị, mục Cài đặt).
    ========================================================= */
@@ -23,11 +23,11 @@ defined('DB_NAME') || define('DB_NAME', 'cokhivietduc');
 defined('DB_USER') || define('DB_USER', 'root');
 defined('DB_PASS') || define('DB_PASS', '');
 
-/* Phiên bản cấu trúc DB. MỖI KHI thêm bước migration (api/migrations.php)
+/* Phiên bản cấu trúc DB. MỖI KHI thêm bước migration (database/migrations.php)
    hãy tăng số này để lần request kế tiếp tự chạy. */
 const DB_SCHEMA_VERSION = '2026-12-16.1';
 
-require_once __DIR__ . '/../api/migrations.php';
+require_once __DIR__ . '/../database/migrations.php';
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/baomat.php';
 require_once __DIR__ . '/slug.php';
@@ -112,7 +112,7 @@ function db_seed_if_needed(PDO $pdo)
         return;
     }
 
-    $seed = require __DIR__ . '/../api/seed.php';
+    $seed = require __DIR__ . '/../database/seed.php';
 
     $pdo->beginTransaction();
     try {
