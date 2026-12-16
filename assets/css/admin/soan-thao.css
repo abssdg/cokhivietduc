@@ -1,0 +1,151 @@
+/* Quill editor */
+.quill-wrap { margin-top: 6px; margin-bottom: 14px; }
+.quill-wrap .ql-toolbar.ql-snow {
+  border: 1px solid var(--admin-border);
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-subtle);
+  font-family: inherit;
+}
+.quill-wrap .ql-container.ql-snow {
+  border: 1px solid var(--admin-border);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--color-white);
+}
+.quill-wrap .ql-editor { min-height: 220px; line-height: 1.7; font-weight: 400; color: var(--text-primary); }
+.quill-wrap .ql-toolbar { font-weight: 400; }
+/* Viền cho nút soạn thảo đang được chọn (viền trong suốt mặc định để không xô layout) */
+.quill-wrap .ql-toolbar button,
+.quill-wrap .ql-toolbar .ql-picker-label {
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.quill-wrap .ql-toolbar button.ql-active,
+.quill-wrap .ql-toolbar .ql-picker-label.ql-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.quill-wrap .ql-picker-options .ql-picker-item { border: 1px solid transparent; border-radius: 6px; }
+.quill-wrap .ql-picker-options .ql-picker-item.ql-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+/* Font chữ tùy chọn trong editor + nhãn picker */
+.quill-wrap .ql-editor .ql-font-arial, .quill-wrap .ql-picker-item[data-value="arial"] { font-family: Arial, Helvetica, sans-serif; }
+.quill-wrap .ql-editor .ql-font-times, .quill-wrap .ql-picker-item[data-value="times"] { font-family: "Times New Roman", Times, serif; }
+.quill-wrap .ql-editor .ql-font-georgia, .quill-wrap .ql-picker-item[data-value="georgia"] { font-family: Georgia, serif; }
+.quill-wrap .ql-editor .ql-font-verdana, .quill-wrap .ql-picker-item[data-value="verdana"] { font-family: Verdana, Geneva, sans-serif; }
+.quill-wrap .ql-editor .ql-font-courier, .quill-wrap .ql-picker-item[data-value="courier"] { font-family: "Courier New", Courier, monospace; }
+.quill-wrap .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
+.quill-wrap .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before { content: "Arial"; }
+.quill-wrap .ql-picker.ql-font .ql-picker-label[data-value="times"]::before,
+.quill-wrap .ql-picker.ql-font .ql-picker-item[data-value="times"]::before { content: "Times New Roman"; }
+.quill-wrap .ql-picker.ql-font .ql-picker-label[data-value="georgia"]::before,
+.quill-wrap .ql-picker.ql-font .ql-picker-item[data-value="georgia"]::before { content: "Georgia"; }
+.quill-wrap .ql-picker.ql-font .ql-picker-label[data-value="verdana"]::before,
+.quill-wrap .ql-picker.ql-font .ql-picker-item[data-value="verdana"]::before { content: "Verdana"; }
+.quill-wrap .ql-picker.ql-font .ql-picker-label[data-value="courier"]::before,
+.quill-wrap .ql-picker.ql-font .ql-picker-item[data-value="courier"]::before { content: "Courier New"; }
+/* Cỡ chữ hiển thị bằng số (px): Nhỏ 12 / Thường 14 / Lớn 18 / Rất lớn 24 */
+.quill-wrap .ql-editor .ql-size-small { font-size: 0.85em; }
+.quill-wrap .ql-editor .ql-size-large { font-size: 1.25em; }
+.quill-wrap .ql-editor .ql-size-huge { font-size: 1.75em; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="small"]::before,
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="small"]::before { content: "12"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label:not([data-value])::before,
+.quill-wrap .ql-picker.ql-size .ql-picker-item:not([data-value])::before { content: "Size: 14"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="large"]::before,
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="large"]::before { content: "18"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="huge"]::before,
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="huge"]::before { content: "24"; }
+/* Cỡ chữ 10-50: menu chỉ hiện số, nhãn đang chọn hiện "Size: N" (không kèm px) */
+.quill-wrap .ql-picker.ql-size { width: 92px; }
+.quill-wrap .ql-picker.ql-size .ql-picker-options { max-height: 230px; overflow-y: auto; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="10px"]::before { content: "10"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="10px"]::before { content: "Size: 10"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="11px"]::before { content: "11"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="11px"]::before { content: "Size: 11"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: "12"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before { content: "Size: 12"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="13px"]::before { content: "13"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="13px"]::before { content: "Size: 13"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: "14"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before { content: "Size: 14"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="15px"]::before { content: "15"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="15px"]::before { content: "Size: 15"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: "16"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before { content: "Size: 16"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="17px"]::before { content: "17"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="17px"]::before { content: "Size: 17"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: "18"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before { content: "Size: 18"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="19px"]::before { content: "19"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="19px"]::before { content: "Size: 19"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: "20"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before { content: "Size: 20"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="21px"]::before { content: "21"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="21px"]::before { content: "Size: 21"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="22px"]::before { content: "22"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="22px"]::before { content: "Size: 22"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="23px"]::before { content: "23"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="23px"]::before { content: "Size: 23"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="24px"]::before { content: "24"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="24px"]::before { content: "Size: 24"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="25px"]::before { content: "25"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="25px"]::before { content: "Size: 25"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="26px"]::before { content: "26"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="26px"]::before { content: "Size: 26"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="27px"]::before { content: "27"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="27px"]::before { content: "Size: 27"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="28px"]::before { content: "28"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="28px"]::before { content: "Size: 28"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="29px"]::before { content: "29"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="29px"]::before { content: "Size: 29"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="30px"]::before { content: "30"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="30px"]::before { content: "Size: 30"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="31px"]::before { content: "31"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="31px"]::before { content: "Size: 31"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="32px"]::before { content: "32"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="32px"]::before { content: "Size: 32"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="33px"]::before { content: "33"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="33px"]::before { content: "Size: 33"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="34px"]::before { content: "34"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="34px"]::before { content: "Size: 34"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="35px"]::before { content: "35"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="35px"]::before { content: "Size: 35"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="36px"]::before { content: "36"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="36px"]::before { content: "Size: 36"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="37px"]::before { content: "37"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="37px"]::before { content: "Size: 37"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="38px"]::before { content: "38"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="38px"]::before { content: "Size: 38"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="39px"]::before { content: "39"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="39px"]::before { content: "Size: 39"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="40px"]::before { content: "40"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="40px"]::before { content: "Size: 40"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="41px"]::before { content: "41"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="41px"]::before { content: "Size: 41"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="42px"]::before { content: "42"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="42px"]::before { content: "Size: 42"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="43px"]::before { content: "43"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="43px"]::before { content: "Size: 43"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="44px"]::before { content: "44"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="44px"]::before { content: "Size: 44"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="45px"]::before { content: "45"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="45px"]::before { content: "Size: 45"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="46px"]::before { content: "46"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="46px"]::before { content: "Size: 46"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="47px"]::before { content: "47"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="47px"]::before { content: "Size: 47"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="48px"]::before { content: "48"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="48px"]::before { content: "Size: 48"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="49px"]::before { content: "49"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="49px"]::before { content: "Size: 49"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-item[data-value="50px"]::before { content: "50"; }
+.quill-wrap .ql-picker.ql-size .ql-picker-label[data-value="50px"]::before { content: "Size: 50"; }
+.quill-wrap .ql-editor.ql-blank::before { color: var(--admin-muted); font-style: normal; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+

@@ -71,7 +71,6 @@ function normalize_product($data)
         'nhan' => db_chuan_hoa_nhan($data['nhan'] ?? ''),
         'danhMuc' => strval($data['danhMuc'] ?? 'Sản phẩm khác'),
         'noiBat' => !empty($data['noiBat']),
-        'macDinh' => !empty($data['macDinh']),
         'moTa' => loc_html(strval($data['moTa'] ?? '')),
         'thongSo' => array_map('strval', $ts),
         'noiDung' => loc_html(strval($data['noiDung'] ?? '')),
@@ -114,7 +113,6 @@ function product_to_array($row, array $anhPhu = [])
     [$giaBan, $giaCu] = db_gia_hien_thi($row['price'], $row['discount']);
     return [
         'id' => (int)$row['id'],
-        'ma' => (string)$row['code'],
         'slug' => $row['slug'],
         'ten' => $row['name'],
         // Giá lưu số đồng; hiển thị "10.000 đ", NULL = "Liên hệ"
@@ -126,7 +124,6 @@ function product_to_array($row, array $anhPhu = [])
         'nhan' => db_nhan_hien_thi($row['labels']),
         'danhMuc' => $row['category_name'],
         'noiBat' => (bool)$row['is_featured'],
-        'macDinh' => (bool)$row['is_default'],
         'createdAt' => $row['created_at'],
         'updatedAt' => $row['updated_at'],
         'moTa' => $row['short_description'],
@@ -135,27 +132,26 @@ function product_to_array($row, array $anhPhu = [])
     ];
 }
 
-function insert_product(PDO $pdo, $sp, $order)
+function insert_product(PDO $pdo, $sp)
 {
     $slug = db_unique_slug($pdo, 'Product', ($sp['slug'] ?? '') !== '' ? $sp['slug'] : $sp['ten']);
     [$gia, $giam] = db_gia_luu(db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''));
     $stmt = $pdo->prepare(
         "INSERT INTO Product
         (category_id, slug, name, price, discount, thumbnail, labels,
-             is_featured, is_default, short_description, specifications, description, sort_order)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+             is_featured, short_description, specifications, description)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     $stmt->execute([
         db_id_danh_muc_sp($pdo, $sp['danhMuc']), $slug, $sp['ten'],
         $gia, $giam, $sp['anh'],
         $sp['nhan'],
-        $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
+        $sp['noiBat'] ? 1 : 0,
         $sp['moTa'],
         json_encode($sp['thongSo'], JSON_UNESCAPED_UNICODE),
-        $sp['noiDung'], $order,
+        $sp['noiDung'],
     ]);
     $id = (int)$pdo->lastInsertId();
-    db_gan_ma($pdo, 'Product', 'code', 'id', 'P', $id);
     db_luu_anh_phu($pdo, $id, $sp['anhPhu']);
     return $id;
 }
@@ -178,8 +174,8 @@ function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
     if ($uuTienKhoaChinh && $key !== '' && ctype_digit($key)) {
         return fetch_product_pk($pdo, (int)$key);
     }
-    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.slug = ? OR p.code = ?");
-    $stmt->execute([$key, strtoupper($key)]);
+    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.slug = ?");
+    $stmt->execute([$key]);
     $row = $stmt->fetch();
     if ($row) {
         return product_to_array($row, db_anh_phu($pdo, [(int)$row['id']])[(int)$row['id']] ?? []);
@@ -189,7 +185,7 @@ function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
 
 function all_products(PDO $pdo, $lite = false)
 {
-    $rows = $pdo->query(SQL_SAN_PHAM . " ORDER BY p.sort_order ASC, p.created_at ASC, p.id ASC")
+    $rows = $pdo->query(SQL_SAN_PHAM . " ORDER BY p.id DESC")
         ->fetchAll();
         $anhPhu = db_anh_phu($pdo);
         $list = array_map(function ($row) use ($anhPhu) {

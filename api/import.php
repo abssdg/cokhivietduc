@@ -19,22 +19,19 @@ try {
     $pdo->exec("DELETE FROM Product"); // ảnh phụ (Galery) xoá theo khoá ngoại
     $pdo->exec("DELETE FROM articles");
 
-    $order = 0;
-    foreach ($data['sanPham'] as $raw) {
+    // Danh sách hiện id lớn trước, nên chèn ngược để giữ đúng thứ tự trong file
+    foreach (array_reverse($data['sanPham']) as $raw) {
         $sp = normalize_product(is_array($raw) ? $raw : []);
         if ($sp['ten'] !== '') {
-            insert_product($pdo, $sp, $order);
+            insert_product($pdo, $sp);
         }
-        $order++;
     }
 
-    $order = 0;
-    foreach ($data['baiViet'] as $raw) {
+    foreach (array_reverse($data['baiViet']) as $raw) {
         $bv = normalize_article(is_array($raw) ? $raw : []);
         if ($bv['tieuDe'] !== '') {
-            insert_article($pdo, $bv, $order);
+            insert_article($pdo, $bv);
         }
-        $order++;
     }
 
     $pdo->commit();

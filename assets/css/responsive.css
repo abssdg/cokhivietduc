@@ -149,7 +149,12 @@ body {
     }
 
     .the .gia {
-        font-size: 13px;
+        font-size: 14px;
+    }
+
+    .the .gia-cu {
+        font-size: 11px;
+        margin-left: 4px;
     }
 
     /* Tiêu chuẩn doanh nghiệp */

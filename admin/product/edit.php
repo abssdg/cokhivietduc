@@ -17,10 +17,10 @@ require __DIR__ . '/../includes/header.php';
             <label>Tên sản phẩm *
                 <input type="text" id="spTen" required>
             </label>
-            <label>Giá (hiển thị nguyên văn)
+            <label>Giá đã giảm (VNĐ)
                 <input type="text" id="spGia">
             </label>
-            <label>Giá cũ (gạch ngang, để trống nếu không có)
+            <label>Giá (VNĐ)
                 <input type="text" id="spGiaCu">
             </label>
             <label>Danh mục

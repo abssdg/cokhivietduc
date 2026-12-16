@@ -126,9 +126,18 @@ a {
 
 .product-price {
     color: #d71920;
-    font-size: 22px;
-    font-weight: bold;
+    font-size: 32px;
+    font-weight: 800;
     margin-bottom: 8px;
+}
+
+/* Giá gốc khi đang giảm: nhỏ, xám, gạch ngang */
+.product-price .gia-cu {
+    color: #9693a0;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: line-through;
+    margin-left: 16px;
 }
 
 

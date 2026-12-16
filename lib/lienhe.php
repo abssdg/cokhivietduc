@@ -14,7 +14,7 @@ function khachhang_thong_bao($limit = 5)
 
     $limit = max(1, min(20, (int)$limit));
     $stmt = $pdo->query(
-        "SELECT id, code, fullname, phone_number, subject_name, note, created_at
+        "SELECT id, fullname, phone_number, subject_name, note, created_at
         FROM FeedBack
          WHERE status = 'new'
          ORDER BY created_at DESC, id DESC

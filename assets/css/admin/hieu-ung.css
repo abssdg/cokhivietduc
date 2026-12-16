@@ -1,0 +1,186 @@
+/* =========================================================
+   HIỆU ỨNG CHUYỂN ĐỘNG
+   Dùng token màu ở colors.css, tôn trọng prefers-reduced-motion.
+   ========================================================= */
+
+/* Chỉ dùng biến đổi hình khối cho nội dung chính: dù trình duyệt tạm dừng
+   hiệu ứng (tab ẩn, giảm chuyển động) thì nội dung vẫn luôn nhìn thấy. */
+@keyframes adminFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes adminFadeUp {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}
+@keyframes adminPopIn {
+  from { transform: scale(.92); }
+  to { transform: scale(1); }
+}
+@keyframes adminSpinIn {
+  from { transform: rotate(-55deg) scale(.86); }
+  to { transform: rotate(0) scale(1); }
+}
+@keyframes adminSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes adminPulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-primary-soft); }
+  50% { box-shadow: 0 0 0 5px var(--color-primary-soft); }
+}
+
+/* Khối lớn trượt nhẹ lên, có độ trễ so le */
+.dash-head,
+.kpi,
+.dash-card,
+.panel,
+.toolbar,
+.contact-table,
+.rows {
+  animation: adminFadeUp .45s var(--ease-out) backwards;
+}
+.kpi-grid .kpi:nth-child(1) { animation-delay: .03s; }
+.kpi-grid .kpi:nth-child(2) { animation-delay: .09s; }
+.kpi-grid .kpi:nth-child(3) { animation-delay: .15s; }
+.kpi-grid .kpi:nth-child(4) { animation-delay: .21s; }
+.chart-row .dash-card:nth-child(1) { animation-delay: .16s; }
+.chart-row .dash-card:nth-child(2) { animation-delay: .24s; }
+.chart-row .dash-card:nth-child(3) { animation-delay: .32s; }
+
+/* Thẻ KPI: nâng lên, đổ bóng đỏ và icon nhích theo khi rê chuột */
+.kpi {
+  transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out),
+    border-color .22s var(--ease-out);
+}
+.kpi:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+.kpi-icon { transition: transform .25s var(--ease-out), background .25s, color .25s; }
+.kpi:hover .kpi-icon { transform: scale(1.08) rotate(-4deg); }
+.kpi-num { transition: color .2s; }
+.kpi:hover .kpi-num { color: var(--color-primary); }
+.pill { transition: background .2s, color .2s, transform .2s var(--ease-out); }
+.kpi:hover .pill { transform: scale(1.04); }
+
+/* Thẻ biểu đồ / bảng: đổ bóng nhẹ khi rê chuột */
+.dash-card,
+.panel { transition: box-shadow .25s var(--ease-out), border-color .25s var(--ease-out); }
+.dash-card:hover {
+  border-color: var(--color-primary-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Nút bấm: nâng nhẹ, nhấn xuống khi bấm */
+.btn { transition: background .15s, border-color .15s, color .15s,
+  box-shadow .2s var(--ease-out), transform .12s var(--ease-out); }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn-primary:hover { box-shadow: var(--shadow-btn-primary); }
+
+.reload-btn svg { transition: transform .3s var(--ease-out); }
+.reload-btn:hover svg { transform: rotate(-90deg); }
+.reload-btn.is-loading svg { animation: adminSpin .7s linear infinite; }
+.reload-btn.is-loading { pointer-events: none; opacity: .7; }
+
+/* Thanh bên: link trượt nhẹ, icon phóng to */
+.side-link,
+.side-logout,
+.icon-btn,
+.topbar-logo {
+  transition: background .18s var(--ease-out), color .18s, border-color .18s,
+    transform .18s var(--ease-out), box-shadow .18s;
+}
+.side-link svg { transition: transform .18s var(--ease-out); }
+.side-link:hover svg { transform: scale(1.12); }
+.side-link.is-active svg { transform: scale(1.06); }
+@media (min-width: 901px) {
+  .side-link:hover { transform: translateX(3px); }
+}
+.side-logout:hover { transform: translateY(-1px); }
+.icon-btn:hover { transform: translateY(-1px); }
+.topbar-logo:hover { transform: scale(1.03); }
+.icon-btn .dot { animation: adminPulse 2.4s var(--ease-out) infinite; }
+
+/* Topbar đổ bóng khi cuộn trang (JS gắn .is-scrolled) */
+.admin-topbar { transition: box-shadow .22s var(--ease-out); }
+.admin-topbar.is-scrolled { box-shadow: var(--shadow-topbar); }
+
+/* Danh sách dòng: trượt lên so le + rê chuột nổi nhẹ */
+.row-item,
+.mini-row,
+.contact-table tbody tr {
+  animation: adminFadeUp .38s var(--ease-out) backwards;
+}
+.row-item:nth-child(1), .mini-row:nth-child(1), .contact-table tbody tr:nth-child(1) { animation-delay: .02s; }
+.row-item:nth-child(2), .mini-row:nth-child(2), .contact-table tbody tr:nth-child(2) { animation-delay: .06s; }
+.row-item:nth-child(3), .mini-row:nth-child(3), .contact-table tbody tr:nth-child(3) { animation-delay: .10s; }
+.row-item:nth-child(4), .mini-row:nth-child(4), .contact-table tbody tr:nth-child(4) { animation-delay: .14s; }
+.row-item:nth-child(5), .mini-row:nth-child(5), .contact-table tbody tr:nth-child(5) { animation-delay: .18s; }
+.row-item:nth-child(6), .mini-row:nth-child(6), .contact-table tbody tr:nth-child(6) { animation-delay: .22s; }
+.row-item:nth-child(7), .mini-row:nth-child(7), .contact-table tbody tr:nth-child(7) { animation-delay: .26s; }
+.row-item:nth-child(8), .mini-row:nth-child(8), .contact-table tbody tr:nth-child(8) { animation-delay: .30s; }
+
+.row-item {
+  transition: border-color .18s, box-shadow .18s, transform .18s var(--ease-out),
+    background .18s;
+}
+.row-item:hover {
+  border-color: var(--color-primary-soft);
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-card);
+  transform: translateX(2px);
+}
+.row-item .thumb,
+.mini-row .thumb { transition: transform .22s var(--ease-out); }
+.row-item:hover .thumb,
+.mini-row:hover .thumb { transform: scale(1.06); }
+.mini-row { transition: transform .18s var(--ease-out); }
+.mini-row:hover { transform: translateX(2px); }
+.contact-table tbody tr { transition: background .15s; }
+.contact-table tbody tr:hover { background: var(--surface-muted); }
+.form-cap button { transition: background .15s, transform .12s var(--ease-out); }
+.form-cap button:hover { background: var(--color-primary-hover); transform: translateY(-1px); }
+.form-cap button:active { transform: translateY(0) scale(.97); }
+
+/* Biểu đồ: bánh quay nhẹ khi xuất hiện, chú thích trượt lên so le */
+.chart-pie .pie-svg { animation: adminSpinIn .6s var(--ease-out) backwards; }
+.donut-hole { animation: adminPopIn .5s var(--ease-out) .12s backwards; }
+.chart-legend .leg-row { animation: adminFadeUp .4s var(--ease-out) backwards; }
+.chart-legend .leg-row:nth-child(2) { animation-delay: .06s; }
+.chart-legend .leg-row:nth-child(3) { animation-delay: .12s; }
+.chart-legend .leg-row:nth-child(4) { animation-delay: .18s; }
+.chart-legend .leg-row:nth-child(5) { animation-delay: .24s; }
+.chart-legend .leg-row:nth-child(6) { animation-delay: .30s; }
+
+/* Đăng nhập & hộp thoại */
+.login-card { animation: adminPopIn .5s var(--ease-out) backwards; }
+.modal { animation: adminFadeIn .2s var(--ease-out) backwards; }
+.modal-card { animation: adminPopIn .28s var(--ease-out) backwards; }
+
+/* Toast: trượt lên kèm thu nhỏ nhẹ */
+.toast {
+  transform: translate(-50%, 16px) scale(.96);
+  transition: opacity .2s, transform .25s var(--ease-out);
+}
+.toast.show { transform: translate(-50%, 0) scale(1); }
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .kpi:hover,
+  .row-item:hover,
+  .mini-row:hover,
+  .btn:hover,
+  .icon-btn:hover,
+  .side-link:hover,
+  .side-logout:hover,
+  .topbar-logo:hover { transform: none; }
+}
+

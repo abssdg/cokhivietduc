@@ -117,15 +117,15 @@
     catch (e) { return null; }
   }
 
-  /* ---------- Trang chủ: sản phẩm nổi bật ---------- */
+  /* ---------- Trang chủ: sản phẩm có nhãn "Bán chạy" ---------- */
   function renderBanChay() {
     var box = document.getElementById("spBanChay");
     if (!box) return;
     var list = D.laySP();
-    var nb = list.filter(function (sp) { return sp.noiBat; });
+    var nb = list.filter(function (sp) { return (sp.nhan || "").indexOf("Bán chạy") !== -1; });
     if (!nb.length) nb = list;
     box.innerHTML = nb.length
-      ? nb.map(theSP).join("")
+      ? nb.slice(0, 10).map(theSP).join("")
       : "<p>" + (window.__inoxDataLoiKetNoi
           ? "Không kết nối được dữ liệu. Hãy bật MySQL (XAMPP) rồi tải lại trang."
           : "Chưa có sản phẩm nào.") + "</p>";
@@ -172,12 +172,23 @@
         return cacTu.every(function (tu) { return tenThuong.indexOf(tu) !== -1; });
       });
     }
-    // ?moi=1 (mục "Sản phẩm mới" trên thanh menu PC): 12 sản phẩm mới nhất
+
+    // Sản phẩm bán chạy (đang sáng sao) lên đầu, còn lại giữ thứ tự cũ
+    list = list.slice().sort(function (a, b) {
+      var sa = (a.nhan || "").indexOf("Bán chạy") !== -1 ? 1 : 0;
+      var sb = (b.nhan || "").indexOf("Bán chạy") !== -1 ? 1 : 0;
+      return sb - sa;
+    });
+    
+    // ?moi=1 (mục "Sản phẩm mới" trên thanh menu): sản phẩm có nhãn "Mới",
+    // thêm sau đứng trước; chưa có nhãn nào thì lấy 12 sản phẩm thêm gần nhất
     var moi = param("moi");
     if (moi) {
       list = list.slice().sort(function (a, b) {
-        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
-      }).slice(0, 12);
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || Number(b.id) - Number(a.id);
+      });
+      var coNhanMoi = list.filter(function (sp) { return (sp.nhan || "").indexOf("Mới") !== -1; });
+      list = coNhanMoi.length ? coNhanMoi : list.slice(0, 12);
     }
     if (cat || q || moi) {
       var title = document.querySelector(".page-title");
@@ -226,7 +237,6 @@
     var id = param("id") || param("sp") || "";
     var list = D.laySP();
     var coSan = (id && D.timSP(id)) ||
-      list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
     if (!coSan) {
       if (window.__inoxDataLoiKetNoi) {
@@ -246,7 +256,7 @@
     if (moTa) moTa.textContent = sp.moTa || sp.ten;
 
     var gia = info.querySelector(".product-price");
-    if (gia) gia.textContent = sp.gia || "Liên hệ đặt hàng";
+    if (gia) gia.innerHTML = esc(sp.gia || "Liên hệ đặt hàng") + (sp.giaCu ? ' <span class="gia-cu">' + esc(sp.giaCu) + "</span>" : "");
 
     var mainImg = document.querySelector(".main-image img");
     if (mainImg) { mainImg.src = sp.anh; mainImg.alt = sp.ten; }
@@ -303,7 +313,6 @@
     var id = param("id") || param("bai") || "";
     var list = D.layBV();
     var coSan = (id && D.timBV(id)) ||
-      list.filter(function (x) { return x.macDinh; })[0] ||
       list[0];
     if (!coSan) {
       if (window.__inoxDataLoiKetNoi) {
@@ -323,9 +332,6 @@
 
     var crumb = document.querySelector(".ar-breadcrumb span:last-child");
     if (crumb) crumb.textContent = bv.tieuDe;
-
-    var cat = main.querySelector(".ar-cat");
-    if (cat) cat.textContent = bv.chuyenMuc;
 
     var h1 = main.querySelector("h1");
     if (h1) h1.textContent = bv.tieuDe;
@@ -350,13 +356,6 @@
       body.innerHTML = D.textSangHTML(bv.noiDung) ||
         ("<p>" + esc(bv.tomTat) + "</p>");
       taoMucLuc(body);
-    }
-
-    var tags = main.querySelector(".ar-tags");
-    if (tags && bv.tags && bv.tags.length) {
-      tags.innerHTML = bv.tags.map(function (t) {
-        return '<a href="/tin-tuc">' + esc(t) + "</a>";
-      }).join("");
     }
 
     // Bài trước (cũ hơn) / bài sau (mới hơn) theo thứ tự danh sách

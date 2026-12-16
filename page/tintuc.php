@@ -7,11 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php seo_head(['title' => 'Tin tức & kiến thức inox', 'description' => 'Tin tức, kinh nghiệm chọn mua và hướng dẫn thi công cột cờ inox, bể tách mỡ, thiết bị inox công nghiệp từ xưởng Cơ Khí Inox Việt Đức.', 'path' => '/tin-tuc']); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/animation.css">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">
 <script src="/assets/js/url.js?v=1" defer></script>
 <script src="/assets/js/router.js?v=5" defer></script>
 <script src="/assets/js/scroll-reveal.js" defer></script>
@@ -19,8 +19,8 @@
 <script src="/assets/js/contact-float.js?v=4" defer></script> 
 <script src="/assets/js/category-menu.js?v=27" defer></script>
 <script src="/assets/js/mobile-bar.js?v=10" defer></script>
-<script src="/assets/js/site-data.js?v=16" defer></script>
-<script src="/assets/js/site-render.js?v=22" defer></script>
+<script src="/assets/js/site-data.js?v=19" defer></script>
+<script src="/assets/js/site-render.js?v=28" defer></script>
 <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
 <body>

@@ -16,11 +16,7 @@ try {
         $bv = fetch_article($pdoTrang, $idBV);
         $khongThay = $bv === null;
     } else {
-        $chon = null;
-        foreach ($dsBV as $x) {
-            if (!empty($x['macDinh'])) { $chon = $x; break; }
-        }
-        $chon = $chon ?: ($dsBV[0] ?? null);
+                $chon = $dsBV[0] ?? null;
         $bv = $chon ? fetch_article_pk($pdoTrang, $chon['id']) : null;
     }
 } catch (Throwable $e) {
@@ -73,7 +69,6 @@ if ($bv) {
             'name' => SEO_TEN_SITE,
             'logo' => ['@type' => 'ImageObject', 'url' => seo_url('/assets/images/logo.png')],
         ],
-        'keywords' => $bv['tags'] ? implode(', ', $bv['tags']) : null,
     ]);
     $ldBV[] = seo_ld_breadcrumb([
         'Trang chủ' => '/',
@@ -97,11 +92,11 @@ if ($bv) {
         'jsonld' => $ldBV,
     ]); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
-    <link rel="stylesheet" href="/assets/css/article-page.css?v=7">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
+    <link rel="stylesheet" href="/assets/css/article-page.css?v=8">
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">   <!-- luôn để cuối cùng -->
 
     <script src="/assets/js/url.js?v=1" defer></script>
 <script src="/assets/js/router.js?v=5" defer></script>
@@ -109,8 +104,8 @@ if ($bv) {
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
     <script src="/assets/js/back-to-top.js" defer></script>
     <script src="/assets/js/contact-float.js?v=4" defer></script>
-        <script src="/assets/js/site-data.js?v=16" defer></script>
-    <script src="/assets/js/site-render.js?v=22" defer></script>
+        <script src="/assets/js/site-data.js?v=19" defer></script>
+    <script src="/assets/js/site-render.js?v=28" defer></script>
     <script src="/assets/js/article-page.js" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
 </head>
@@ -132,7 +127,6 @@ if ($bv) {
                 <!-- ================= BÀI VIẾT (render từ server) ================= -->
                 <article class="ar-main">
                     <header class="ar-head">
-                        <a href="/tin-tuc" class="ar-cat"><?= seo_e($bv ? $bv['chuyenMuc'] : 'Tin tức') ?></a>
                         <h1><?= seo_e($tieuDeBV) ?></h1>
                         <p class="ar-meta">
                             <time<?= $bv && $bv['ngay'] ? ' datetime="' . seo_e($bv['ngay']) . '"' : '' ?>><?= seo_e($bv ? seo_ngay($bv['ngay']) : '') ?></time>
@@ -152,11 +146,6 @@ if ($bv) {
                     </div>
 
                     <footer class="ar-foot">
-                        <div class="ar-tags">
-                            <?php foreach (($bv['tags'] ?? []) as $t): ?>
-                            <a href="/tin-tuc"><?= seo_e($t) ?></a>
-                            <?php endforeach; ?>
-                        </div>
                         <div class="ar-share">
                             <span>Chia sẻ</span>
                             <a href="#" target="_blank" rel="noopener" data-share-fb>Facebook</a>

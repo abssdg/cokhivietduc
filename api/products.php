@@ -35,8 +35,7 @@ if ($method === 'POST') {
         json_out(['error' => 'Hãy nhập tên sản phẩm.'], 422);
     }
     kiem_tra_gia($sp);
-    $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM Product")->fetch();
-    $idMoi = insert_product($pdo, $sp, (int)$orderRow['o']);
+    $idMoi = insert_product($pdo, $sp);
     json_out(['ok' => true, 'item' => fetch_product_pk($pdo, $idMoi)], 201);
 }
 
@@ -55,14 +54,14 @@ if ($method === 'PUT') {
     $pdo->beginTransaction();
     $stmt = $pdo->prepare(
         "UPDATE Product SET name = ?, price = ?, discount = ?, thumbnail = ?, labels = ?,
-            category_id = ?, is_featured = ?, is_default = ?, short_description = ?, specifications = ?,
+            category_id = ?, is_featured = ?, short_description = ?, specifications = ?,
             description = ?
          WHERE id = ?"
     );
     $stmt->execute([
         $sp['ten'], $gia, $giam, $sp['anh'],
         $sp['nhan'], db_id_danh_muc_sp($pdo, $sp['danhMuc']),
-        $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
+        $sp['noiBat'] ? 1 : 0,
         $sp['moTa'],
         json_encode($sp['thongSo'], JSON_UNESCAPED_UNICODE),
         $sp['noiDung'], $cu['id'],

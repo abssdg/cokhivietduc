@@ -10,7 +10,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
      <bảng>_id (category_id, product_id). Viết đúng hoa/thường: trên
      host Linux tên bảng phân biệt hoa thường.
    - Các bảng còn lại: snake_case số nhiều, khoá chính <tên số ít>_id.
-   - Cột đúng/sai bắt đầu bằng is_ (is_featured, is_default).
+   - Cột đúng/sai bắt đầu bằng is_ (is_featured).
    - Mã hiển thị cho người dùng: P-001 (sản phẩm), A-001 (bài viết),
      C-001 (khách liên hệ) — sinh từ khoá chính, không đổi về sau.
 
@@ -162,7 +162,6 @@ function db_cau_truc_chuan()
             'cot' => [
                 'id' => 'INT NOT NULL AUTO_INCREMENT',
                 'category_id' => 'INT NOT NULL',
-                'code' => 'VARCHAR(20) NULL DEFAULT NULL',
                 'slug' => 'VARCHAR(191) NOT NULL',
                 'name' => 'VARCHAR(255) NOT NULL',
                 'price' => 'DOUBLE NULL DEFAULT NULL',
@@ -170,21 +169,17 @@ function db_cau_truc_chuan()
                 'thumbnail' => "VARCHAR(255) NOT NULL DEFAULT ''",
                 'labels' => "SET('best_seller','new') NOT NULL DEFAULT ''",
                 'is_featured' => 'TINYINT(1) NOT NULL DEFAULT 0',
-                'is_default' => 'TINYINT(1) NOT NULL DEFAULT 0',
                 'short_description' => 'TEXT NOT NULL',
                 'specifications' => 'JSON NULL',
                 'description' => 'LONGTEXT NOT NULL',
-                'sort_order' => 'INT NOT NULL DEFAULT 0',
                 'created_at' => $taoLuc,
                 'updated_at' => $suaLuc,
             ],
             'khoa' => [
                 'PRIMARY KEY (id)',
-                'UNIQUE KEY uq_product_code (code)',
                 'UNIQUE KEY uq_product_slug (slug)',
-                'KEY idx_product_category_sort (category_id, sort_order)',
-                'KEY idx_product_featured (is_featured, sort_order)',
-                'KEY idx_product_sort (sort_order, created_at)',
+                'KEY idx_product_category_sort (category_id)',
+                'KEY idx_product_featured (is_featured)',
                 'CONSTRAINT fk_product_category FOREIGN KEY (category_id)
                     REFERENCES Category (id) ON UPDATE CASCADE ON DELETE RESTRICT',
             ],
@@ -203,12 +198,10 @@ function db_cau_truc_chuan()
                     REFERENCES Product (id) ON UPDATE CASCADE ON DELETE CASCADE',
             ],
         ],
-        'article_categories' => $v1['article_categories'],
-        'articles' => $v1['articles'],
+        'articles' => db_bo_chuyen_muc_khoi_dinh_nghia($v1['articles']),
         'FeedBack' => [
             'cot' => [
                 'id' => 'INT NOT NULL AUTO_INCREMENT',
-                'code' => 'VARCHAR(20) NULL DEFAULT NULL',
                 'fullname' => 'VARCHAR(255) NOT NULL',
                 'email' => "VARCHAR(255) NOT NULL DEFAULT ''",
                 'phone_number' => 'VARCHAR(255) NOT NULL',
@@ -221,7 +214,6 @@ function db_cau_truc_chuan()
             ],
             'khoa' => [
                 'PRIMARY KEY (id)',
-                'UNIQUE KEY uq_feedback_code (code)',
                 'KEY idx_feedback_status (status, created_at)',
                 'KEY idx_feedback_created (created_at)',
             ],
@@ -733,18 +725,18 @@ function db_chuyen_sang_cau_truc_mau(PDO $pdo)
         }
 
         $stmt = $pdo->prepare(
-            "INSERT INTO Product (id, category_id, code, slug, name, price, discount, thumbnail, labels,
-                is_featured, is_default, short_description, specifications, description, sort_order,
+            "INSERT INTO Product (id, category_id, slug, name, price, discount, thumbnail, labels,
+                is_featured, short_description, specifications, description,
                 created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         );
         $themAnh = $pdo->prepare("INSERT INTO Galery (product_id, thumbnail, sort_order) VALUES (?, ?, ?)");
         foreach ($bao('products') as $r) {
             [$gia, $giam] = db_gia_luu($r['price'], $r['old_price']);
             $stmt->execute([
-                $r['product_id'], $r['product_category_id'], $r['product_code'], $r['slug'], $r['name'],
-                $gia, $giam, $r['image_url'], $r['labels'], $r['is_featured'], $r['is_default'],
-                $r['short_description'], $r['specifications'], $r['description'], $r['sort_order'],
+                $r['product_id'], $r['product_category_id'], $r['slug'], $r['name'],
+                $gia, $giam, $r['image_url'], $r['labels'], $r['is_featured'],
+                $r['short_description'], $r['specifications'], $r['description'],
                 $r['created_at'], $r['updated_at'],
             ]);
             $anhPhu = json_decode((string)$r['gallery_images'], true);
@@ -766,13 +758,13 @@ function db_chuyen_sang_cau_truc_mau(PDO $pdo)
         }
 
         $stmt = $pdo->prepare(
-            "INSERT INTO FeedBack (id, code, fullname, email, phone_number, subject_name, note, status,
+            "INSERT INTO FeedBack (id, fullname, email, phone_number, subject_name, note, status,
                 created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?)"
+             VALUES (?, ?, ?, ?, '', ?, ?, ?, ?)"
         );
         foreach ($bao('contacts') as $r) {
             $stmt->execute([
-                $r['contact_id'], $r['contact_code'], $r['full_name'], $r['email'], $r['phone'],
+                $r['contact_id'], $r['full_name'], $r['email'], $r['phone'],
                 $r['message'], $r['status'], $r['created_at'], $r['updated_at'] ?? $r['created_at'],
             ]);
         }
@@ -800,6 +792,97 @@ function db_chuyen_sang_cau_truc_mau(PDO $pdo)
     $pdo->exec("DROP TABLE IF EXISTS products, product_categories, admin_users, contacts");
 }
 
+/* Định nghĩa bảng articles của V1 -> bản không còn chuyên mục */
+function db_bo_chuyen_muc_khoi_dinh_nghia(array $dn)
+{
+    unset($dn['cot']['article_category_id'], $dn['cot']['tags'], $dn['cot']['article_code'], $dn['cot']['is_default'], $dn['cot']['sort_order']);
+    $dn['khoa'] = array_values(array_filter($dn['khoa'], function ($k) {
+        return strpos($k, 'article_category') === false && strpos($k, 'idx_articles_category_sort') === false
+            && strpos($k, 'uq_articles_code') === false && strpos($k, 'idx_articles_sort') === false;
+    }));
+    $dn['khoa'] = str_replace('(is_featured, sort_order)', '(is_featured)', $dn['khoa']);
+    return $dn;
+}
+
+/* Bước 004: bỏ hẳn chuyên mục bài viết (cột articles.article_category_id
+   và bảng article_categories). Kiểm tra trước khi xoá nên chạy lại được. */
+function db_bo_chuyen_muc_bai_viet(PDO $pdo)
+{
+    $co = function ($sql) use ($pdo) {
+        return $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    };
+    $khoaNgoai = $co("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'articles'
+          AND COLUMN_NAME = 'article_category_id' AND REFERENCED_TABLE_NAME IS NOT NULL");
+    foreach ($khoaNgoai as $ten) {
+        $pdo->exec("ALTER TABLE articles DROP FOREIGN KEY `$ten`");
+    }
+    if ($co("SHOW INDEX FROM articles WHERE Key_name = 'idx_articles_category_sort'")) {
+        $pdo->exec("ALTER TABLE articles DROP INDEX idx_articles_category_sort");
+    }
+    if ($co("SHOW COLUMNS FROM articles LIKE 'article_category_id'")) {
+        $pdo->exec("ALTER TABLE articles DROP COLUMN article_category_id");
+    }
+    $pdo->exec("DROP TABLE IF EXISTS article_categories");
+}
+
+/* Bước 005: bỏ thẻ bài viết */
+function db_bo_the_bai_viet(PDO $pdo)
+{
+    if ($pdo->query("SHOW COLUMNS FROM articles LIKE 'tags'")->fetch()) {
+        $pdo->exec("ALTER TABLE articles DROP COLUMN tags");
+    }
+}
+
+/* Bước 006: bỏ mã bài viết A-001 (chỉ mục UNIQUE mất theo cột) */
+function db_bo_ma_bai_viet(PDO $pdo)
+{
+    if ($pdo->query("SHOW COLUMNS FROM articles LIKE 'article_code'")->fetch()) {
+        $pdo->exec("ALTER TABLE articles DROP COLUMN article_code");
+    }
+}
+
+/* Bước 007: bỏ cột is_default (mục mặc định) ở bài viết và sản phẩm */
+function db_bo_mac_dinh(PDO $pdo)
+{
+    foreach (['articles', 'Product'] as $bang) {
+        if ($pdo->query("SHOW COLUMNS FROM `$bang` LIKE 'is_default'")->fetch()) {
+            $pdo->exec("ALTER TABLE `$bang` DROP COLUMN is_default");
+        }
+    }
+}
+
+/* Bước 008: bỏ cột mã liên hệ; mã C-001 tạo từ id lúc hiển thị */
+function db_bo_ma_lien_he(PDO $pdo)
+{
+    if ($pdo->query("SHOW COLUMNS FROM FeedBack LIKE 'code'")->fetch()) {
+        $pdo->exec("ALTER TABLE FeedBack DROP COLUMN code");
+    }
+}
+
+/* Bước 009: bỏ mã sản phẩm P-001 (chỉ mục UNIQUE mất theo cột) */
+function db_bo_ma_san_pham(PDO $pdo)
+{
+    if ($pdo->query("SHOW COLUMNS FROM Product LIKE 'code'")->fetch()) {
+        $pdo->exec("ALTER TABLE Product DROP COLUMN code");
+    }
+}
+
+/* Bước 010: bỏ sort_order ở Product và articles (xếp theo khoá chính) */
+function db_bo_thu_tu(PDO $pdo)
+{
+    foreach (['Product' => 'idx_product_sort', 'articles' => 'idx_articles_sort'] as $bang => $chiMuc) {
+        if (!$pdo->query("SHOW COLUMNS FROM `$bang` LIKE 'sort_order'")->fetch()) {
+            continue;
+        }
+        if ($pdo->query("SHOW INDEX FROM `$bang` WHERE Key_name = '$chiMuc'")->fetch()) {
+            $pdo->exec("ALTER TABLE `$bang` DROP INDEX $chiMuc");
+        }
+        // Các chỉ mục ghép còn lại tự bỏ cột này
+        $pdo->exec("ALTER TABLE `$bang` DROP COLUMN sort_order");
+    }
+}
+
 /* Danh sách bước migration theo thứ tự. KHÔNG đổi tên/xoá bước đã có. */
 function db_cac_buoc_migration()
 {
@@ -812,6 +895,13 @@ function db_cac_buoc_migration()
         '2026_12_15_002_image_file_names' => 'db_doi_anh_sang_ten_file',
         // Theo mẫu cokhivietduc.sql: Product, Category, Galery, User, FeedBack
         '2026_12_16_003_sample_schema' => 'db_chuyen_sang_cau_truc_mau',
+        '2026_12_16_004_remove_article_categories' => 'db_bo_chuyen_muc_bai_viet',
+        '2026_12_16_005_remove_article_tags' => 'db_bo_the_bai_viet',
+        '2026_12_16_006_remove_article_code' => 'db_bo_ma_bai_viet',
+        '2026_12_16_007_remove_is_default' => 'db_bo_mac_dinh',
+        '2026_12_16_008_remove_feedback_code' => 'db_bo_ma_lien_he',
+        '2026_12_16_009_remove_product_code' => 'db_bo_ma_san_pham',
+        '2026_12_16_010_remove_sort_order' => 'db_bo_thu_tu',
     ];
 }
 

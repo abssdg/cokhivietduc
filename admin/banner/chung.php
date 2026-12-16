@@ -77,14 +77,15 @@ const BN_KICH_THUOC = ['slider' => [1600, 1000], 'side' => [800, 330]];
 function bn_dau_trang($tieuDe, $moTa)
 {
     ?>
-    <nav class="bn-crumb" aria-label="Đường dẫn"><a href="/admin/banner/">Banner trang chủ</a><span aria-hidden="true">›</span><span><?= htmlspecialchars($tieuDe) ?></span></nav>
-    <div class="bn-page-head">
-        <div>
-            <h2><?= htmlspecialchars($tieuDe) ?></h2>
-            <p class="hint-inline"><?= htmlspecialchars($moTa) ?></p>
-        </div>
+<nav class="bn-crumb" aria-label="Đường dẫn"><a href="/admin/banner/">Banner trang chủ</a><span
+        aria-hidden="true">›</span><span><?= htmlspecialchars($tieuDe) ?></span></nav>
+<div class="bn-page-head">
+    <div>
+        <h2><?= htmlspecialchars($tieuDe) ?></h2>
+        <p class="hint-inline"><?= htmlspecialchars($moTa) ?></p>
     </div>
-    <?php
+</div>
+<?php
 }
 
 /* Form thêm/sửa banner dùng chung cho add.php và edit.php.
@@ -108,86 +109,107 @@ function bn_ve_form($bn, $viTriMacDinh, $soAnhSlider)
         'side' => ['Banner phụ', BN_SO_BANNER_PHU . ' ô nhỏ ở cột phải', '800 × 330 px'],
     ];
     ?>
-    <form method="post" action="/admin/banner/" id="bnForm" class="bn-editor" data-vi-tri="<?= $gt['vi_tri'] ?>"
-          data-kt-slider="<?= implode('x', BN_KICH_THUOC['slider']) ?>" data-kt-side="<?= implode('x', BN_KICH_THUOC['side']) ?>">
-        <input type="hidden" name="hanhDong" value="<?= $laSua ? 'sua' : 'them' ?>">
-        <input type="hidden" name="quay_lai" value="<?= $laSua ? 'sua' : 'them' ?>">
-        <?php if ($laSua): ?><input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>"><?php endif; ?>
+<form method="post" action="/admin/banner/" id="bnForm" class="bn-editor" data-vi-tri="<?= $gt['vi_tri'] ?>"
+    data-kt-slider="<?= implode('x', BN_KICH_THUOC['slider']) ?>"
+    data-kt-side="<?= implode('x', BN_KICH_THUOC['side']) ?>">
+    <input type="hidden" name="hanhDong" value="<?= $laSua ? 'sua' : 'them' ?>">
+    <input type="hidden" name="quay_lai" value="<?= $laSua ? 'sua' : 'them' ?>">
+    <?php if ($laSua): ?><input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>"><?php endif; ?>
 
-        <div class="bn-editor-grid">
-            <div class="bn-card bn-card-media">
-                <div class="bn-card-head">
-                    <h3>Ảnh banner <span class="bn-req" aria-hidden="true">*</span></h3>
-                    <span class="bn-chip" id="bnSizeHint">Khuyên dùng <?= $kt[0] ?> × <?= $kt[1] ?> px</span>
-                </div>
-                <label class="bn-drop<?= $gt['url'] === '' ? ' is-empty' : '' ?>" id="bnDrop" for="bnFile">
-                    <img id="bnPreview" src="<?= $e($gt['url']) ?>" alt=""<?= $gt['url'] === '' ? ' hidden' : '' ?>>
-                    <span class="bn-drop-empty">
-                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-                        <b>Kéo thả ảnh vào đây</b>
-                        <span>hoặc <u>chọn từ máy</u> · JPG, PNG, WebP, GIF · tối đa 5MB</span>
-                    </span>
-                    <span class="bn-drop-change">Đổi ảnh</span>
-                    <span class="bn-drop-loading" aria-hidden="true"><i></i>Đang tải ảnh lên…</span>
-                </label>
-                <input type="file" id="bnFile" class="bn-file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Chọn ảnh banner">
-                <p class="bn-img-info" id="bnImgInfo" aria-live="polite"></p>
-                <label class="bn-field">
-                    <span class="bn-label">Hoặc dùng đường dẫn ảnh có sẵn</span>
-                    <input type="text" name="url" id="bnUrl" maxlength="500" value="<?= $e($gt['url']) ?>" placeholder="/uploads/anh-banner.webp" required>
-                </label>
+    <div class="bn-editor-grid">
+        <div class="bn-card bn-card-media">
+            <div class="bn-card-head">
+                <h3>Ảnh banner <span class="bn-req" aria-hidden="true">*</span></h3>
+                <span class="bn-chip" id="bnSizeHint">Khuyên dùng <?= $kt[0] ?> × <?= $kt[1] ?> px</span>
             </div>
+            <label class="bn-drop<?= $gt['url'] === '' ? ' is-empty' : '' ?>" id="bnDrop" for="bnFile">
+                <img id="bnPreview" src="<?= $e($gt['url']) ?>" alt="" <?= $gt['url'] === '' ? ' hidden' : '' ?>>
+                <span class="bn-drop-empty">
+                    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 16V4M7 9l5-5 5 5" />
+                        <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                    </svg>
+                    <b>Kéo thả ảnh vào đây</b>
+                    <span>hoặc <u>chọn từ máy</u> · JPG, PNG, WebP, GIF · tối đa 5MB</span>
+                </span>
+                <span class="bn-drop-change">Đổi ảnh</span>
+                <span class="bn-drop-loading" aria-hidden="true"><i></i>Đang tải ảnh lên…</span>
+            </label>
+            <input type="file" id="bnFile" class="bn-file" accept="image/jpeg,image/png,image/webp,image/gif"
+                aria-label="Chọn ảnh banner">
+            <p class="bn-img-info" id="bnImgInfo" aria-live="polite"></p>
+            <label class="bn-field">
+                <span class="bn-label">Hoặc dùng đường dẫn ảnh có sẵn</span>
+                <input type="text" name="url" id="bnUrl" maxlength="500" value="<?= $e($gt['url']) ?>" required>
+            </label>
+        </div>
 
-            <div class="bn-side-col">
-                <fieldset class="bn-card">
-                    <legend class="bn-card-head"><h3>Vị trí hiển thị</h3></legend>
-                    <div class="bn-pos-opts">
-                        <?php foreach ($luaChon as $v => [$ten, $moTa, $kich]):
+        <div class="bn-side-col">
+            <fieldset class="bn-card">
+                <legend class="bn-card-head">
+                    <h3>Vị trí hiển thị</h3>
+                </legend>
+                <div class="bn-pos-opts">
+                    <?php foreach ($luaChon as $v => [$ten, $moTa, $kich]):
                             $khoa = $laSliderCuoi && $v === 'side'; ?>
-                        <label class="bn-pos-opt<?= $khoa ? ' is-disabled' : '' ?>">
-                            <input type="radio" name="vi_tri" value="<?= $v ?>"<?= $gt['vi_tri'] === $v ? ' checked' : '' ?><?= $khoa ? ' disabled' : '' ?>>
-                            <span class="bn-pos-art bn-pos-art-<?= $v ?>" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                            <span class="bn-pos-text"><b><?= $e($ten) ?></b><small><?= $e($moTa) ?> · <?= $e($kich) ?></small></span>
-                        </label>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php if ($laSliderCuoi): ?><p class="bn-note">Đây là ảnh slider duy nhất nên không chuyển sang banner phụ được.</p><?php endif; ?>
-                </fieldset>
-
-                <div class="bn-card">
-                    <div class="bn-card-head"><h3>Thông tin</h3></div>
-                    <label class="bn-field">
-                        <span class="bn-label">Tiêu đề <span class="bn-count" id="bnTieuDeDem"><?= mb_strlen($gt['tieu_de']) ?>/150</span></span>
-                        <input type="text" name="tieu_de" id="bnTieuDe" maxlength="150" value="<?= $e($gt['tieu_de']) ?>" placeholder="VD: Cột cờ inox 304 giá xưởng">
-                        <small class="bn-hint">Dùng làm văn bản thay thế (alt) cho ảnh và đặt tên file khi tải ảnh lên, tốt cho SEO.</small>
+                    <label class="bn-pos-opt<?= $khoa ? ' is-disabled' : '' ?>">
+                        <input type="radio" name="vi_tri" value="<?= $v ?>"
+                            <?= $gt['vi_tri'] === $v ? ' checked' : '' ?><?= $khoa ? ' disabled' : '' ?>>
+                        <span class="bn-pos-art bn-pos-art-<?= $v ?>"
+                            aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        <span class="bn-pos-text"><b><?= $e($ten) ?></b><small><?= $e($moTa) ?> ·
+                                <?= $e($kich) ?></small></span>
                     </label>
-                    <label class="bn-field">
-                        <span class="bn-label">Liên kết khi bấm vào</span>
-                        <input type="text" name="lien_ket" id="bnLienKet" maxlength="500" value="<?= $e($gt['lien_ket']) ?>" placeholder="/danh-muc/cot-co-inox hoặc https://...">
-                        <small class="bn-hint">Không bắt buộc. Để trống nếu banner chỉ để hiển thị.</small>
-                    </label>
+                    <?php endforeach; ?>
                 </div>
+                <?php if ($laSliderCuoi): ?><p class="bn-note">Đây là ảnh slider duy nhất nên không chuyển sang banner
+                    phụ được.</p><?php endif; ?>
+            </fieldset>
+
+            <div class="bn-card">
+                <div class="bn-card-head">
+                    <h3>Thông tin</h3>
+                </div>
+                <label class="bn-field">
+                    <span class="bn-label">Tiêu đề <span class="bn-count"
+                            id="bnTieuDeDem"><?= mb_strlen($gt['tieu_de']) ?>/150</span></span>
+                    <input type="text" name="tieu_de" id="bnTieuDe" maxlength="150" value="<?= $e($gt['tieu_de']) ?>">
+                    <small class="bn-hint">Dùng làm văn bản thay thế (alt) cho ảnh và đặt tên file khi tải ảnh lên, tốt
+                        cho SEO.</small>
+                </label>
+                <label class="bn-field">
+                    <span class="bn-label">Liên kết khi bấm vào</span>
+                    <input type="text" name="lien_ket" id="bnLienKet" maxlength="500"
+                        value="<?= $e($gt['lien_ket']) ?>">
+                    <small class="bn-hint">Không bắt buộc. Để trống nếu banner chỉ để hiển thị.</small>
+                </label>
             </div>
         </div>
-
-        <div class="bn-actionbar">
-            <span class="bn-actionbar-note" id="bnTrangThai"><?= $laSua ? 'Chưa có thay đổi' : 'Banner mới sẽ được xếp cuối nhóm đã chọn' ?></span>
-            <a href="/admin/banner/" class="btn">Hủy</a>
-            <button type="submit" id="bnSubmitBtn" class="btn btn-primary"><?= $laSua ? 'Lưu thay đổi' : 'Thêm banner' ?></button>
-        </div>
-    </form>
-    <?php if ($laSua): ?>
-    <div class="bn-card bn-danger">
-        <div>
-            <h3>Xóa banner</h3>
-            <p><?= $laSliderCuoi ? 'Slider cần ít nhất 1 ảnh. Hãy thêm ảnh khác trước khi xóa ảnh này.' : 'Banner sẽ bị gỡ khỏi trang chủ. Hành động này không thể hoàn tác.' ?></p>
-        </div>
-        <form method="post" action="/admin/banner/" class="form-xoa-banner" data-ten="<?= $e($gt['tieu_de'] !== '' ? $gt['tieu_de'] : 'banner này') ?>">
-            <input type="hidden" name="hanhDong" value="xoa">
-            <input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>">
-            <button type="submit" class="btn btn-danger-solid"<?= $laSliderCuoi ? ' disabled' : '' ?>>Xóa banner</button>
-        </form>
     </div>
-    <?php endif; ?>
-    <?php
+
+    <div class="bn-actionbar">
+        <span class="bn-actionbar-note"
+            id="bnTrangThai"><?= $laSua ? 'Chưa có thay đổi' : 'Banner mới sẽ được xếp cuối nhóm đã chọn' ?></span>
+        <a href="/admin/banner/" class="btn">Hủy</a>
+        <button type="submit" id="bnSubmitBtn"
+            class="btn btn-primary"><?= $laSua ? 'Lưu thay đổi' : 'Thêm banner' ?></button>
+    </div>
+</form>
+<?php if ($laSua): ?>
+<div class="bn-card bn-danger">
+    <div>
+        <h3>Xóa banner</h3>
+        <p><?= $laSliderCuoi ? 'Slider cần ít nhất 1 ảnh. Hãy thêm ảnh khác trước khi xóa ảnh này.' : 'Banner sẽ bị gỡ khỏi trang chủ. Hành động này không thể hoàn tác.' ?>
+        </p>
+    </div>
+    <form method="post" action="/admin/banner/" class="form-xoa-banner"
+        data-ten="<?= $e($gt['tieu_de'] !== '' ? $gt['tieu_de'] : 'banner này') ?>">
+        <input type="hidden" name="hanhDong" value="xoa">
+        <input type="hidden" name="id" value="<?= (int)$bn['banner_id'] ?>">
+        <button type="submit" class="btn btn-danger-solid" <?= $laSliderCuoi ? ' disabled' : '' ?>>Xóa banner</button>
+    </form>
+</div>
+<?php endif; ?>
+<?php
 }

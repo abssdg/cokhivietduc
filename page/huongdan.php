@@ -7,11 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php seo_head(['title' => 'Hướng dẫn mua hàng', 'description' => 'Hướng dẫn đặt hàng, báo giá, thanh toán và nhận hàng sản phẩm inox tại Cơ Khí Inox Việt Đức.', 'path' => '/huong-dan']); ?>
     <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/trangchu.css?v=19">
+    <link rel="stylesheet" href="/assets/css/trangchu.css?v=20">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
     <link rel="stylesheet" href="/assets/css/info-page.css">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=4">   <!-- luôn để cuối cùng -->
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">   <!-- luôn để cuối cùng -->
 
     <script src="/assets/js/url.js?v=1" defer></script>
 <script src="/assets/js/router.js?v=5" defer></script>

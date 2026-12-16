@@ -15,7 +15,7 @@ $data = khachhang_thong_bao(5);
 $items = array_map(function ($r) {
     return [
         'id' => (int)$r['id'],
-        'ma' => (string)$r['code'],
+        'ma' => db_ma_hien_thi('C', $r['id']),
         'ten' => $r['fullname'],
         'sdt' => $r['phone_number'],
         'noi_dung' => mb_substr(feedback_noi_dung($r), 0, 110),

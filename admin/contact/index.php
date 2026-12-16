@@ -78,8 +78,8 @@ require __DIR__ . '/../includes/header.php';
   $sapXep = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
   $huong = (isset($_GET['huong']) && strtolower(tham_so($_GET, 'huong')) === 'desc') ? 'DESC' : 'ASC';
   $orderBy = $sapXep === 'trangThai'
-      ? "status $huong, id ASC"   /* ENUM: 'new' < 'contacted' theo thứ tự khai báo */
-      : "id ASC";
+      ? "status $huong, created_at DESC, id DESC"   /* ENUM: 'new' < 'contacted' theo thứ tự khai báo */
+      : "created_at DESC, id DESC";               /* mới nhất lên đầu */
   $thamSoSapXep = $sapXep ? '&sapXep=trangThai&huong=' . strtolower($huong) : '';
   $huongMoi = ($sapXep === 'trangThai' && $huong === 'ASC') ? 'desc' : 'asc';
   $urlSapXep = '?trang=1&sapXep=trangThai&huong=' . $huongMoi;
@@ -132,7 +132,7 @@ require __DIR__ . '/../includes/header.php';
       <tbody>
       <?php foreach ($rows as $r): ?>
       <tr>
-        <td><?= htmlspecialchars((string)$r['code']) ?></td>
+        <td><?= db_ma_hien_thi('C', $r['id']) ?></td>
         <td><?= htmlspecialchars((string)$r['fullname']) ?></td>
         <td><?= htmlspecialchars((string)$r['email']) ?></td>
         <td><?= htmlspecialchars((string)$r['phone_number']) ?></td>

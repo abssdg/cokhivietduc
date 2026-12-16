@@ -21,7 +21,7 @@
     return '<div class="mini-row">' +
       '<img class="thumb" src="' + esc(bv.anh) + '" alt="">' +
       '<div class="mini-main"><b>' + esc(bv.tieuDe) + "</b><span>" +
-      esc(bv.chuyenMuc) + " · " + esc(D.dinhDangNgay(bv.ngay)) + "</span></div>" +
+      esc(D.dinhDangNgay(bv.ngay)) + "</span></div>" +
       '<a class="btn btn-small" href="/admin/news/edit.php?id=' + encodeURIComponent(bv.id) + '">Sửa</a>' +
       "</div>";
   }
@@ -119,11 +119,9 @@
     }
     if (dsThang.length > 12) dsThang = dsThang.slice(-12);
     var diem = dsThang.map(function (k) {
-      var tich = 0;
-      Object.keys(demThang).forEach(function (k2) { if (k2 <= k) tich += demThang[k2]; });
-      return { thang: k, n: tich };
+      return { thang: k, n: demThang[k] || 0 };
     });
-    var maxY = diem[diem.length - 1].n || 1;
+    var maxY = Math.max.apply(null, diem.map(function (p) { return p.n; })) || 1;
     var W = 560, H = 210, padL = 36, padR = 14, padT = 26, padB = 30;
     function X(i) {
       return dsThang.length === 1 ? padL + (W - padL - padR) / 2
@@ -205,7 +203,7 @@
     demSo($("statSP"), sp.length);
     demSo($("statBV"), bv.length);
 
-    var noiBat = sp.filter(function (x) { return x.noiBat; });
+    var noiBat = sp.filter(function (x) { return (x.nhan || "").indexOf("Bán chạy") !== -1; });
     demSo($("statNoiBat"), noiBat.length);
 
     // Đếm theo danh mục (sắp giảm dần) cho thẻ chỉ số + biểu đồ cột
@@ -249,7 +247,7 @@
     if (elNoiBat) {
       elNoiBat.innerHTML = noiBat.length ? noiBat.slice(0, 5).map(function (x) {
         return dongMiniSP(x, x.danhMuc + (x.gia ? " · " + x.gia : ""));
-      }).join("") : '<p class="empty">Chưa có sản phẩm nổi bật nào.</p>';
+      }).join("") : '<p class="empty">Chưa có sản phẩm bán chạy nào.</p>';
     }
 
     // Cảnh báo khi có sản phẩm chưa nhập giá
@@ -311,7 +309,7 @@
           tg: x.updatedAt || x.createdAt || "", ca: x.createdAt || "", href: "/admin/product/edit.php?id=" + encodeURIComponent(x.id) });
       });
       bv.forEach(function (x) {
-        suKien.push({ loai: "Tin tức", ten: x.tieuDe, anh: x.anh, phu: x.chuyenMuc, id: x.id,
+        suKien.push({ loai: "Tin tức", ten: x.tieuDe, anh: x.anh, phu: "", id: x.id,
           tg: x.updatedAt || x.createdAt || "", ca: x.createdAt || "", href: "/admin/news/edit.php?id=" + encodeURIComponent(x.id) });
       });
       suKien.forEach(function (s, idx) { s._i = idx; });
@@ -325,7 +323,7 @@
         return '<div class="mini-row">' +
           '<img class="thumb" src="' + esc(s.anh) + '" alt="">' +
           '<div class="mini-main"><b>' + esc(s.ten) + "</b><span>" +
-          '<span class="tag">' + esc(s.loai) + "</span> " + esc(s.phu) + " · " + esc(D.dinhDangNgay(s.tg)) +
+          '<span class="tag">' + esc(s.loai) + "</span> " + (s.phu ? esc(s.phu) + " · " : "") + esc(D.dinhDangNgay(s.tg)) +
           '</span></div><a class="btn btn-small" href="' + esc(s.href) + '">Sửa</a></div>';
       }).join("") : '<p class="empty">Chưa có hoạt động nào.</p>';
     }
@@ -338,17 +336,6 @@
       }));
     }
 
-    // Biểu đồ vành: chuyên mục bài viết (top 5 + Khác)
-    var elDonut = $("dashDonut");
-    if (elDonut) {
-      var demCM = {};
-      bv.forEach(function (x) { demCM[x.chuyenMuc] = (demCM[x.chuyenMuc] || 0) + 1; });
-      var cacCM = Object.keys(demCM).sort(function (a, b) { return demCM[b] - demCM[a]; });
-      veBieuDoTron(elDonut, $("dashDonutLegend"), cacCM.map(function (ten) {
-        return { ten: ten, n: demCM[ten] };
-      }));
-      demSo($("dashDonutTong"), bv.length);
-    }
 
     // Biểu đồ đường: bài viết tích luỹ theo tháng
     var elLine = $("dashLineChart");
@@ -372,7 +359,7 @@
     });
     if (kq.length < 8) {
       D.layBV().forEach(function (x) {
-        if (kq.length < 8 && (x.tieuDe + " " + x.chuyenMuc).toLowerCase().indexOf(q) !== -1) {
+        if (kq.length < 8 && x.tieuDe.toLowerCase().indexOf(q) !== -1) {
           kq.push(dongMiniBV(x));
         }
       });

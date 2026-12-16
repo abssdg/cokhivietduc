@@ -23,8 +23,7 @@ if ($method === 'POST') {
     if ($bv['tieuDe'] === '') {
         json_out(['error' => 'Hãy nhập tiêu đề bài viết.'], 422);
     }
-    $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM articles")->fetch();
-    $idMoi = insert_article($pdo, $bv, (int)$orderRow['o']);
+    $idMoi = insert_article($pdo, $bv);
     json_out(['ok' => true, 'item' => fetch_article_pk($pdo, $idMoi)], 201);
 }
 
@@ -39,16 +38,14 @@ if ($method === 'PUT') {
         json_out(['error' => 'Hãy nhập tiêu đề bài viết.'], 422);
     }
     $stmt = $pdo->prepare(
-        "UPDATE articles SET title = ?, article_category_id = ?, published_date = ?, image_url = ?,
-            summary = ?, tags = ?, is_default = ?, is_featured = ?, content = ?
+        "UPDATE articles SET title = ?, published_date = ?, image_url = ?,
+            summary = ?, is_featured = ?, content = ?
          WHERE article_id = ?"
     );
     $stmt->execute([
-        $bv['tieuDe'], db_id_chuyen_muc($pdo, $bv['chuyenMuc']),
+        $bv['tieuDe'],
         $bv['ngay'] !== '' ? $bv['ngay'] : null,
         $bv['anh'], $bv['tomTat'],
-        json_encode($bv['tags'], JSON_UNESCAPED_UNICODE),
-        $bv['macDinh'] ? 1 : 0,
         !empty($bv['noiBat']) ? 1 : 0,
         $bv['noiDung'], $cu['id'],
     ]);

@@ -71,7 +71,6 @@ function lh_xu_ly($kieu)
         $chuDe = $kieu === 'day_du' ? '' : $dichVu;
         $pdo->prepare("INSERT INTO FeedBack (fullname, email, phone_number, subject_name, note) VALUES (?, ?, ?, ?, ?)")
             ->execute([$ten, $email, $sdt, $chuDe, $loiNhan]);
-        db_gan_ma($pdo, 'FeedBack', 'code', 'id', 'C', (int)$pdo->lastInsertId());
         gioi_han_ghi($pdo, $khoa);
     } catch (Throwable $e) {
         error_log('form-lien-he: ' . $e->getMessage());

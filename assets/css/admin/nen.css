@@ -1,0 +1,144 @@
+/* =========================================================
+   CSS TRANG QUẢN TRỊ — page/admin.html
+   ========================================================= */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--color-background);
+  color: var(--text-primary);
+}
+
+/* Ẩn thanh cuộn nhưng vẫn cuộn được (trang quản trị) */
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.side-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.side-nav::-webkit-scrollbar {
+  display: none;
+}
+
+[hidden] { display: none !important; }
+
+img { max-width: 100%; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--color-secondary); }
+.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--text-white);
+}
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-danger { color: var(--color-primary); }
+.btn-danger:hover { border-color: var(--color-primary); }
+.btn-small { padding: 6px 12px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+.error { color: var(--color-primary); font-size: 14px; margin: 4px 0 10px; }
+.ok { color: var(--color-success); font-size: 14px; margin: 4px 0 10px; }
+.hint-inline { color: var(--text-secondary); font-size: 13px; }
+
+/* ---------- Đăng nhập ---------- */
+
+#loginView {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.login-card {
+  width: min(400px, 100%);
+  background: var(--color-white);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .08);
+}
+.login-logo { height: 44px; margin-bottom: 10px; }
+.login-card h1 { font-size: 22px; margin: 6px 0 2px; }
+.login-sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 14px; }
+.login-card label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+
+/* ---------- Form dùng chung ---------- */
+
+label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+input[type="text"], input[type="password"], input[type="date"],
+input[type="search"], select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--color-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+textarea { resize: vertical; }
+input[type="file"] {
+  font-size: 13px; font-weight: 400; margin-top: 6px;
+  border: 1px solid var(--admin-border); border-radius: 8px;
+  background: var(--color-white); padding: 5px 8px; color: var(--admin-text-soft);
+}
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+label.check input { width: 17px; height: 17px; }
+.field { display: block; margin-bottom: 14px; }
+.field-label { display: block; font-size: 13px; font-weight: 700; color: var(--admin-text-soft); margin-bottom: 6px; }
+.check-group { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 0 2px; }
+.check-group .check { margin-bottom: 0; font-weight: 600; }
+.check-group .check input { accent-color: var(--color-primary); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row input[type="file"] { flex: 0 1 260px; }
+.row input[type="text"] { flex: 1 1 260px; }
+.gallery-edit { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.gallery-item { width: 96px; }
+.gallery-item img {
+  width: 96px; height: 96px; object-fit: cover;
+  border: 1px solid var(--border-color); border-radius: 10px;
+}
+.gallery-btns { display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; }
+.gallery-btns button {
+  flex: 1; padding: 2px 0; cursor: pointer; font-size: 16px; line-height: 1.4;
+  border: 1px solid var(--border-color); border-radius: 6px; background: var(--color-white);
+}
+.gallery-btns button:disabled { opacity: .35; cursor: default; }
+.preview {
+  margin-top: 10px;
+  max-height: 180px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+

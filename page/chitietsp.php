@@ -18,11 +18,7 @@ try {
         $khongThay = $sp === null;
     } else {
         $ds = all_products($pdoTrang, true);
-        foreach ($ds as $x) {
-            if (!empty($x['macDinh'])) { $sp = $x; break; }
-        }
-        if (!$sp && $ds) { $sp = fetch_product_pk($pdoTrang, $ds[0]['id']); }
-        elseif ($sp) { $sp = fetch_product_pk($pdoTrang, $sp['id']); }
+        if ($ds) { $sp = fetch_product_pk($pdoTrang, $ds[0]['id']); }
     }
     $dsBV = array_slice(all_articles($pdoTrang, true), 0, 2);
 } catch (Throwable $e) {
@@ -88,7 +84,7 @@ if ($sp) {
     <link rel="stylesheet" href="/assets/css/colors.css">
     <link rel="stylesheet" href="/assets/css/menu.css?v=2">
     <link rel="stylesheet" href="/assets/css/footer.css">
-    <link rel="stylesheet" href="/assets/css/product-detail.css?v=4">
+    <link rel="stylesheet" href="/assets/css/product-detail.css?v=5">
     <link rel="stylesheet" href="/assets/css/animation.css">
 
     <script src="/assets/js/url.js?v=1" defer></script>
@@ -98,8 +94,8 @@ if ($sp) {
     <script src="/assets/js/contact-float.js?v=4" defer></script> 
     <script src="/assets/js/category-menu.js?v=27" defer></script>
     <script src="/assets/js/active-menu.js?v=2" defer></script>
-        <script src="/assets/js/site-data.js?v=16" defer></script>
-    <script src="/assets/js/site-render.js?v=22" defer></script>
+        <script src="/assets/js/site-data.js?v=19" defer></script>
+    <script src="/assets/js/site-render.js?v=28" defer></script>
     <script src="/assets/js/product-detail.js" defer></script>
     <script src="/assets/js/mobile-bar.js?v=10" defer></script>
 </head>

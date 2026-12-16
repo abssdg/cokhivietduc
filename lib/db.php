@@ -25,7 +25,7 @@ defined('DB_PASS') || define('DB_PASS', '');
 
 /* Phiên bản cấu trúc DB. MỖI KHI thêm bước migration (database/migrations.php)
    hãy tăng số này để lần request kế tiếp tự chạy. */
-const DB_SCHEMA_VERSION = '2026-12-16.1';
+const DB_SCHEMA_VERSION = '2026-12-16.8';
 
 require_once __DIR__ . '/../database/migrations.php';
 require_once __DIR__ . '/http.php';

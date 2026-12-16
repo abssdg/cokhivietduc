@@ -20,18 +20,6 @@ require __DIR__ . '/../includes/header.php';
         <label>Ngày đăng
           <input type="date" id="bvNgay">
         </label>
-        <label>Chuyên mục
-          <input type="text" id="bvChuyenMuc" list="bvCats" placeholder="Kiến thức cột cờ">
-          <datalist id="bvCats">
-            <option value="Kiến thức cột cờ"></option>
-            <option value="Kiến thức bể tách mỡ"></option>
-            <option value="Gia công inox"></option>
-            <option value="Tin tức"></option>
-          </datalist>
-        </label>
-        <label>Thẻ (cách nhau dấu phẩy)
-          <input type="text" id="bvTags" placeholder="Cột cờ inox, Inox 304">
-        </label>
       </div>
       <label>Ảnh bìa
         <span class="row">

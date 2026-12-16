@@ -58,7 +58,7 @@
           var row = star.closest ? star.closest(".row-item") : null;
           var meta = row ? row.querySelector(".row-main span") : null;
           if (meta) {
-            meta.textContent = (bvCu.chuyenMuc || "") + " · " + D.dinhDangNgay(bvCu.ngay) + (trangThai ? " · nổi bật" : "");
+            meta.textContent = D.dinhDangNgay(bvCu.ngay) + (trangThai ? " · nổi bật" : "");
           }
         }
         capNhatDongSaoBV(noiBatMoi);
@@ -169,7 +169,7 @@
     var list = D.layBV();
     var tuKhoa = $("bvSearch") ? $("bvSearch").value.trim().toLowerCase() : "";
     return list.filter(function (bv) {
-      return !tuKhoa || (bv.tieuDe + " " + bv.chuyenMuc).toLowerCase().indexOf(tuKhoa) !== -1;
+      return !tuKhoa || bv.tieuDe.toLowerCase().indexOf(tuKhoa) !== -1;
     });
   }
 
@@ -207,7 +207,7 @@
       '<img class="thumb" src="' + esc(bv.anh) + '" alt="">' +
       '<div class="row-main">' +
         "<b>" + esc(bv.tieuDe) + "</b>" +
-        '<span>' + esc(bv.chuyenMuc) + " · " + esc(D.dinhDangNgay(bv.ngay)) + (bv.noiBat ? " · nổi bật" : "") + "</span>" +
+        '<span>' + esc(D.dinhDangNgay(bv.ngay)) + (bv.noiBat ? " · nổi bật" : "") + "</span>" +
       "</div>" +
       '<div class="row-actions">' +
         '<button type="button" class="btn-star bv-star' + (bv.noiBat ? " is-active" : "") + '" data-id="' + esc(bv.id) + '" data-ten="' + esc(bv.tieuDe) + '" aria-pressed="' + (bv.noiBat ? "true" : "false") + '" title="Bài viết nổi bật" aria-label="Bài viết nổi bật">' +
@@ -248,8 +248,6 @@
       String(homNay.getMonth() + 1).padStart(2, "0") + "-" +
       String(homNay.getDate()).padStart(2, "0");
     $("bvNgay").value = bv ? bv.ngay : iso;
-    $("bvChuyenMuc").value = bv ? bv.chuyenMuc : "";
-    $("bvTags").value = bv ? (bv.tags || []).join(", ") : "";
     $("bvAnhUrl").value = bv ? bv.anh : "";
     $("bvAnhFile").value = "";
     capNhatPrevBV();
@@ -272,12 +270,9 @@
       id: cu ? cu.id : "",
       slug: cu ? (cu.slug || "") : D.slugify(tieuDe),
       tieuDe: tieuDe,
-      chuyenMuc: $("bvChuyenMuc").value.trim() || "Tin tức",
       ngay: $("bvNgay").value || "",
       anh: $("bvAnhUrl").value.trim() || "/assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png",
       tomTat: $("bvTomTat").value.trim(),
-      tags: $("bvTags").value.split(",").map(function (x) { return x.trim(); }).filter(Boolean),
-      macDinh: cu ? !!cu.macDinh : false,
       noiBat: cu ? !!cu.noiBat : false,
       noiDung: layNoiDungEditor(quillBV, "bvNoiDung")
     };

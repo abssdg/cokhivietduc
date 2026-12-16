@@ -39,7 +39,7 @@ require __DIR__ . '/includes/header.php';
         <span class="pill neutral" id="trendNoiBat">–</span>
       </div>
       <div class="kpi-num" id="statNoiBat">–</div>
-      <div class="kpi-label">Sản phẩm nổi bật</div>
+      <div class="kpi-label">Sản phẩm bán chạy</div>
     </div>
     <div class="kpi">
       <div class="kpi-top">
@@ -61,13 +61,6 @@ require __DIR__ . '/includes/header.php';
       <h3>Sản phẩm theo danh mục</h3>
       <div id="dashPie" class="chart-pie"></div>
       <div id="dashPieLegend" class="chart-legend"></div>
-    </div>
-    <div class="dash-card">
-      <h3>Chuyên mục tin tức</h3>
-      <div id="dashDonut" class="chart-pie">
-        <span class="donut-hole"><b id="dashDonutTong">–</b><small>bài viết</small></span>
-      </div>
-      <div id="dashDonutLegend" class="chart-legend"></div>
     </div>
   </div>
 </section>

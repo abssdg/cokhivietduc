@@ -10,6 +10,7 @@
   var toast = A.toast;
   var baoLoi = A.baoLoi;
   var hoiXacNhan = A.hoiXacNhan;
+
   var khoiTaoEditor = A.khoiTaoEditor;
   var datNoiDungEditor = A.datNoiDungEditor;
   var layNoiDungEditor = A.layNoiDungEditor;
@@ -19,6 +20,9 @@
   var chiaTrang = A.chiaTrang;
   var vePhanTrang = A.vePhanTrang;
   var ganPhanTrang = A.ganPhanTrang;
+
+  /* Nút ngôi sao = nhãn "Bán chạy" (mục Sản phẩm bán chạy ở trang chủ) */
+  function laBanChay(sp) { return (sp.nhan || "").indexOf("Bán chạy") !== -1; }
 
   var spTrang = 1;
 
@@ -30,14 +34,24 @@
     if (/[a-zA-ZÀ-ỹ]/.test(s.replace(/đ/gi, "").trim())) return s;
     var digits = s.replace(/[^\d]/g, "");
     if (!digits) return s;
-    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
   function ganFormatGia(id) {
     var el = $(id);
     if (!el) return;
-    el.addEventListener("blur", function () { el.value = dinhDangGiaVN(el.value); });
-    el.addEventListener("change", function () { el.value = dinhDangGiaVN(el.value); });
+    el.inputMode = "numeric"; // điện thoại mở bàn phím số
+    // Vừa gõ vừa thêm dấu chấm, chỉ nhận số; giữ con trỏ đúng sau chữ số đang gõ
+    el.addEventListener("input", function () {
+      var conLai = el.value.slice(0, el.selectionStart).replace(/\D/g, "").length;
+      el.value = dinhDangGiaVN(el.value.replace(/\D/g, ""));
+      var viTri = 0;
+      while (conLai > 0 && viTri < el.value.length) {
+        if (/\d/.test(el.value.charAt(viTri))) conLai--;
+        viTri++;
+      }
+      el.setSelectionRange(viTri, viTri);
+    });
   }
   ganFormatGia("spGia");
   ganFormatGia("spGiaCu");
@@ -100,29 +114,31 @@
         var spId = star.getAttribute("data-id");
         var spCu = spId ? D.timSP(spId) : null;
         if (!spCu) { toast("Không tìm thấy sản phẩm."); return; }
-        var noiBatMoi = !spCu.noiBat;
+        var banChayMoi = !laBanChay(spCu);
         var tenSP = star.getAttribute("data-ten") || spCu.ten || "sản phẩm";
-        star.classList.toggle("is-active", noiBatMoi);
-        star.setAttribute("aria-pressed", noiBatMoi ? "true" : "false");
-        var banSao = Object.assign({}, spCu, { noiBat: noiBatMoi });
+        star.classList.toggle("is-active", banChayMoi);
+        star.setAttribute("aria-pressed", banChayMoi ? "true" : "false");
+        var nhanKhac = (spCu.nhan || "").split(", ").filter(function (x) { return x && x !== "Bán chạy"; });
+        var nhanMoi = (banChayMoi ? ["Bán chạy"] : []).concat(nhanKhac).join(", ");
+        var banSao = Object.assign({}, spCu, { nhan: nhanMoi });
         function capNhatDongSao(trangThai) {
           star.classList.toggle("is-active", trangThai);
           star.setAttribute("aria-pressed", trangThai ? "true" : "false");
           var row = star.closest ? star.closest(".row-item") : null;
           var meta = row ? row.querySelector(".row-main span") : null;
           if (meta) {
-            meta.textContent = (spCu.danhMuc || "") + (spCu.nhan ? " · " + spCu.nhan : "") + (trangThai ? " · nổi bật trang chủ" : "");
+            meta.textContent = (spCu.danhMuc || "") + ((trangThai === banChayMoi ? nhanMoi : spCu.nhan) ? " · " + (trangThai === banChayMoi ? nhanMoi : spCu.nhan) : "");
           }
         }
         D.luuSPTrenServer(banSao, false).then(function () {
           // Cache đã cập nhật trong luuSPTrenServer; chỉ giữ trạng thái trên dòng này,
           // không render lại cả danh sách (tránh giật/load lại ảnh).
-          capNhatDongSao(noiBatMoi);
-          toast(noiBatMoi
+          capNhatDongSao(banChayMoi);
+          toast(banChayMoi
             ? "Đã đưa “" + tenSP + "” vào mục Sản phẩm bán chạy."
             : "Đã bỏ “" + tenSP + "” khỏi mục Sản phẩm bán chạy.");
         }).catch(function (err) {
-          capNhatDongSao(!!spCu.noiBat);
+          capNhatDongSao(laBanChay(spCu));
           toast(err.message || "Không lưu được trạng thái ngôi sao.");
         });
         return;
@@ -223,11 +239,21 @@
     var list = D.laySP();
     var tuKhoa = $("spSearch") ? $("spSearch").value.trim().toLowerCase() : "";
     var cat = $("spCatFilter") ? $("spCatFilter").value : "";
-    return list.filter(function (sp) {
+    var uuTien = $("spSapXep") ? $("spSapXep").value : "";
+    var kq = list.filter(function (sp) {
       if (cat && sp.danhMuc !== cat) return false;
       if (tuKhoa && (sp.ten + " " + sp.gia + " " + sp.danhMuc).toLowerCase().indexOf(tuKhoa) === -1) return false;
       return true;
     });
+    if (uuTien === "giaTang" || uuTien === "giaGiam") {
+      var soGia = function (sp) { return Number(String(sp.gia).replace(/\D/g, "")) || 0; };
+      var chieu = uuTien === "giaTang" ? 1 : -1;
+      kq.sort(function (a, b) { return (soGia(a) - soGia(b)) * chieu; });
+    } else if (uuTien) {
+      var coNhan = function (sp) { return (sp.nhan || "").indexOf(uuTien) !== -1 ? 1 : 0; };
+      kq.sort(function (a, b) { return coNhan(b) - coNhan(a); });
+    }
+    return kq;
   }
 
   // Xóa xong: bỏ đúng các dòng đã xóa khỏi DOM, không dựng lại cả danh sách (tránh giật/load lại ảnh)
@@ -265,12 +291,11 @@
       '<img class="thumb" src="' + esc(sp.anh) + '" alt="">' +
       '<div class="row-main">' +
         "<b>" + esc(sp.ten) + "</b>" +
-        '<span>' + esc(sp.danhMuc) + (sp.nhan ? " · " + esc(sp.nhan) : "") +
-        (sp.noiBat ? " · nổi bật trang chủ" : "") + "</span>" +
+        '<span>' + esc(sp.danhMuc) + (sp.nhan ? " · " + esc(sp.nhan) : "") + "</span>" +
         '<span class="gia">' + esc(sp.gia || "Chưa có giá") + "</span>" +
       "</div>" +
       '<div class="row-actions">' +
-        '<button type="button" class="btn-star sp-star' + (sp.noiBat ? " is-active" : "") + '" data-id="' + esc(sp.id) + '" data-ten="' + esc(sp.ten) + '" aria-pressed="' + (sp.noiBat ? "true" : "false") + '" title="Sản phẩm bán chạy" aria-label="Sản phẩm bán chạy">' +
+        '<button type="button" class="btn-star sp-star' + (laBanChay(sp) ? " is-active" : "") + '" data-id="' + esc(sp.id) + '" data-ten="' + esc(sp.ten) + '" aria-pressed="' + (laBanChay(sp) ? "true" : "false") + '" title="Sản phẩm bán chạy" aria-label="Sản phẩm bán chạy">' +
           '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>' +
         '</button>' +
         '<a class="btn btn-small" target="_blank" rel="noopener" href="/san-pham/' + encodeURIComponent(sp.slug || sp.id) + '">Xem</a>' +
@@ -416,7 +441,6 @@
       })(),
       danhMuc: $("spDanhMuc").value || "Sản phẩm khác",
       noiBat: cu ? !!cu.noiBat : false,
-      macDinh: cu ? !!cu.macDinh : false,
       moTa: $("spMoTa").value.trim(),
       thongSo: $("spThongSo").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean),
       noiDung: layNoiDungEditor(quillSP, "spNoiDung")
@@ -440,6 +464,11 @@
   });
   ganSuKien("spCatFilter", "change", function () {
     // Giữ lựa chọn lọc khi render lại (renderSP đọc lại giá trị select)
+    spTrang = 1;
+    renderSP();
+  });
+
+  ganSuKien("spSapXep", "change", function () {
     spTrang = 1;
     renderSP();
   });
