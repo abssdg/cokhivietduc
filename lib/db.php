@@ -31,6 +31,8 @@ require_once __DIR__ . '/../database/migrations.php';
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/baomat.php';
 require_once __DIR__ . '/slug.php';
+require_once __DIR__ . '/anh.php';
+require_once __DIR__ . '/gia.php';
 require_once __DIR__ . '/sanpham.php';
 require_once __DIR__ . '/baiviet.php';
 require_once __DIR__ . '/lienhe.php';
