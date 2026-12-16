@@ -9,52 +9,52 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <?php if ($daDangNhap): ?>
 <section class="panel">
-<form id="spForm" class="editor" data-mode="add">
-      <h2 id="spFormTitle">Thêm sản phẩm</h2>
-      <input type="hidden" id="spId">
-      <div class="grid2">
-        <label>Tên sản phẩm *
-          <input type="text" id="spTen" required placeholder="Bàn inox 2 tầng nhà bếp">
+    <form id="spForm" class="editor" data-mode="add">
+        <h2 id="spFormTitle">Thêm sản phẩm</h2>
+        <input type="hidden" id="spId">
+        <div class="grid2">
+            <label>Tên sản phẩm *
+                <input type="text" id="spTen">
+            </label>
+            <label>Giá (đã giảm giá)
+                <input type="text" id="spGia">
+            </label>
+            <label>Giá cũ
+                <input type="text" id="spGiaCu">
+            </label>
+            <label>Danh mục
+                <select id="spDanhMuc"></select>
+            </label>
+            <div class="field">
+                <span class="field-label">Nhãn</span>
+                <div class="check-group">
+                    <label class="check"><input type="checkbox" id="spNhanBanChay" value="Bán chạy"> Bán chạy</label>
+                    <label class="check"><input type="checkbox" id="spNhanMoi" value="Mới"> Mới</label>
+                </div>
+            </div>
+        </div>
+        <label>Ảnh sản phẩm
+            <span class="row">
+                <input type="file" id="spAnhFile" accept="image/*">
+                <input type="text" id="spAnhUrl">
+            </span>
+            <img id="spAnhPreview" class="preview" alt="Xem trước ảnh sản phẩm" hidden>
         </label>
-        <label>Giá (hiển thị nguyên văn)
-          <input type="text" id="spGia" placeholder="3.100.000 đ hoặc Liên hệ">
+        <label>Mô tả ngắn
+            <textarea id="spMoTa" rows="2"></textarea>
         </label>
-        <label>Giá cũ (gạch ngang, để trống nếu không có)
-          <input type="text" id="spGiaCu" placeholder="Ví dụ: 3.400.000 đ">
-        </label>
-        <label>Danh mục
-          <select id="spDanhMuc"></select>
+        <label>Thông số
+            <textarea id="spThongSo" rows="4"></textarea>
         </label>
         <div class="field">
-          <span class="field-label">Nhãn</span>
-          <div class="check-group">
-            <label class="check"><input type="checkbox" id="spNhanBanChay" value="Bán chạy"> Bán chạy</label>
-            <label class="check"><input type="checkbox" id="spNhanMoi" value="Mới"> Mới</label>
-          </div>
+            <span class="field-label">Nội dung chi tiết</span>
+            <textarea id="spNoiDung" rows="7"></textarea>
         </div>
-      </div>
-      <label>Ảnh sản phẩm
-        <span class="row">
-          <input type="file" id="spAnhFile" accept="image/*">
-          <input type="text" id="spAnhUrl" placeholder="/assets/images/ten-anh.png (hoặc chọn file ở trên)">
-        </span>
-        <img id="spAnhPreview" class="preview" alt="Xem trước ảnh sản phẩm" hidden>
-      </label>
-      <label>Mô tả ngắn
-        <textarea id="spMoTa" rows="2"></textarea>
-      </label>
-      <label>Thông số (mỗi thông số 1 dòng)
-        <textarea id="spThongSo" rows="4" placeholder="Chất liệu: Inox 304..."></textarea>
-      </label>
-      <div class="field">
-        <span class="field-label">Nội dung chi tiết</span>
-        <textarea id="spNoiDung" rows="7"></textarea>
-      </div>
-      <p class="error" id="spFormError" hidden></p>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
-        <a href="./" class="btn">Hủy</a>
-      </div>
+        <p class="error" id="spFormError" hidden></p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+            <a href="./" class="btn">Hủy</a>
+        </div>
     </form>
 </section>
 <?php endif; ?>
