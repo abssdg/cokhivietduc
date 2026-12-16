@@ -33,11 +33,11 @@ if (!function_exists('adminMucActive')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($tieuDeTrang) ?></title>
-    <link rel="stylesheet" href="/assets/css/colors.css?v=4">
+    <link rel="stylesheet" href="/css/colors.css?v=4">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
     <!-- CSS quản trị: giữ đúng thứ tự, file sau ghi đè file trước -->
     <?php foreach (['base', 'editor', 'layout', 'dashboard', 'list', 'animation', 'banner'] as $tenCss): ?>
-    <link rel="stylesheet" href="/assets/css/admin/<?= $tenCss ?>.css?v=51">
+    <link rel="stylesheet" href="/css/admin/<?= $tenCss ?>.css?v=51">
     <?php endforeach; ?>
 </head>
 

@@ -91,23 +91,23 @@ if ($bv) {
         'noindex' => !$bv,
         'jsonld' => $ldBV,
     ]); ?>
-    <link rel="stylesheet" href="/assets/css/colors.css">
-    <link rel="stylesheet" href="/assets/css/home.css?v=20">
-    <link rel="stylesheet" href="/assets/css/menu.css?v=2">
-    <link rel="stylesheet" href="/assets/css/footer.css">
-    <link rel="stylesheet" href="/assets/css/article-page.css?v=8">
-    <link rel="stylesheet" href="/assets/css/responsive.css?v=5">   <!-- luôn để cuối cùng -->
+    <link rel="stylesheet" href="/css/colors.css">
+    <link rel="stylesheet" href="/css/home.css?v=20">
+    <link rel="stylesheet" href="/css/menu.css?v=2">
+    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/article-page.css?v=8">
+    <link rel="stylesheet" href="/css/responsive.css?v=5">   <!-- luôn để cuối cùng -->
 
-    <script src="/assets/js/url.js?v=1" defer></script>
-<script src="/assets/js/router.js?v=5" defer></script>
-    <script src="/assets/js/category-menu.js?v=27" defer></script>
-    <script src="/assets/js/mobile-bar.js?v=10" defer></script>
-    <script src="/assets/js/back-to-top.js" defer></script>
-    <script src="/assets/js/contact-float.js?v=4" defer></script>
-        <script src="/assets/js/site-data.js?v=19" defer></script>
-    <script src="/assets/js/site-render.js?v=28" defer></script>
-    <script src="/assets/js/article-page.js" defer></script>
-    <script src="/assets/js/active-menu.js?v=2" defer></script>
+    <script src="/js/url.js?v=1" defer></script>
+<script src="/js/router.js?v=5" defer></script>
+    <script src="/js/category-menu.js?v=27" defer></script>
+    <script src="/js/mobile-bar.js?v=10" defer></script>
+    <script src="/js/back-to-top.js" defer></script>
+    <script src="/js/contact-float.js?v=4" defer></script>
+        <script src="/js/site-data.js?v=19" defer></script>
+    <script src="/js/site-render.js?v=29" defer></script>
+    <script src="/js/article-page.js" defer></script>
+    <script src="/js/active-menu.js?v=2" defer></script>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>

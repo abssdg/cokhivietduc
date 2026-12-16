@@ -18,16 +18,16 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
-<script src="/assets/js/site-data.js?v=20" defer></script>
+<script src="/js/site-data.js?v=20" defer></script>
 <?php
-// common.js dùng chung; phần riêng của mỗi mục nằm ở assets/js/admin/<mục>.js
+// common.js dùng chung; phần riêng của mỗi mục nằm ở js/admin/<mục>.js
 $dsJs = ['common'];
 $muc = $mucDangXem ?? '';
-if ($muc !== '' && is_file(__DIR__ . '/../../assets/js/admin/' . $muc . '.js')) {
+if ($muc !== '' && is_file(__DIR__ . '/../../js/admin/' . $muc . '.js')) {
     $dsJs[] = $muc;
 }
 foreach ($dsJs as $js): ?>
-<script src="/assets/js/admin/<?= htmlspecialchars($js) ?>.js?v=56" defer></script>
+<script src="/js/admin/<?= htmlspecialchars($js) ?>.js?v=56" defer></script>
 <?php endforeach; ?>
 </body>
 

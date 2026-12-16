@@ -561,7 +561,7 @@
     dangXuat().then(function () { location.href = "/admin/"; });
   });
 
-  /* ---------- Phần dùng chung cho các file trang (assets/js/admin/<mục>.js) ----------
+  /* ---------- Phần dùng chung cho các file trang (js/admin/<mục>.js) ----------
      veLai:   hàm vẽ lại danh sách/số liệu sau khi tải xong dữ liệu
      khoiTao: hàm điền form, gắn sự kiện — chạy sau veLai */
   var A = window.Admin = {

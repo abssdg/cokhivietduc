@@ -12,7 +12,7 @@
   if (window.__INOX_ROUTER__) return;
   window.__INOX_ROUTER__ = true;
 
-  var ASSET_JS = "/assets/js/";
+  var ASSET_JS = "/js/";
   var ROUTER_JS = /\/router\.js(\?|#|$)/i;
   var token = 0;
 
@@ -38,7 +38,7 @@
 
   // Trang công khai: địa chỉ gọn (không đuôi file), trừ quản trị/API/file tĩnh
   function laTrang(u) {
-    if (/^\/(admin|api|assets|uploads)(\/|$)/i.test(u.pathname)) return false;
+    if (/^\/(admin|api|assets|css|js|uploads)(\/|$)/i.test(u.pathname)) return false;
     var cuoi = u.pathname.split("/").pop();
     return cuoi.indexOf(".") === -1 || /\.(html?|php)$/i.test(cuoi);
   }

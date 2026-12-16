@@ -3,7 +3,7 @@
 if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 /* =========================================================
    ĐỊA CHỈ CHUẨN SEO — mọi nơi sinh link đều dùng file này
-   (bản phía trình duyệt: assets/js/url.js). Bộ định tuyến nằm
+   (bản phía trình duyệt: js/url.js). Bộ định tuyến nằm
    ở index.php.
      /                        Trang chủ
      /san-pham                Tất cả sản phẩm (?q= tìm kiếm)
