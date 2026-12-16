@@ -70,7 +70,7 @@ function bn_hien_loi()
     }
 }
 
-/* Kích thước khuyên dùng theo vị trí (cũng dùng ở admin.js để kiểm tra ảnh) */
+/* Kích thước khuyên dùng theo vị trí (cũng dùng ở admin/banner.js để kiểm tra ảnh) */
 const BN_KICH_THUOC = ['slider' => [1600, 1000], 'side' => [800, 330]];
 
 /* Đầu trang thêm/sửa: đường dẫn quay lại + tiêu đề */

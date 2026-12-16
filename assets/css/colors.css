@@ -46,7 +46,7 @@
     --color-warn-bg: #FFF8E6;
     --color-warn-border: #EAD9A0;
 
-    /* MÀU BIỂU ĐỒ (admin.js đọc qua getComputedStyle) — đỏ / đen / xám / vàng */
+    /* MÀU BIỂU ĐỒ (admin/overview.js đọc qua getComputedStyle) — đỏ / đen / xám / vàng */
     --chart-1: #D72228;
     --chart-2: #B91B21;
     --chart-3: #F59E0B;

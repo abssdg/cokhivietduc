@@ -1,6 +1,6 @@
 (function () {
   /* Danh mục dự phòng khi không tải được DB (danh mục thật nằm ở bảng
-     product_categories, sửa tại /admin/categories/) */
+     Category, sửa tại /admin/categories/) */
   const DU_PHONG = [
     {
       ten: "Cột cờ inox", link: "/danh-muc/cot-co-inox",

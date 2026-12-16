@@ -18,6 +18,15 @@
 
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
 <script src="/assets/js/site-data.js?v=15" defer></script>
-<script src="/assets/js/admin.js?v=47" defer></script>
+<?php
+// common.js dùng chung; phần riêng của mỗi mục nằm ở assets/js/admin/<mục>.js
+$dsJs = ['common'];
+$muc = $mucDangXem ?? '';
+if ($muc !== '' && is_file(__DIR__ . '/../../assets/js/admin/' . $muc . '.js')) {
+    $dsJs[] = $muc;
+}
+foreach ($dsJs as $js): ?>
+<script src="/assets/js/admin/<?= htmlspecialchars($js) ?>.js?v=48" defer></script>
+<?php endforeach; ?>
 </body>
 </html>
