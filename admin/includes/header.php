@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../api/db.php';
+require_once __DIR__ . '/../../lib/db.php';
 
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);

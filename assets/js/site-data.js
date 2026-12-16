@@ -2,7 +2,7 @@
    DỮ LIỆU SITE — dùng chung cho trang công khai + trang admin
    ---------------------------------------------------------
    - Nguồn duy nhất: MySQL qua API PHP (/api/products.php,
-     /api/articles.php, /api/categories.php — xem api/db.php).
+     /api/articles.php, /api/categories.php — xem lib/db.php).
      Danh mục sản phẩm lưu ở DB (bảng Category),
      chỉnh sửa ở trang quản trị /admin/categories/. Dữ liệu được nạp
      bất đồng bộ lúc mở trang và giữ trong bộ nhớ (_sp/_bv).

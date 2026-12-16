@@ -8,7 +8,7 @@ $bv = null;
 $dsBV = [];
 $khongThay = false;
 try {
-    require_once __DIR__ . '/../api/db.php';
+    require_once __DIR__ . '/../lib/db.php';
     $pdoTrang = db_pdo(true);
     $dsBV = all_articles($pdoTrang, true);
     $idBV = trim(tham_so($_GET, 'id', tham_so($_GET, 'bai')));

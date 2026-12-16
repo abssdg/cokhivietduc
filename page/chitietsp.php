@@ -10,7 +10,7 @@ $sp = null;
 $dsBV = [];
 $khongThay = false;
 try {
-    require_once __DIR__ . '/../api/db.php';
+    require_once __DIR__ . '/../lib/db.php';
     $pdoTrang = db_pdo(true);
     $idSP = trim(tham_so($_GET, 'id'));
     if ($idSP !== '') {

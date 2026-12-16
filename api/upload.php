@@ -4,7 +4,7 @@
    Nhận file ảnh (field: file), lưu vào /uploads/ và trả về URL.
    ========================================================= */
 
-require __DIR__ . '/db.php';
+require_once __DIR__ . '/../lib/db.php';
 
 require_admin();
 

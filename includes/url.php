@@ -14,7 +14,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
      /gioi-thieu /dich-vu /lien-he /huong-dan /chinh-sach
    ========================================================= */
 
-require_once __DIR__ . '/../api/db.php';
+require_once __DIR__ . '/../lib/db.php';
 
 const URL_TRANG = [
     'trangchu' => '/',

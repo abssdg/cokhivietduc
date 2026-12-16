@@ -2,7 +2,7 @@
 /* Hàm dùng chung cho các trang banner (index.php, add.php, edit.php) */
 if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 
-require_once __DIR__ . '/../../api/db.php';
+require_once __DIR__ . '/../../lib/db.php';
 
 // Số banner phụ thực sự hiển thị trên trang chủ (xem page/trangchu.php)
 const BN_SO_BANNER_PHU = 3;

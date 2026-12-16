@@ -4,7 +4,7 @@
    GET /api/categories.php -> { items: [{id, ten, sort_order}] }
    ========================================================= */
 
-require __DIR__ . '/db.php';
+require_once __DIR__ . '/../lib/db.php';
 
 $pdo = db_pdo();
 $items = array_map(function ($r) {

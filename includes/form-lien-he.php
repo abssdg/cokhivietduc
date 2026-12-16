@@ -10,7 +10,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_r
    - Gửi thành công thì chuyển hướng (PRG) để F5 không gửi lại
    ========================================================= */
 
-require_once __DIR__ . '/../api/db.php';
+require_once __DIR__ . '/../lib/db.php';
 
 const LH_THONG_BAO_OK = 'Đã gửi thông tin. Chúng tôi sẽ liên hệ lại với bạn sớm nhất.';
 
@@ -58,7 +58,7 @@ function lh_xu_ly($kieu)
         return 'Email không hợp lệ.';
     }
 
-    require_once __DIR__ . '/../api/db.php';
+    require_once __DIR__ . '/../lib/db.php';
     try {
         $pdo = db_pdo(true);
 

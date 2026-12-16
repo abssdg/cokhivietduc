@@ -9,7 +9,7 @@
    ---------------------------------------------------------
    - Đăng nhập bằng phiên phía máy chủ (PHP session), mật khẩu
      băm bằng password_hash() trong MySQL (bảng User)
-     — xem api/db.php. Đổi mật khẩu ở trang Cài đặt.
+     — xem lib/db.php. Đổi mật khẩu ở trang Cài đặt.
    - Quản lí sản phẩm & bài viết, lưu thật vào MySQL qua API
      (/api/products.php, /api/articles.php) bằng InoxData.
      Thêm/sửa xong chuyển về trang danh sách kèm thông báo;

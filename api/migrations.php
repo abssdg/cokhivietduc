@@ -14,7 +14,7 @@
 
    Migration: bảng schema_migrations ghi các bước đã chạy. Muốn đổi
    cấu trúc thì THÊM bước mới vào cuối db_cac_buoc_migration() (không
-   sửa bước đã chạy trên host) rồi tăng DB_SCHEMA_VERSION trong db.php.
+   sửa bước đã chạy trên host) rồi tăng DB_SCHEMA_VERSION trong lib/db.php.
    ========================================================= */
 
 /* ---------- Giá trị cố định ---------- */

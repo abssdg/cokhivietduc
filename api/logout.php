@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/db.php';
+require_once __DIR__ . '/../lib/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_out(['error' => 'Phương thức không được hỗ trợ.'], 405);

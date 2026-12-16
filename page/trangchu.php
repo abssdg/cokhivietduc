@@ -37,7 +37,7 @@ $guiNhanLoi = lh_xu_ly('nhanh');
 
 <!-- 1. BANNER: lấy từ DB (quản lí ở /admin/banner/) -->
 <?php
-require_once __DIR__ . '/../api/db.php';
+require_once __DIR__ . '/../lib/db.php';
 // Hai nhóm banner tách riêng trong DB, không dùng chung ảnh:
 //  - $bannersSlider: ảnh trong slider lớn
 //  - $bannersSide: 3 banner tiếp theo ở cột phải
