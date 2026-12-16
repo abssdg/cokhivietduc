@@ -18,19 +18,19 @@ $data = body_json();
 $username = trim(strval($data['username'] ?? ''));
 $password = strval($data['password'] ?? '');
 
-$stmt = $pdo->prepare("SELECT * FROM admin_users WHERE username = ?");
+$stmt = $pdo->prepare("SELECT * FROM User WHERE username = ? AND role = " . USER_ROLE_ADMIN);
 $stmt->execute([$username]);
 $user = $stmt->fetch();
 
-if (!$user || !password_verify($password, $user['password_hash'])) {
+if (!$user || !password_verify($password, $user['password'])) {
     gioi_han_ghi($pdo, $khoaGioiHan);
     json_out(['error' => 'Tên đăng nhập hoặc mật khẩu không đúng.'], 401);
 }
 
 gioi_han_xoa($pdo, $khoaGioiHan);
 session_regenerate_id(true); // chống session fixation
-$laMacDinh = password_verify('admin123', $user['password_hash']);
-$_SESSION['admin_id'] = (int)$user['admin_user_id'];
+$laMacDinh = password_verify('admin123', $user['password']);
+$_SESSION['admin_id'] = (int)$user['id'];
 $_SESSION['admin_user'] = $user['username'];
 $_SESSION['phai_doi_mk'] = $laMacDinh;
 

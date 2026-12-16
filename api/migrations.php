@@ -3,9 +3,11 @@
    CẤU TRÚC CƠ SỞ DỮ LIỆU + MIGRATION
    ---------------------------------------------------------
    Quy ước đặt tên:
-   - Tên bảng/cột tiếng Anh, snake_case; bảng ở số nhiều.
-   - Khoá chính: <tên số ít>_id (product_id, article_id...).
-   - Khoá ngoại trùng tên khoá chính nó trỏ tới (product_category_id).
+   - 5 bảng theo mẫu cokhivietduc.sql giữ đúng tên của mẫu: Product,
+     Category, Galery, User, FeedBack — khoá chính `id`, khoá ngoại
+     <bảng>_id (category_id, product_id). Viết đúng hoa/thường: trên
+     host Linux tên bảng phân biệt hoa thường.
+   - Các bảng còn lại: snake_case số nhiều, khoá chính <tên số ít>_id.
    - Cột đúng/sai bắt đầu bằng is_ (is_featured, is_default).
    - Mã hiển thị cho người dùng: P-001 (sản phẩm), A-001 (bài viết),
      C-001 (khách liên hệ) — sinh từ khoá chính, không đổi về sau.
@@ -24,6 +26,9 @@ const PRODUCT_LABELS = ['best_seller' => 'Bán chạy', 'new' => 'Mới'];
 const CONTACT_STATUSES = ['new' => 'Mới', 'contacted' => 'Đã liên hệ'];
 
 const BANNER_POSITIONS = ['slider', 'side'];
+
+// Bảng User: cột role
+const USER_ROLE_ADMIN = 1;
 
 const DB_DANH_MUC_MAC_DINH = [
     'Cột cờ inox', 'Bể tách mỡ', 'Thùng rác inox', 'Bàn inox', 'Bồn rửa inox',
@@ -88,6 +93,29 @@ function db_gia_so($gia)
     }
     $so = preg_replace('/\D/', '', $g);
     return $so === '' ? null : (int)$so;
+}
+
+/* Giá bán + giá cũ (số đồng hoặc null) -> [price, discount] của bảng Product.
+   Có giá cũ: price = giá cũ (giá gốc), discount = giá bán.
+   Không có: price = giá bán, discount = NULL. Giá bán NULL = "Liên hệ". */
+function db_gia_luu($giaBan, $giaCu)
+{
+    if ($giaBan === null || $giaBan === '') {
+        return [null, null];
+    }
+    if ($giaCu === null || $giaCu === '') {
+        return [(int)$giaBan, null];
+    }
+    return [(int)$giaCu, (int)$giaBan];
+}
+
+/* [price, discount] của bảng Product -> [giá bán, giá cũ] để hiển thị */
+function db_gia_hien_thi($price, $discount)
+{
+    if ($price === null) {
+        return [null, null];
+    }
+    return $discount === null ? [(int)$price, null] : [(int)$discount, (int)$price];
 }
 
 /* Mã hiển thị: ('P', 7) -> "P-007" */
@@ -208,12 +236,134 @@ function db_slug_rieng(PDO $pdo, $bang, $cotId, $ten, $boQuaId = 0)
 }
 
 /* =========================================================
-   CẤU TRÚC CHUẨN — nguồn duy nhất để tạo bảng
+   CẤU TRÚC CHUẨN — nguồn duy nhất để tạo bảng khi cài mới
+   5 bảng theo mẫu cokhivietduc.sql (Product, Category, Galery, User,
+   FeedBack), giữ tên bảng/cột của mẫu, thêm các cột web cần dùng.
+   Các bảng ngoài mẫu (bài viết, banner, cài đặt...) giữ như cũ.
+   - Product.price: giá gốc; Product.discount: giá bán sau giảm
+     (NULL = không giảm). price NULL = "Liên hệ".
+   - Ảnh chỉ lưu tên file trong uploads/; ảnh phụ nằm ở bảng Galery.
+   ========================================================= */
+function db_cau_truc_chuan()
+{
+    $v1 = db_cau_truc_v1();
+    $taoLuc = 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP';
+    $suaLuc = 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
+    return [
+        'settings' => $v1['settings'],
+        'schema_migrations' => $v1['schema_migrations'],
+        'User' => [
+            'cot' => [
+                'id' => 'INT NOT NULL AUTO_INCREMENT',
+                'role' => 'INT NOT NULL DEFAULT ' . USER_ROLE_ADMIN,
+                'username' => 'VARCHAR(50) NOT NULL',
+                'password' => 'VARCHAR(255) NOT NULL',
+                'created_at' => $taoLuc,
+                'updated_at' => $suaLuc,
+            ],
+            'khoa' => [
+                'PRIMARY KEY (id)',
+                'UNIQUE KEY uq_user_username (username)',
+            ],
+        ],
+        'rate_limits' => $v1['rate_limits'],
+        'Category' => [
+            'cot' => [
+                'id' => 'INT NOT NULL AUTO_INCREMENT',
+                'name' => 'VARCHAR(255) NOT NULL',
+                'slug' => 'VARCHAR(191) NOT NULL',
+                'thumbnail' => "VARCHAR(255) NOT NULL DEFAULT ''",
+                'is_featured' => 'TINYINT(1) NOT NULL DEFAULT 0',
+                'sort_order' => 'INT NOT NULL DEFAULT 0',
+                'created_at' => $taoLuc,
+                'updated_at' => $suaLuc,
+            ],
+            'khoa' => [
+                'PRIMARY KEY (id)',
+                'UNIQUE KEY uq_category_slug (slug)',
+                'KEY idx_category_sort (sort_order)',
+            ],
+        ],
+        'Product' => [
+            'cot' => [
+                'id' => 'INT NOT NULL AUTO_INCREMENT',
+                'category_id' => 'INT NOT NULL',
+                'code' => 'VARCHAR(20) NULL DEFAULT NULL',
+                'slug' => 'VARCHAR(191) NOT NULL',
+                'name' => 'VARCHAR(255) NOT NULL',
+                'price' => 'DOUBLE NULL DEFAULT NULL',
+                'discount' => 'DOUBLE NULL DEFAULT NULL',
+                'thumbnail' => "VARCHAR(255) NOT NULL DEFAULT ''",
+                'labels' => "SET('best_seller','new') NOT NULL DEFAULT ''",
+                'is_featured' => 'TINYINT(1) NOT NULL DEFAULT 0',
+                'is_default' => 'TINYINT(1) NOT NULL DEFAULT 0',
+                'short_description' => 'TEXT NOT NULL',
+                'specifications' => 'JSON NULL',
+                'description' => 'LONGTEXT NOT NULL',
+                'sort_order' => 'INT NOT NULL DEFAULT 0',
+                'created_at' => $taoLuc,
+                'updated_at' => $suaLuc,
+            ],
+            'khoa' => [
+                'PRIMARY KEY (id)',
+                'UNIQUE KEY uq_product_code (code)',
+                'UNIQUE KEY uq_product_slug (slug)',
+                'KEY idx_product_category_sort (category_id, sort_order)',
+                'KEY idx_product_featured (is_featured, sort_order)',
+                'KEY idx_product_sort (sort_order, created_at)',
+                'CONSTRAINT fk_product_category FOREIGN KEY (category_id)
+                    REFERENCES Category (id) ON UPDATE CASCADE ON DELETE RESTRICT',
+            ],
+        ],
+        'Galery' => [
+            'cot' => [
+                'id' => 'INT NOT NULL AUTO_INCREMENT',
+                'product_id' => 'INT NOT NULL',
+                'thumbnail' => 'VARCHAR(255) NOT NULL',
+                'sort_order' => 'INT NOT NULL DEFAULT 0',
+            ],
+            'khoa' => [
+                'PRIMARY KEY (id)',
+                'KEY idx_galery_product (product_id, sort_order)',
+                'CONSTRAINT fk_galery_product FOREIGN KEY (product_id)
+                    REFERENCES Product (id) ON UPDATE CASCADE ON DELETE CASCADE',
+            ],
+        ],
+        'article_categories' => $v1['article_categories'],
+        'articles' => $v1['articles'],
+        'FeedBack' => [
+            'cot' => [
+                'id' => 'INT NOT NULL AUTO_INCREMENT',
+                'code' => 'VARCHAR(20) NULL DEFAULT NULL',
+                'fullname' => 'VARCHAR(255) NOT NULL',
+                'email' => "VARCHAR(255) NOT NULL DEFAULT ''",
+                'phone_number' => 'VARCHAR(255) NOT NULL',
+                'subject_name' => "VARCHAR(255) NOT NULL DEFAULT ''",
+                // Mẫu để varchar(255) nhưng form cho nhập tới 2000 ký tự
+                'note' => 'TEXT NOT NULL',
+                'status' => "ENUM('new','contacted') NOT NULL DEFAULT 'new'",
+                'created_at' => $taoLuc,
+                'updated_at' => $suaLuc,
+            ],
+            'khoa' => [
+                'PRIMARY KEY (id)',
+                'UNIQUE KEY uq_feedback_code (code)',
+                'KEY idx_feedback_status (status, created_at)',
+                'KEY idx_feedback_created (created_at)',
+            ],
+        ],
+        'banners' => $v1['banners'],
+    ];
+}
+
+/* =========================================================
+   CẤU TRÚC V1 (2026-12-15) — chỉ dùng cho bước 001 khi nâng cấp DB cũ.
+   Không sửa: bước 001 phải tạo đúng các bảng như lúc nó được viết.
    - id / khoá ngoại: INT UNSIGNED; giá: BIGINT UNSIGNED (đồng), NULL = "Liên hệ"
    - chuỗi ngắn: VARCHAR đúng độ dài; nội dung dài: TEXT / MEDIUMTEXT
    - danh sách (ảnh phụ, thông số, tags): JSON; thời gian: TIMESTAMP
    ========================================================= */
-function db_cau_truc_chuan()
+function db_cau_truc_v1()
 {
     $taoLuc = 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP';
     $suaLuc = 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
@@ -392,9 +542,9 @@ function db_cau_truc_chuan()
 }
 
 /* Tạo toàn bộ bảng theo cấu trúc chuẩn (bảng cha trước bảng con) */
-function db_tao_cau_truc_chuan(PDO $pdo, $napDanhMucMacDinh = true)
+function db_tao_cau_truc_chuan(PDO $pdo, $napDanhMucMacDinh = true, $cauTruc = null)
 {
-    foreach (db_cau_truc_chuan() as $bang => $dn) {
+    foreach ($cauTruc ?? db_cau_truc_chuan() as $bang => $dn) {
         $dong = [];
         foreach ($dn['cot'] as $cot => $kieu) {
             $dong[] = "`$cot` $kieu";
@@ -404,10 +554,10 @@ function db_tao_cau_truc_chuan(PDO $pdo, $napDanhMucMacDinh = true)
             . " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci"
         );
     }
-    if ($napDanhMucMacDinh && (int)$pdo->query("SELECT COUNT(*) FROM product_categories")->fetchColumn() === 0) {
-        $stmt = $pdo->prepare("INSERT INTO product_categories (name, slug, sort_order) VALUES (?, ?, ?)");
+    if ($napDanhMucMacDinh && (int)$pdo->query("SELECT COUNT(*) FROM Category")->fetchColumn() === 0) {
+        $stmt = $pdo->prepare("INSERT INTO Category (name, slug, sort_order) VALUES (?, ?, ?)");
         foreach (DB_DANH_MUC_MAC_DINH as $i => $ten) {
-            $stmt->execute([$ten, db_slug_rieng($pdo, 'product_categories', 'product_category_id', $ten), ($i + 1) * 10]);
+            $stmt->execute([$ten, db_slug_rieng($pdo, 'Category', 'id', $ten), ($i + 1) * 10]);
         }
     }
 }
@@ -444,13 +594,13 @@ function db_chuyen_cau_truc_cu(PDO $pdo)
         $pdo->exec('RENAME TABLE ' . implode(', ', $doi));
     } else {
         // Lần chạy trước dừng giữa chừng: bỏ bảng mới dở dang, làm lại
-        foreach (array_reverse(array_keys(db_cau_truc_chuan())) as $bang) {
+        foreach (array_reverse(array_keys(db_cau_truc_v1())) as $bang) {
             if ($bang !== 'schema_migrations') {
                 $pdo->exec("DROP TABLE IF EXISTS `$bang`");
             }
         }
     }
-    db_tao_cau_truc_chuan($pdo, false);
+    db_tao_cau_truc_chuan($pdo, false, db_cau_truc_v1());
 
     $bao = function ($bang) use ($pdo) {
         return db_co_bang($pdo, $bang) ? $pdo->query("SELECT * FROM `$bang`")->fetchAll() : [];
@@ -675,6 +825,107 @@ function db_doi_anh_sang_ten_file(PDO $pdo)
     }
 }
 
+/* Bước 003: chuyển sang 5 bảng theo mẫu cokhivietduc.sql
+   product_categories -> Category, products -> Product (+ ảnh phụ sang
+   Galery), admin_users -> User, contacts -> FeedBack. Giữ nguyên id.
+   Chép xong, đếm lại khớp số dòng rồi mới xoá 4 bảng cũ. */
+function db_chuyen_sang_cau_truc_mau(PDO $pdo)
+{
+    $moi = ['FeedBack', 'Galery', 'Product', 'Category', 'User']; // con trước cha (để xoá)
+    // Lần chạy trước dừng giữa chừng (bảng cũ còn): bỏ bảng mới dở dang, làm lại
+    if (db_co_bang($pdo, 'products')) {
+        foreach ($moi as $bang) {
+            $pdo->exec("DROP TABLE IF EXISTS `$bang`");
+        }
+    }
+    $chuan = db_cau_truc_chuan();
+    db_tao_cau_truc_chuan($pdo, false, array_intersect_key($chuan, array_flip(array_reverse($moi))));
+
+    $bao = function ($bang) use ($pdo) {
+        return db_co_bang($pdo, $bang) ? $pdo->query("SELECT * FROM `$bang`")->fetchAll() : [];
+    };
+
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare(
+            "INSERT INTO Category (id, name, slug, thumbnail, is_featured, sort_order, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        foreach ($bao('product_categories') as $r) {
+            $stmt->execute([
+                $r['product_category_id'], $r['name'], $r['slug'], $r['image_url'], $r['is_featured'],
+                $r['sort_order'], $r['created_at'] ?? date('Y-m-d H:i:s'), $r['updated_at'] ?? date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO Product (id, category_id, code, slug, name, price, discount, thumbnail, labels,
+                is_featured, is_default, short_description, specifications, description, sort_order,
+                created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $themAnh = $pdo->prepare("INSERT INTO Galery (product_id, thumbnail, sort_order) VALUES (?, ?, ?)");
+        foreach ($bao('products') as $r) {
+            [$gia, $giam] = db_gia_luu($r['price'], $r['old_price']);
+            $stmt->execute([
+                $r['product_id'], $r['product_category_id'], $r['product_code'], $r['slug'], $r['name'],
+                $gia, $giam, $r['image_url'], $r['labels'], $r['is_featured'], $r['is_default'],
+                $r['short_description'], $r['specifications'], $r['description'], $r['sort_order'],
+                $r['created_at'], $r['updated_at'],
+            ]);
+            $anhPhu = json_decode((string)$r['gallery_images'], true);
+            foreach (is_array($anhPhu) ? array_values($anhPhu) : [] as $i => $anh) {
+                if ((string)$anh !== '') {
+                    $themAnh->execute([$r['product_id'], (string)$anh, $i]);
+                }
+            }
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO User (id, role, username, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+        );
+        foreach ($bao('admin_users') as $r) {
+            $stmt->execute([
+                $r['admin_user_id'], USER_ROLE_ADMIN, $r['username'], $r['password_hash'],
+                $r['created_at'] ?? date('Y-m-d H:i:s'), $r['updated_at'] ?? date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO FeedBack (id, code, fullname, email, phone_number, subject_name, note, status,
+                created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?)"
+        );
+        foreach ($bao('contacts') as $r) {
+            $stmt->execute([
+                $r['contact_id'], $r['contact_code'], $r['full_name'], $r['email'], $r['phone'],
+                $r['message'], $r['status'], $r['created_at'], $r['updated_at'] ?? $r['created_at'],
+            ]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    // Kiểm đếm trước khi xoá bảng cũ
+    foreach (['product_categories' => 'Category', 'products' => 'Product',
+        'admin_users' => 'User', 'contacts' => 'FeedBack'] as $cu => $bangMoi) {
+        if (!db_co_bang($pdo, $cu)) {
+            continue;
+        }
+        $soCu = (int)$pdo->query("SELECT COUNT(*) FROM `$cu`")->fetchColumn();
+        $soMoi = (int)$pdo->query("SELECT COUNT(*) FROM `$bangMoi`")->fetchColumn();
+        if ($soCu !== $soMoi) {
+            throw new RuntimeException("Chép dữ liệu $cu sang $bangMoi bị thiếu ($soMoi/$soCu dòng).");
+        }
+    }
+    // Một câu lệnh: không bị dừng giữa chừng còn sót bảng cũ
+    $pdo->exec("DROP TABLE IF EXISTS products, product_categories, admin_users, contacts");
+}
+
 /* Danh sách bước migration theo thứ tự. KHÔNG đổi tên/xoá bước đã có. */
 function db_cac_buoc_migration()
 {
@@ -685,6 +936,8 @@ function db_cac_buoc_migration()
         '2026_12_15_001_professional_schema' => 'db_chuyen_cau_truc_cu',
         // Cột ảnh chỉ lưu tên file (ảnh nằm trong uploads/)
         '2026_12_15_002_image_file_names' => 'db_doi_anh_sang_ten_file',
+        // Theo mẫu cokhivietduc.sql: Product, Category, Galery, User, FeedBack
+        '2026_12_16_003_sample_schema' => 'db_chuyen_sang_cau_truc_mau',
     ];
 }
 
@@ -699,7 +952,7 @@ function db_chay_migration(PDO $pdo)
     }
     try {
         $dbTrong = true;
-        foreach (['products', 'articles', 'khachHang', 'khachhang', 'contacts', 'legacy_products'] as $bang) {
+        foreach (['Product', 'products', 'articles', 'khachHang', 'khachhang', 'contacts', 'legacy_products'] as $bang) {
             if (db_co_bang($pdo, $bang)) {
                 $dbTrong = false;
                 break;

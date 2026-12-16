@@ -9,10 +9,10 @@ require __DIR__ . '/db.php';
 $pdo = db_pdo();
 $items = array_map(function ($r) {
     return [
-        'id' => (int)$r['product_category_id'],
+        'id' => (int)$r['id'],
         'ten' => $r['name'],
         'slug' => $r['slug'],
-        'anh' => db_url_anh($r['image_url']),
+        'anh' => db_url_anh($r['thumbnail']),
         'noiBat' => (bool)$r['is_featured'],
         'sort_order' => (int)$r['sort_order'],
     ];

@@ -6,7 +6,7 @@ admin_session();
 
 $row = null;
 if (!empty($_SESSION['admin_id'])) {
-    $stmt = $pdo->prepare("SELECT username, password_hash FROM admin_users WHERE admin_user_id = ?");
+    $stmt = $pdo->prepare("SELECT username, password FROM User WHERE id = ? AND role = " . USER_ROLE_ADMIN);
     $stmt->execute([(int)$_SESSION['admin_id']]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -26,5 +26,5 @@ if (!$row) {
 json_out([
     'loggedIn' => true,
     'user' => $row['username'],
-    'isDefault' => password_verify('admin123', $row['password_hash']),
+    'isDefault' => password_verify('admin123', $row['password']),
 ]);

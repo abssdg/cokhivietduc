@@ -11,7 +11,7 @@ $seed = require __DIR__ . '/seed.php';
 
 $pdo->beginTransaction();
 try {
-    $pdo->exec("DELETE FROM products");
+    $pdo->exec("DELETE FROM Product"); // ảnh phụ (Galery) xoá theo khoá ngoại
     $pdo->exec("DELETE FROM articles");
 
     $order = 0;

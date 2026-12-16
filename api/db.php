@@ -22,14 +22,14 @@ defined('DB_PASS') || define('DB_PASS', '');
 
 /* Phiên bản cấu trúc DB. MỖI KHI thêm bước migration (api/migrations.php)
    hãy tăng số này để lần request kế tiếp tự chạy. */
-const DB_SCHEMA_VERSION = '2026-12-15.7';
+   const DB_SCHEMA_VERSION = '2026-12-16.1';
 
 require_once __DIR__ . '/migrations.php';
 
 /* Câu SELECT sản phẩm / bài viết kèm tên danh mục */
 const SQL_SAN_PHAM = "SELECT p.*, c.name AS category_name
-    FROM products p
-    JOIN product_categories c ON c.product_category_id = p.product_category_id";
+FROM Product p
+JOIN Category c ON c.id = p.category_id";
 const SQL_BAI_VIET = "SELECT a.*, c.name AS category_name
     FROM articles a
     JOIN article_categories c ON c.article_category_id = a.article_category_id";
@@ -338,7 +338,6 @@ function db_pdo($nemLoi = false)
             json_out(['error' => 'Nâng cấp cơ sở dữ liệu thất bại. Hãy xem log máy chủ.'], 500);
         }
         db_seed_if_needed($pdo);
-        db_migrate_webp($pdo);
         $pdo->prepare(
             "INSERT INTO settings (setting_key, setting_value) VALUES ('schema_version', ?)
              ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"
@@ -354,15 +353,15 @@ function khachhang_thong_bao($limit = 5)
 {
     $pdo = db_pdo();
     $soMoi = (int)$pdo->query(
-        "SELECT COUNT(*) FROM contacts WHERE status = 'new'"
+        "SELECT COUNT(*) FROM FeedBack WHERE status = 'new'"
     )->fetchColumn();
 
     $limit = max(1, min(20, (int)$limit));
     $stmt = $pdo->query(
-        "SELECT contact_id, contact_code, full_name, phone, message, created_at
-         FROM contacts
+        "SELECT id, code, fullname, phone_number, subject_name, note, created_at
+        FROM FeedBack
          WHERE status = 'new'
-         ORDER BY created_at DESC, contact_id DESC
+         ORDER BY created_at DESC, id DESC
          LIMIT $limit"
     );
 
@@ -372,14 +371,22 @@ function khachhang_thong_bao($limit = 5)
     ];
 }
 
+/* Nội dung một liên hệ để hiển thị: "Dịch vụ — lời nhắn" */
+function feedback_noi_dung(array $r)
+{
+    $chuDe = trim((string)($r['subject_name'] ?? ''));
+    $ghiChu = trim((string)($r['note'] ?? ''));
+    return trim($chuDe . (($chuDe !== '' && $ghiChu !== '') ? ' — ' : '') . $ghiChu);
+}
+
 /* Danh sách danh mục sản phẩm từ DB (đã sắp xếp theo sort_order).
    is_featured = 1 nếu danh mục được chọn vào mục
    "Dòng sản phẩm nổi bật" ở trang chủ. */
 function lay_danh_muc(PDO $pdo)
 {
     return $pdo->query(
-        "SELECT product_category_id, name, slug, image_url, is_featured, sort_order
-         FROM product_categories ORDER BY sort_order ASC, product_category_id ASC"
+        "SELECT id, name, slug, thumbnail, is_featured, sort_order
+        FROM Category ORDER BY sort_order ASC, id ASC"
     )->fetchAll();
 }
 
@@ -394,100 +401,6 @@ function lay_banners(PDO $pdo, $viTri = '')
         return $stmt->fetchAll();
     }
     return $pdo->query("$cot ORDER BY sort_order ASC, banner_id ASC")->fetchAll();
-}
-
-/* Tạo bản .webp cho ảnh PNG/JPG (nếu chưa có) bằng GD. Chỉ giữ bản webp
-   khi nó nhẹ hơn rõ rệt; ảnh gốc luôn được giữ lại. Trả về true nếu có
-   bản .webp dùng được. */
-function db_tao_webp($duongDan)
-{
-    $webp = preg_replace('/\.(png|jpe?g)$/i', '.webp', $duongDan);
-    if ($webp === $duongDan) {
-        return false;
-    }
-    if (is_file($webp)) {
-        return true;
-    }
-    if (!function_exists('imagewebp') || filesize($duongDan) < 20 * 1024) {
-        return false; // ảnh nhỏ: đổi định dạng không đáng
-    }
-    $laPng = preg_match('/\.png$/i', $duongDan);
-    if (!$laPng && function_exists('exif_read_data')
-        && (int)((@exif_read_data($duongDan))['Orientation'] ?? 1) !== 1) {
-        return false; // ảnh có cờ xoay EXIF: giữ JPG để trình duyệt tự xoay đúng
-    }
-    $anh = @($laPng ? imagecreatefrompng($duongDan) : imagecreatefromjpeg($duongDan));
-    if (!$anh) {
-        return false;
-    }
-    if ($laPng) {
-        imagepalettetotruecolor($anh);
-        imagealphablending($anh, true);
-        imagesavealpha($anh, true);
-    }
-    // Ảnh quá lớn (ảnh chụp điện thoại) thu về tối đa 1600px như khi tải lên
-    $w = imagesx($anh);
-    $h = imagesy($anh);
-    if (max($w, $h) > 1600) {
-        $tile = 1600 / max($w, $h);
-        $nho = imagescale($anh, (int)round($w * $tile), (int)round($h * $tile), IMG_BICUBIC);
-        if ($nho) {
-            $anh = $nho;
-        }
-    }
-    $ok = @imagewebp($anh, $webp, 85);
-    if (!$ok || !is_file($webp) || filesize($webp) > filesize($duongDan) * 0.8) {
-        @unlink($webp);
-        return false;
-    }
-    return true;
-}
-
-/* Ảnh PNG/JPG lớn trong assets/images và uploads: tạo bản .webp nhẹ hơn
-   rồi đổi đường dẫn đã lưu trong DB sang .webp. Chạy một lần khi đổi
-   DB_SCHEMA_VERSION; file gốc vẫn giữ lại. */
-function db_migrate_webp(PDO $pdo)
-{
-    $goc = dirname(__DIR__);
-    $doi = [];
-    foreach (['assets/images', 'uploads'] as $thuMuc) {
-        foreach (glob($goc . '/' . $thuMuc . '/*.{png,jpg,jpeg,PNG,JPG,JPEG}', GLOB_BRACE) ?: [] as $f) {
-            if (db_tao_webp($f)) {
-                $ten = basename($f);
-                $doi[$thuMuc . '/' . $ten] = $thuMuc . '/' . preg_replace('/\.(png|jpe?g)$/i', '.webp', $ten);
-            }
-        }
-    }
-    if (!$doi) {
-        return;
-    }
-    $giuNgay = ', updated_at = updated_at'; // chỉ đổi đuôi ảnh: không tính là sửa nội dung
-    // Nội dung HTML chứa đường dẫn đầy đủ: thay theo đường dẫn
-    foreach (['products' => 'description', 'articles' => 'content'] as $bang => $c) {
-        $stmt = $pdo->prepare("UPDATE `$bang` SET `$c` = REPLACE(`$c`, ?, ?)$giuNgay WHERE `$c` LIKE ?");
-        foreach ($doi as $cu => $moi) {
-            $stmt->execute([$cu, $moi, '%' . $cu . '%']);
-        }
-    }
-    // Cột ảnh chỉ lưu tên file trong uploads/: thay đúng tên file
-    $tenMoi = [];
-    foreach ($doi as $cu => $moi) {
-        if (strpos($cu, DB_THU_MUC_ANH . '/') === 0) {
-            $tenMoi[basename($cu)] = basename($moi);
-        }
-    }
-    foreach (['products', 'articles', 'product_categories', 'banners'] as $bang) {
-        $stmt = $pdo->prepare("UPDATE `$bang` SET image_url = ?$giuNgay WHERE image_url = ?");
-        foreach ($tenMoi as $cu => $moi) {
-            $stmt->execute([$moi, $cu]);
-        }
-    }
-    $stmt = $pdo->prepare(
-        "UPDATE products SET gallery_images = REPLACE(gallery_images, ?, ?)$giuNgay WHERE gallery_images LIKE ?"
-    );
-    foreach ($tenMoi as $cu => $moi) {
-        $stmt->execute(['"' . $cu . '"', '"' . $moi . '"', '%"' . $cu . '"%']);
-    }
 }
 
 /* Biến tên bất kỳ thành slug (bản PHP của slugify() phía JS) */
@@ -538,15 +451,15 @@ function db_id_danh_muc_sp(PDO $pdo, $ten)
     if ($ten === '') {
         $ten = 'Sản phẩm khác';
     }
-    $stmt = $pdo->prepare("SELECT product_category_id FROM product_categories WHERE name = ?");
+    $stmt = $pdo->prepare("SELECT id FROM Category WHERE name = ?");
     $stmt->execute([$ten]);
     $id = $stmt->fetchColumn();
     if ($id) {
         return (int)$id;
     }
-    $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM product_categories")->fetchColumn();
-    $pdo->prepare("INSERT INTO product_categories (name, slug, sort_order) VALUES (?, ?, ?)")
-        ->execute([$ten, db_slug_rieng($pdo, 'product_categories', 'product_category_id', $ten), $max + 10]);
+    $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM Category")->fetchColumn();
+    $pdo->prepare("INSERT INTO Category (name, slug, sort_order) VALUES (?, ?, ?)")
+    ->execute([$ten, db_slug_rieng($pdo, 'Category', 'id', $ten), $max + 10]);
     return (int)$pdo->lastInsertId();
 }
 
@@ -592,7 +505,8 @@ function normalize_product($data)
         'giaCu' => strval($data['giaCu'] ?? ''),
         // Ảnh dán dạng base64 được lưu thành file, DB chỉ giữ đường dẫn
         // DB chỉ lưu tên file ảnh (ảnh nằm trong uploads/)
-        'anh' => db_ten_anh(strval($data['anh'] ?? '../assets/images/chup-hut-khoi.png'), strval($data['ten'] ?? 'san-pham')),
+        'anh' => db_ten_anh(strval($data['anh'] ?? '../assets/images/chup-hut-khoi.png'), strval($data['ten'] ??
+        'san-pham')),
         'anhPhu' => array_values(array_filter(array_map(function ($a) use ($data) {
             return db_ten_anh($a, strval($data['ten'] ?? 'san-pham'));
         }, $anhPhu), 'strlen')),
@@ -615,7 +529,9 @@ function normalize_article($data)
         'tieuDe' => trim(strval($data['tieuDe'] ?? '')),
         'chuyenMuc' => strval($data['chuyenMuc'] ?? 'Tin tức'),
         'ngay' => strval($data['ngay'] ?? ''),
-        'anh' => db_ten_anh(strval($data['anh'] ?? '../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png'), strval($data['tieuDe'] ?? 'bai-viet')),
+        'anh' => db_ten_anh(strval($data['anh'] ??
+        '../assets/images/cot-co-inox-ngoai-troi-cao-6m-co-khi-viet-duc-chitiet.png'), strval($data['tieuDe'] ??
+        'bai-viet')),
         'tomTat' => strval($data['tomTat'] ?? ''),
         'tags' => (isset($data['tags']) && is_array($data['tags']))
             ? array_map('strval', $data['tags']) : [],
@@ -625,21 +541,51 @@ function normalize_article($data)
     ];
 }
 
-function product_to_array($row)
+/* Ảnh phụ (bảng Galery) của nhiều sản phẩm: [product_id => [tên file...]] */
+function db_anh_phu(PDO $pdo, ?array $ids = null)
 {
-    $anhPhu = json_decode($row['gallery_images'] ?: '[]', true);
+    $sql = "SELECT product_id, thumbnail FROM Galery";
+    if ($ids !== null) {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        $sql .= " WHERE product_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")";
+    }
+    $stmt = $pdo->prepare($sql . " ORDER BY product_id, sort_order, id");
+    $stmt->execute($ids ?? []);
+    $ra = [];
+    foreach ($stmt->fetchAll() as $r) {
+        $ra[(int)$r['product_id']][] = $r['thumbnail'];
+    }
+    return $ra;
+}
+
+/* Ghi lại toàn bộ ảnh phụ của một sản phẩm theo đúng thứ tự */
+function db_luu_anh_phu(PDO $pdo, $productId, array $dsAnh)
+{
+    $pdo->prepare("DELETE FROM Galery WHERE product_id = ?")->execute([(int)$productId]);
+    $them = $pdo->prepare("INSERT INTO Galery (product_id, thumbnail, sort_order) VALUES (?, ?, ?)");
+    foreach (array_values($dsAnh) as $i => $anh) {
+        $them->execute([(int)$productId, (string)$anh, $i]);
+    }
+}
+
+function product_to_array($row, array $anhPhu = [])
+{
     $thongSo = json_decode($row['specifications'] ?: '[]', true);
+    [$giaBan, $giaCu] = db_gia_hien_thi($row['price'], $row['discount']);
     return [
-        'id' => (int)$row['product_id'],
-        'ma' => (string)$row['product_code'],
+        'id' => (int)$row['id'],
+        'ma' => (string)$row['code'],
         'slug' => $row['slug'],
         'ten' => $row['name'],
-        // Giá lưu số nguyên (đồng); hiển thị "10.000 đ", NULL = "Liên hệ"
-        'gia' => $row['price'] === null ? 'Liên hệ' : db_dinh_dang_gia($row['price']),
-        'giaSo' => $row['price'] === null ? null : (int)$row['price'],
-        'giaCu' => $row['old_price'] === null ? '' : db_dinh_dang_gia($row['old_price']),
-        'anh' => db_url_anh($row['image_url']),
-        'anhPhu' => is_array($anhPhu) ? array_map('db_url_anh', $anhPhu) : [],
+        // Giá lưu số đồng; hiển thị "10.000 đ", NULL = "Liên hệ"
+        'gia' => $giaBan === null ? 'Liên hệ' : db_dinh_dang_gia($giaBan),
+        'giaSo' => $giaBan,
+        'giaCu' => $giaCu === null ? '' : db_dinh_dang_gia($giaCu),
+        'anh' => db_url_anh($row['thumbnail']),
+        'anhPhu' => array_map('db_url_anh', $anhPhu),
         'nhan' => db_nhan_hien_thi($row['labels']),
         'danhMuc' => $row['category_name'],
         'noiBat' => (bool)$row['is_featured'],
@@ -661,7 +607,7 @@ function article_to_array($row)
         'slug' => $row['slug'],
         'tieuDe' => $row['title'],
         'chuyenMuc' => $row['category_name'],
-        'ngay' => $row['published_date'] ?? '',
+        'ngay' => $row['published_date'] ?? substr((string)$row['updated_at'], 0, 10),
         'anh' => db_url_anh($row['image_url']),
         'tomTat' => $row['summary'],
         'tags' => is_array($tags) ? $tags : [],
@@ -675,17 +621,17 @@ function article_to_array($row)
 
 function insert_product(PDO $pdo, $sp, $order)
 {
-    $slug = db_unique_slug($pdo, 'products', ($sp['slug'] ?? '') !== '' ? $sp['slug'] : $sp['ten']);
+    $slug = db_unique_slug($pdo, 'Product', ($sp['slug'] ?? '') !== '' ? $sp['slug'] : $sp['ten']);
+    [$gia, $giam] = db_gia_luu(db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''));
     $stmt = $pdo->prepare(
-        "INSERT INTO products
-            (product_category_id, slug, name, price, old_price, image_url, gallery_images, labels,
+        "INSERT INTO Product
+        (category_id, slug, name, price, discount, thumbnail, labels,
              is_featured, is_default, short_description, specifications, description, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     $stmt->execute([
         db_id_danh_muc_sp($pdo, $sp['danhMuc']), $slug, $sp['ten'],
-        db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''), $sp['anh'],
-        json_encode($sp['anhPhu'], JSON_UNESCAPED_UNICODE),
+        $gia, $giam, $sp['anh'],
         $sp['nhan'],
         $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
         $sp['moTa'],
@@ -693,7 +639,8 @@ function insert_product(PDO $pdo, $sp, $order)
         $sp['noiDung'], $order,
     ]);
     $id = (int)$pdo->lastInsertId();
-    db_gan_ma($pdo, 'products', 'product_code', 'product_id', 'P', $id);
+    db_gan_ma($pdo, 'Product', 'code', 'id', 'P', $id);
+    db_luu_anh_phu($pdo, $id, $sp['anhPhu']);
     return $id;
 }
 
@@ -726,10 +673,10 @@ function insert_article(PDO $pdo, $bv, $order)
    $uuTienKhoaChinh=true thì số được hiểu là khoá chính trước. */
 function fetch_product_pk(PDO $pdo, $id)
 {
-    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.product_id = ?");
+    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.id = ?");
     $stmt->execute([(int)$id]);
     $row = $stmt->fetch();
-    return $row ? product_to_array($row) : null;
+    return $row ? product_to_array($row, db_anh_phu($pdo, [(int)$id])[(int)$id] ?? []) : null;
 }
 
 function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
@@ -738,11 +685,11 @@ function fetch_product(PDO $pdo, $key, $uuTienKhoaChinh = false)
     if ($uuTienKhoaChinh && $key !== '' && ctype_digit($key)) {
         return fetch_product_pk($pdo, (int)$key);
     }
-    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.slug = ? OR p.product_code = ?");
+    $stmt = $pdo->prepare(SQL_SAN_PHAM . " WHERE p.slug = ? OR p.code = ?");
     $stmt->execute([$key, strtoupper($key)]);
     $row = $stmt->fetch();
     if ($row) {
-        return product_to_array($row);
+        return product_to_array($row, db_anh_phu($pdo, [(int)$row['id']])[(int)$row['id']] ?? []);
     }
     return ($key !== '' && ctype_digit($key)) ? fetch_product_pk($pdo, (int)$key) : null;
 }
@@ -772,9 +719,12 @@ function fetch_article(PDO $pdo, $key, $uuTienKhoaChinh = false)
 
 function all_products(PDO $pdo, $lite = false)
 {
-    $rows = $pdo->query(SQL_SAN_PHAM . " ORDER BY p.sort_order ASC, p.created_at ASC, p.product_id ASC")
+    $rows = $pdo->query(SQL_SAN_PHAM . " ORDER BY p.sort_order ASC, p.created_at ASC, p.id ASC")
         ->fetchAll();
-    $list = array_map('product_to_array', $rows);
+        $anhPhu = db_anh_phu($pdo);
+        $list = array_map(function ($row) use ($anhPhu) {
+            return product_to_array($row, $anhPhu[(int)$row['id']] ?? []);
+        }, $rows);
     if ($lite) {
         // Danh sách rút gọn cho trang tổng hợp: bỏ nội dung dài,
         // trang chi tiết sẽ tải từng sản phẩm đầy đủ theo id.
@@ -828,13 +778,13 @@ function db_seed_if_needed(PDO $pdo)
             $order++;
         }
 
-        $check = $pdo->prepare("SELECT admin_user_id FROM admin_users WHERE username = 'admin'");
+        $check = $pdo->prepare("SELECT id FROM User WHERE username = 'admin'");
         $check->execute();
         if (!$check->fetch()) {
             $ins = $pdo->prepare(
-                "INSERT INTO admin_users (username, password_hash) VALUES ('admin', ?)"
+                "INSERT INTO User (role, username, password) VALUES (?, 'admin', ?)"
             );
-            $ins->execute([password_hash('admin123', PASSWORD_DEFAULT)]);
+            $ins->execute([USER_ROLE_ADMIN, password_hash('admin123', PASSWORD_DEFAULT)]);
         }
 
         $insMeta = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('seeded', '1')");

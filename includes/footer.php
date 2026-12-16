@@ -1,7 +1,7 @@
 <?php
 // Chỉ dùng để include: mở thẳng file này trên trình duyệt thì báo 404
 if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
-/* Footer dung chung - cot San pham lay tu DB (bang product_categories) */
+/* Footer dung chung - cot San pham lay tu DB (bang Category) */
 require_once __DIR__ . '/url.php';
 $footerCats = [];
 try {

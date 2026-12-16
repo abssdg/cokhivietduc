@@ -16,7 +16,7 @@ if (!isset($data['sanPham']) || !is_array($data['sanPham']) ||
 
 $pdo->beginTransaction();
 try {
-    $pdo->exec("DELETE FROM products");
+    $pdo->exec("DELETE FROM Product"); // ảnh phụ (Galery) xoá theo khoá ngoại
     $pdo->exec("DELETE FROM articles");
 
     $order = 0;

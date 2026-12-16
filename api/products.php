@@ -35,7 +35,7 @@ if ($method === 'POST') {
         json_out(['error' => 'Hãy nhập tên sản phẩm.'], 422);
     }
     kiem_tra_gia($sp);
-    $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM products")->fetch();
+    $orderRow = $pdo->query("SELECT COALESCE(MIN(sort_order), 0) - 1 AS o FROM Product")->fetch();
     $idMoi = insert_product($pdo, $sp, (int)$orderRow['o']);
     json_out(['ok' => true, 'item' => fetch_product_pk($pdo, $idMoi)], 201);
 }
@@ -51,21 +51,24 @@ if ($method === 'PUT') {
         json_out(['error' => 'Hãy nhập tên sản phẩm.'], 422);
     }
     kiem_tra_gia($sp);
+    [$gia, $giam] = db_gia_luu(db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''));
+    $pdo->beginTransaction();
     $stmt = $pdo->prepare(
-        "UPDATE products SET name = ?, price = ?, old_price = ?, image_url = ?, gallery_images = ?, labels = ?,
-            product_category_id = ?, is_featured = ?, is_default = ?, short_description = ?, specifications = ?,
+        "UPDATE Product SET name = ?, price = ?, discount = ?, thumbnail = ?, labels = ?,
+            category_id = ?, is_featured = ?, is_default = ?, short_description = ?, specifications = ?,
             description = ?
-         WHERE product_id = ?"
+         WHERE id = ?"
     );
     $stmt->execute([
-        $sp['ten'], db_gia_so($sp['gia']), db_gia_so($sp['giaCu'] ?? ''), $sp['anh'],
-        json_encode($sp['anhPhu'], JSON_UNESCAPED_UNICODE),
+        $sp['ten'], $gia, $giam, $sp['anh'],
         $sp['nhan'], db_id_danh_muc_sp($pdo, $sp['danhMuc']),
         $sp['noiBat'] ? 1 : 0, $sp['macDinh'] ? 1 : 0,
         $sp['moTa'],
         json_encode($sp['thongSo'], JSON_UNESCAPED_UNICODE),
         $sp['noiDung'], $cu['id'],
     ]);
+    db_luu_anh_phu($pdo, $cu['id'], $sp['anhPhu']);
+    $pdo->commit();
     json_out(['ok' => true, 'item' => fetch_product_pk($pdo, $cu['id'])]);
 }
 
@@ -80,7 +83,7 @@ if ($method === 'DELETE') {
     }
     $cu = fetch_product($pdo, $key, true);
     if ($cu !== null) {
-        $stmt = $pdo->prepare("DELETE FROM products WHERE product_id = ?");
+        $stmt = $pdo->prepare("DELETE FROM Product WHERE id = ?");
         $stmt->execute([$cu['id']]);
     }
     json_out(['ok' => true]);

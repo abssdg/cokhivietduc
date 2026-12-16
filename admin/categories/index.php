@@ -25,7 +25,7 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($ten === '') {
             cat_redirect('?loi=' . urlencode('Hãy nhập tên danh mục.'));
         }
-        $check = $pdo->prepare("SELECT product_category_id FROM product_categories WHERE name = ?");
+        $check = $pdo->prepare("SELECT id FROM Category WHERE name = ?");
         $check->execute([$ten]);
         if ($check->fetch()) {
             cat_redirect('?loi=' . urlencode('Danh mục “' . $ten . '” đã tồn tại.'));
@@ -34,9 +34,9 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!url_an_toan($anhThem)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
-        $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM product_categories")->fetchColumn();
-        $pdo->prepare("INSERT INTO product_categories (name, slug, image_url, sort_order) VALUES (?, ?, ?, ?)")
-            ->execute([$ten, db_slug_rieng($pdo, 'product_categories', 'product_category_id', $ten), db_ten_anh($anhThem, $ten), $max + 10]);
+        $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM Category")->fetchColumn();
+        $pdo->prepare("INSERT INTO Category (name, slug, thumbnail, sort_order) VALUES (?, ?, ?, ?)")
+            ->execute([$ten, db_slug_rieng($pdo, 'Category', 'id', $ten), db_ten_anh($anhThem, $ten), $max + 10]);
         cat_redirect('?ok=them');
     }
 
@@ -46,26 +46,26 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!url_an_toan($anh)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
-        $pdo->prepare("UPDATE product_categories SET image_url = ? WHERE product_category_id = ?")
+        $pdo->prepare("UPDATE Category SET thumbnail = ? WHERE id = ?")
             ->execute([db_ten_anh($anh, 'danh-muc'), $id]);
         cat_redirect('?ok=anh');
     }
 
     if ($hanhDong === 'sua') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("SELECT * FROM product_categories WHERE product_category_id = ?");
+        $stmt = $pdo->prepare("SELECT * FROM Category WHERE id = ?");
         $stmt->execute([$id]);
         $cu = $stmt->fetch();
         if (!$cu || $ten === '') {
             cat_redirect('?loi=' . urlencode('Không tìm thấy danh mục hoặc tên trống.'));
         }
-        $anhSua = trim(tham_so($_POST, 'anh', (string)($cu['image_url'] ?? '')));
+        $anhSua = trim(tham_so($_POST, 'anh', (string)($cu['thumbnail'] ?? '')));
         if (!url_an_toan($anhSua)) {
             cat_redirect('?loi=' . urlencode('Đường dẫn ảnh không hợp lệ.'));
         }
         $anhSua = db_ten_anh($anhSua, $ten); // DB chỉ lưu tên file
         if ($ten !== $cu['name']) {
-            $check = $pdo->prepare("SELECT product_category_id FROM product_categories WHERE name = ? AND product_category_id <> ?");
+            $check = $pdo->prepare("SELECT id FROM Category WHERE name = ? AND id <> ?");
             $check->execute([$ten, $id]);
             if ($check->fetch()) {
                 cat_redirect('?loi=' . urlencode('Tên danh mục đã tồn tại, hãy chọn tên khác.'));
@@ -73,13 +73,13 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // Sản phẩm trỏ tới danh mục bằng id (khoá ngoại) nên đổi tên
             // không phải sửa từng sản phẩm; slug đổi theo tên mới.
             try {
-                $pdo->prepare("UPDATE product_categories SET name = ?, slug = ?, image_url = ? WHERE product_category_id = ?")
-                    ->execute([$ten, db_slug_rieng($pdo, 'product_categories', 'product_category_id', $ten, $id), $anhSua, $id]);
+                $pdo->prepare("UPDATE Category SET name = ?, slug = ?, thumbnail = ? WHERE id = ?")
+                    ->execute([$ten, db_slug_rieng($pdo, 'Category', 'id', $ten, $id), $anhSua, $id]);
             } catch (Throwable $e) {
                 cat_redirect('?loi=' . urlencode('Không đổi tên được danh mục.'));
             }
-        } elseif ($anhSua !== (string)($cu['image_url'] ?? '')) {
-            $pdo->prepare("UPDATE product_categories SET image_url = ? WHERE product_category_id = ?")
+        } elseif ($anhSua !== (string)($cu['thumbnail'] ?? '')) {
+            $pdo->prepare("UPDATE Category SET thumbnail = ? WHERE id = ?")
                 ->execute([$anhSua, $id]);
         }
         cat_redirect('?ok=sua');
@@ -89,20 +89,20 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         // Bật/tắt nổi bật: danh mục nổi bật hiện ở mục
         // "Dòng sản phẩm nổi bật" trên trang chủ.
         $id = (int)($_POST['id'] ?? 0);
-        $pdo->prepare("UPDATE product_categories SET is_featured = 1 - is_featured WHERE product_category_id = ?")
+        $pdo->prepare("UPDATE Category SET is_featured = 1 - is_featured WHERE id = ?")
             ->execute([$id]);
         cat_redirect('?ok=noiBat');
     }
 
     if ($hanhDong === 'xoa') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("SELECT * FROM product_categories WHERE product_category_id = ?");
+        $stmt = $pdo->prepare("SELECT * FROM Category WHERE id = ?");
         $stmt->execute([$id]);
         $cu = $stmt->fetch();
         if (!$cu) {
             cat_redirect('?loi=' . urlencode('Không tìm thấy danh mục.'));
         }
-        $cnt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE product_category_id = ?");
+        $cnt = $pdo->prepare("SELECT COUNT(*) FROM Product WHERE category_id = ?");
         $cnt->execute([$id]);
         $so = (int)$cnt->fetchColumn();
         if ($so > 0) {
@@ -110,37 +110,37 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'Danh mục đang có ' . $so . ' sản phẩm, không xóa được. Hãy chuyển các sản phẩm sang danh mục khác trước.'
             ));
         }
-        $pdo->prepare("DELETE FROM product_categories WHERE product_category_id = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM Category WHERE id = ?")->execute([$id]);
         cat_redirect('?ok=xoa');
     }
 
     if ($hanhDong === 'len' || $hanhDong === 'xuong') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("SELECT * FROM product_categories WHERE product_category_id = ?");
+        $stmt = $pdo->prepare("SELECT * FROM Category WHERE id = ?");
         $stmt->execute([$id]);
         $cu = $stmt->fetch();
         if ($cu) {
             if ($hanhDong === 'len') {
                 $nb = $pdo->prepare(
-                    "SELECT * FROM product_categories
-                     WHERE sort_order < ? OR (sort_order = ? AND product_category_id < ?)
-                     ORDER BY sort_order DESC, product_category_id DESC LIMIT 1"
+                    "SELECT * FROM Category
+                     WHERE sort_order < ? OR (sort_order = ? AND id < ?)
+                     ORDER BY sort_order DESC, id DESC LIMIT 1"
                 );
                 $nb->execute([$cu['sort_order'], $cu['sort_order'], $id]);
             } else {
                 $nb = $pdo->prepare(
-                    "SELECT * FROM product_categories
-                     WHERE sort_order > ? OR (sort_order = ? AND product_category_id > ?)
-                     ORDER BY sort_order ASC, product_category_id ASC LIMIT 1"
+                    "SELECT * FROM Category
+                     WHERE sort_order > ? OR (sort_order = ? AND id > ?)
+                     ORDER BY sort_order ASC, id ASC LIMIT 1"
                 );
                 $nb->execute([$cu['sort_order'], $cu['sort_order'], $id]);
             }
             $ke = $nb->fetch();
             if ($ke) {
-                $pdo->prepare("UPDATE product_categories SET sort_order = ? WHERE product_category_id = ?")
-                    ->execute([$ke['sort_order'], $cu['product_category_id']]);
-                $pdo->prepare("UPDATE product_categories SET sort_order = ? WHERE product_category_id = ?")
-                    ->execute([$cu['sort_order'], $ke['product_category_id']]);
+                $pdo->prepare("UPDATE Category SET sort_order = ? WHERE id = ?")
+                    ->execute([$ke['sort_order'], $cu['id']]);
+                $pdo->prepare("UPDATE Category SET sort_order = ? WHERE id = ?")
+                    ->execute([$cu['sort_order'], $ke['id']]);
             }
         }
         cat_redirect('?ok=thuTu');
@@ -184,9 +184,9 @@ require __DIR__ . '/../includes/header.php';
   <?php
   $pdo = db_pdo();
   $rows = $pdo->query(
-      "SELECT product_category_id, name, image_url, is_featured, sort_order
-       FROM product_categories
-       ORDER BY sort_order ASC, product_category_id ASC"
+      "SELECT id, name, thumbnail, is_featured, sort_order
+       FROM Category
+       ORDER BY sort_order ASC, id ASC"
   )->fetchAll();
   ?>
   <?php if ($rows): ?>
@@ -201,15 +201,15 @@ require __DIR__ . '/../includes/header.php';
     </thead>
     <tbody>
     <?php foreach ($rows as $i => $r): ?>
-      <tr data-id="<?= (int)$r['product_category_id'] ?>" data-ten="<?= htmlspecialchars((string)$r['name']) ?>" data-anh="<?= htmlspecialchars(db_url_anh($r['image_url'])) ?>" data-noi-bat="<?= !empty($r['is_featured']) ? '1' : '0' ?>">
+      <tr data-id="<?= (int)$r['id'] ?>" data-ten="<?= htmlspecialchars((string)$r['name']) ?>" data-anh="<?= htmlspecialchars(db_url_anh($r['thumbnail'])) ?>" data-noi-bat="<?= !empty($r['is_featured']) ? '1' : '0' ?>">
         <td><?= $i + 1 ?></td>
         <td>
           <span class="cat-view-ten"><?= htmlspecialchars((string)$r['name']) ?></span>
           <?php if (!empty($r['is_featured'])): ?><span class="cat-noi-bat">Nổi bật</span><?php endif; ?>
         </td>
         <td>
-          <?php if (!empty($r['image_url'])): ?>
-            <img class="cat-thumb" src="<?= htmlspecialchars(db_url_anh($r['image_url'])) ?>" alt="">
+          <?php if (!empty($r['thumbnail'])): ?>
+            <img class="cat-thumb" src="<?= htmlspecialchars(db_url_anh($r['thumbnail'])) ?>" alt="">
           <?php else: ?>
             <span class="cat-noimg">Chưa có ảnh</span>
           <?php endif; ?>
@@ -218,7 +218,7 @@ require __DIR__ . '/../includes/header.php';
           <span class="cat-row-actions">
             <form method="post" class="cat-star-form">
               <input type="hidden" name="hanhDong" value="noi_bat">
-              <input type="hidden" name="id" value="<?= (int)$r['product_category_id'] ?>">
+              <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
               <button type="submit" class="btn-star cat-star<?= !empty($r['is_featured']) ? ' is-active' : '' ?>" aria-pressed="<?= !empty($r['is_featured']) ? 'true' : 'false' ?>" title="Danh mục nổi bật ở trang chủ" aria-label="Danh mục nổi bật ở trang chủ">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
               </button>
@@ -226,7 +226,7 @@ require __DIR__ . '/../includes/header.php';
             <button type="button" class="btn btn-small cat-btn-sua">Sửa</button>
             <form method="post" class="form-xoa-danhmuc" data-ten="<?= htmlspecialchars((string)$r['name']) ?>">
               <input type="hidden" name="hanhDong" value="xoa">
-              <input type="hidden" name="id" value="<?= (int)$r['product_category_id'] ?>">
+              <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
               <button type="submit" class="btn btn-small btn-danger">Xóa</button>
             </form>
           </span>

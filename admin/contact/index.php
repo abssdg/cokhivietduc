@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../api/db.php';
 admin_session();
 $daDangNhap = !empty($_SESSION['admin_id']);
 
-// Đổi trạng thái gửi nền từ admin.js (header X-Requested-With: fetch): trả JSON
+// Đổi trạng thái gửi nền từ admin/contact.js (header X-Requested-With: fetch): trả JSON
 // { success, message, data } kèm mã lỗi đúng, để giao diện không báo "đã lưu" khi chưa lưu.
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === 'cap'
     && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
@@ -23,14 +23,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap'] ?? '') === '
     }
     $id = (int)($_POST['id'] ?? 0);
     $pdoCap = db_pdo();
-    $tim = $pdoCap->prepare("SELECT contact_id FROM contacts WHERE contact_id = ?");
+    $tim = $pdoCap->prepare("SELECT id FROM FeedBack WHERE id = ?");
     $tim->execute([$id]);
     if (!$tim->fetchColumn()) {
         $traJson(404, false, 'Không tìm thấy khách hàng này (có thể đã bị xóa).');
     }
-    $pdoCap->prepare("UPDATE contacts SET status = ? WHERE contact_id = ?")
+    $pdoCap->prepare("UPDATE FeedBack SET status = ? WHERE id = ?")
         ->execute([array_search($trangThai, CONTACT_STATUSES, true), $id]);
-    $soMoi = (int)$pdoCap->query("SELECT COUNT(*) FROM contacts WHERE status = 'new'")->fetchColumn();
+    $soMoi = (int)$pdoCap->query("SELECT COUNT(*) FROM FeedBack WHERE status = 'new'")->fetchColumn();
     $traJson(200, true, 'Đã cập nhật trạng thái: ' . $trangThai . '.', [
         'id' => $id, 'trangThai' => $trangThai, 'soMoi' => $soMoi,
     ]);
@@ -43,7 +43,7 @@ if ($daDangNhap && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['cap
     $trangThai = tham_so($_POST, 'trangThai');
     if (in_array($trangThai, CONTACT_STATUSES, true)) {
         $pdoCap = db_pdo();
-        $upd = $pdoCap->prepare("UPDATE contacts SET status = ? WHERE contact_id = ?");
+        $upd = $pdoCap->prepare("UPDATE FeedBack SET status = ? WHERE id = ?");
         $upd->execute([array_search($trangThai, CONTACT_STATUSES, true), (int)($_POST['id'] ?? 0)]);
     }
 
@@ -78,8 +78,8 @@ require __DIR__ . '/../includes/header.php';
   $sapXep = (isset($_GET['sapXep']) && $_GET['sapXep'] === 'trangThai') ? 'trangThai' : '';
   $huong = (isset($_GET['huong']) && strtolower(tham_so($_GET, 'huong')) === 'desc') ? 'DESC' : 'ASC';
   $orderBy = $sapXep === 'trangThai'
-      ? "status $huong, contact_id ASC"   /* ENUM: 'new' < 'contacted' theo thứ tự khai báo */
-      : "contact_id ASC";
+      ? "status $huong, id ASC"   /* ENUM: 'new' < 'contacted' theo thứ tự khai báo */
+      : "id ASC";
   $thamSoSapXep = $sapXep ? '&sapXep=trangThai&huong=' . strtolower($huong) : '';
   $huongMoi = ($sapXep === 'trangThai' && $huong === 'ASC') ? 'desc' : 'asc';
   $urlSapXep = '?trang=1&sapXep=trangThai&huong=' . $huongMoi;
@@ -89,12 +89,12 @@ require __DIR__ . '/../includes/header.php';
           ? 'Đang xếp Mới trước — bấm để đảo thứ tự'
           : 'Đang xếp Đã liên hệ trước — bấm để đảo thứ tự');
 
-  $tong = (int)$pdo->query("SELECT COUNT(*) FROM contacts")->fetchColumn();
+  $tong = (int)$pdo->query("SELECT COUNT(*) FROM FeedBack")->fetchColumn();
   $soTrang = max(1, (int)ceil($tong / $soDongMoiTrang));
   $trang = min($trang, $soTrang);
   $offset = ($trang - 1) * $soDongMoiTrang;
   $rows = $pdo->query(
-      "SELECT * FROM contacts ORDER BY $orderBy LIMIT $soDongMoiTrang OFFSET $offset"
+      "SELECT * FROM FeedBack ORDER BY $orderBy LIMIT $soDongMoiTrang OFFSET $offset"
   )->fetchAll();
   $tu = $tong ? $offset + 1 : 0;
   $den = min($offset + $soDongMoiTrang, $tong);
@@ -132,15 +132,15 @@ require __DIR__ . '/../includes/header.php';
       <tbody>
       <?php foreach ($rows as $r): ?>
       <tr>
-        <td><?= htmlspecialchars((string)$r['contact_code']) ?></td>
-        <td><?= htmlspecialchars((string)$r['full_name']) ?></td>
+        <td><?= htmlspecialchars((string)$r['code']) ?></td>
+        <td><?= htmlspecialchars((string)$r['fullname']) ?></td>
         <td><?= htmlspecialchars((string)$r['email']) ?></td>
-        <td><?= htmlspecialchars((string)$r['phone']) ?></td>
-        <td><?= htmlspecialchars(mb_substr((string)$r['message'], 0, 120)) ?><?= mb_strlen((string)$r['message']) > 120 ? '…' : '' ?></td>
+        <td><?= htmlspecialchars((string)$r['phone_number']) ?></td>
+        <td><?php $noiDungKh = feedback_noi_dung($r); ?><?= htmlspecialchars(mb_substr($noiDungKh, 0, 120)) ?><?= mb_strlen($noiDungKh) > 120 ? '…' : '' ?></td>
         <td><?= htmlspecialchars((string)$r['created_at']) ?></td>
         <td>
           <form method="post" action="/admin/contact/" class="form-cap">
-            <input type="hidden" name="id" value="<?= (int)$r['contact_id'] ?>">
+            <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
             <input type="hidden" name="trang" value="<?= (int)$trang ?>">
             <?php if ($sapXep): ?>
               <input type="hidden" name="sapXep" value="trangThai">

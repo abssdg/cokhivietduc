@@ -130,25 +130,25 @@ $danhMucNoiBat = [];
 try {
     $pdoNb = db_pdo(true); // dùng chung kết nối chuẩn: tự chạy migration nếu DB chưa nâng cấp
     $danhMucNoiBat = $pdoNb->query(
-        "SELECT product_category_id, name, image_url FROM product_categories
-         WHERE is_featured = 1 ORDER BY sort_order ASC, product_category_id ASC LIMIT 5"
+        "SELECT id, name, thumbnail FROM Category
+         WHERE is_featured = 1 ORDER BY sort_order ASC, id ASC LIMIT 5"
     )->fetchAll();
     if (!$danhMucNoiBat) {
         $danhMucNoiBat = $pdoNb->query(
-            "SELECT product_category_id, name, image_url FROM product_categories
-             ORDER BY sort_order ASC, product_category_id ASC LIMIT 5"
+            "SELECT id, name, thumbnail FROM Category
+             ORDER BY sort_order ASC, id ASC LIMIT 5"
         )->fetchAll();
     }
     // Danh mục chưa có ảnh đại diện: lấy ảnh sản phẩm đầu tiên của danh mục
     $stmtAnhSP = $pdoNb->prepare(
-        "SELECT image_url FROM products
-         WHERE product_category_id = ? AND image_url <> ''
+        "SELECT thumbnail FROM Product
+         WHERE category_id = ? AND thumbnail <> ''
          ORDER BY sort_order ASC, created_at ASC LIMIT 1"
     );
     foreach ($danhMucNoiBat as &$catNb) {
-        $anhNb = trim((string)$catNb['image_url']);
+        $anhNb = trim((string)$catNb['thumbnail']);
         if ($anhNb === '') {
-            $stmtAnhSP->execute([$catNb['product_category_id']]);
+            $stmtAnhSP->execute([$catNb['id']]);
             $anhNb = trim((string)($stmtAnhSP->fetchColumn() ?: ''));
         }
         $catNb['anh_hien_thi'] = $anhNb !== '' ? db_url_anh($anhNb) : '/assets/images/chup-hut-khoi.png';

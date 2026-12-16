@@ -14,11 +14,11 @@ $data = khachhang_thong_bao(5);
 
 $items = array_map(function ($r) {
     return [
-        'id' => (int)$r['contact_id'],
-        'ma' => (string)$r['contact_code'],
-        'ten' => $r['full_name'],
-        'sdt' => $r['phone'],
-        'noi_dung' => mb_substr((string)$r['message'], 0, 110),
+        'id' => (int)$r['id'],
+        'ma' => (string)$r['code'],
+        'ten' => $r['fullname'],
+        'sdt' => $r['phone_number'],
+        'noi_dung' => mb_substr(feedback_noi_dung($r), 0, 110),
         'created_at' => $r['created_at'],
     ];
 }, $data['items']);

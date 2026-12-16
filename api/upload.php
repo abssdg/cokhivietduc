@@ -62,9 +62,7 @@ if (!move_uploaded_file($file['tmp_name'], $dest)) {
     json_out(['error' => 'Không lưu được file lên máy chủ.'], 500);
 }
 
-// Tối ưu ảnh: thu nhỏ còn tối đa 1600px và chuyển sang WebP (nếu
-// PHP có GD hỗ trợ WebP). Ảnh GIF giữ nguyên để không mất ảnh động.
-$name = toi_uu_anh_upload($dest, $mime, $dir, $name);
+// Giữ nguyên file người dùng tải lên: không đổi định dạng, không thu nhỏ
 
 json_out([
     'ok' => true,
@@ -91,84 +89,4 @@ function ten_file_anh($goiY, $tenGoc)
         }
     }
     return 'anh';
-}
-
-/* Ảnh chụp điện thoại lưu hướng xoay trong EXIF; khi chuyển sang WebP
-   thông tin này mất nên phải tự xoay ảnh cho đúng chiều. */
-function xoay_theo_exif($anh, $duongDan)
-{
-    if (!function_exists('exif_read_data')) {
-        return $anh;
-    }
-    $exif = @exif_read_data($duongDan);
-    $goc = [3 => 180, 6 => -90, 8 => 90][(int)($exif['Orientation'] ?? 1)] ?? 0;
-    if ($goc === 0) {
-        return $anh;
-    }
-    $moi = imagerotate($anh, $goc, 0);
-    if ($moi) {
-        return $moi;
-    }
-    return $anh;
-}
-
-function toi_uu_anh_upload($dest, $mime, $dir, $name)
-{
-    if ($mime === 'image/gif' || !function_exists('imagewebp') || !function_exists('getimagesize')) {
-        return $name;
-    }
-    $kt = @getimagesize($dest);
-    if (!$kt) {
-        return $name;
-    }
-    [$w, $h] = $kt;
-    $max = 1600;
-    if ($mime === 'image/webp' && $w <= $max) {
-        return $name; // đã là WebP và không quá to
-    }
-    $tao = [
-        'image/jpeg' => 'imagecreatefromjpeg',
-        'image/png' => 'imagecreatefrompng',
-        'image/webp' => 'imagecreatefromwebp',
-    ][$mime] ?? null;
-    if (!$tao || !function_exists($tao) || $w * $h > 40000000) {
-        return $name; // ảnh quá lớn: không xử lý để tránh hết RAM
-    }
-    $goc = @$tao($dest);
-    if (!$goc) {
-        return $name;
-    }
-    if ($mime === 'image/jpeg') {
-        $goc = xoay_theo_exif($goc, $dest);
-        $w = imagesx($goc);
-        $h = imagesy($goc);
-    }
-    if ($w > $max) {
-        $w2 = $max;
-        $h2 = (int)round($h * $max / $w);
-        $moi = imagecreatetruecolor($w2, $h2);
-        imagealphablending($moi, false);
-        imagesavealpha($moi, true);
-        imagecopyresampled($moi, $goc, 0, 0, 0, 0, $w2, $h2, $w, $h);
-        $goc = $moi;
-    } else {
-        imagepalettetotruecolor($goc);
-        imagealphablending($goc, false);
-        imagesavealpha($goc, true);
-    }
-    $tenMoi = preg_replace('/\.[a-z]+$/', '.webp', $name);
-    $dich = $dir . DIRECTORY_SEPARATOR . $tenMoi;
-    $ok = imagewebp($goc, $dich, 82);
-    if (!$ok || !is_file($dich)) {
-        return $name;
-    }
-    // Chỉ dùng bản WebP nếu nhẹ hơn bản gốc
-    if ($tenMoi !== $name && filesize($dich) < filesize($dest)) {
-        @unlink($dest);
-        return $tenMoi;
-    }
-    if ($tenMoi !== $name) {
-        @unlink($dich);
-    }
-    return $name;
 }

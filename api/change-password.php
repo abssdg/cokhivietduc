@@ -18,16 +18,16 @@ if (strlen($newPass) < 8) {
     json_out(['error' => 'Mật khẩu mới cần ít nhất 8 ký tự.'], 422);
 }
 
-$stmt = $pdo->prepare("SELECT * FROM admin_users WHERE admin_user_id = ?");
+$stmt = $pdo->prepare("SELECT * FROM User WHERE id = ?");
 $stmt->execute([(int)$_SESSION['admin_id']]);
 $user = $stmt->fetch();
 
-if (!$user || !password_verify($current, $user['password_hash'])) {
+if (!$user || !password_verify($current, $user['password'])) {
     json_out(['error' => 'Mật khẩu hiện tại không đúng.'], 401);
 }
 
-$upd = $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE admin_user_id = ?");
-$upd->execute([password_hash($newPass, PASSWORD_DEFAULT), (int)$user['admin_user_id']]);
+$upd = $pdo->prepare("UPDATE User SET password = ? WHERE id = ?");
+$upd->execute([password_hash($newPass, PASSWORD_DEFAULT), (int)$user['id']]);
 $_SESSION['phai_doi_mk'] = false;
 session_regenerate_id(true);
 

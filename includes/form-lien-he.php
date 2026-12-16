@@ -67,14 +67,11 @@ function lh_xu_ly($kieu)
             return 'Bạn đã gửi quá nhiều lần. Vui lòng thử lại sau ít phút hoặc gọi hotline.';
         }
 
-        if ($kieu === 'day_du') {
-            $noiDung = $loiNhan;
-        } else {
-            $noiDung = trim($dichVu . (($dichVu !== '' && $loiNhan !== '') ? ' — ' : '') . $loiNhan);
-        }
-        $pdo->prepare("INSERT INTO contacts (full_name, email, phone, message) VALUES (?, ?, ?, ?)")
-            ->execute([$ten, $email, $sdt, $noiDung]);
-        db_gan_ma($pdo, 'contacts', 'contact_code', 'contact_id', 'C', (int)$pdo->lastInsertId());
+        // Form rút gọn có ô "dịch vụ" -> subject_name; lời nhắn -> note
+        $chuDe = $kieu === 'day_du' ? '' : $dichVu;
+        $pdo->prepare("INSERT INTO FeedBack (fullname, email, phone_number, subject_name, note) VALUES (?, ?, ?, ?, ?)")
+            ->execute([$ten, $email, $sdt, $chuDe, $loiNhan]);
+        db_gan_ma($pdo, 'FeedBack', 'code', 'id', 'C', (int)$pdo->lastInsertId());
         gioi_han_ghi($pdo, $khoa);
     } catch (Throwable $e) {
         error_log('form-lien-he: ' . $e->getMessage());
